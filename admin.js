@@ -1,16 +1,128 @@
-// DEMO ONLY. This password is visible in the downloaded JavaScript and is not real authentication.
-const DEMO_PASSWORD='sid-demo-2026';
-const PROFILE_KEY='sid26_profile_demo_v1',POSTS_KEY='sid26_posts_demo_v1',AUTH_KEY='sid26_demo_admin_session';
-const fields=[['intro','Homepage introduction','textarea'],['motto','Personal motto','input'],['about1','About · paragraph one','textarea'],['about2','About · paragraph two','textarea'],['quote','Featured quote','textarea'],['about3','About · closing paragraph','textarea'],['contact','Contact section','textarea']];
-const defaults={intro:"I'm Siddharth. I'm learning to think clearly, build useful skills, and turn curiosity into work that matters. This is my corner of the internet: a record of questions, experiments, ideas, and progress.",motto:"“Hope for the best. Prepare for the worst.”",about1:"I don't want to accept an idea simply because it is popular, old, or confidently presented. I care about evidence, clear reasoning, and the freedom to revise my views when better arguments appear.",about2:"My interests move between business, technology, philosophy, and human behaviour. They may look like separate subjects, but I see a common thread: understanding how the world works, then using that understanding to make better decisions.",quote:"“Independence is the ultimate purpose of a being.”",about3:"I am still learning, still changing my mind, and still building the foundations. This site is meant to show the process honestly, not pretend the destination has already been reached.",contact:"Public contact and social links will be added here when I have chosen the profiles I want to share. This website is intentionally a public introduction, not a dump of private conversations or personal details."};
-const $=id=>document.getElementById(id),read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}},write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
-function showEditor(){$('loginPanel').classList.add('hidden');$('editor').classList.remove('hidden');renderFields();renderPosts();}
-function renderFields(){const data={...defaults,...read(PROFILE_KEY,{})};$('fields').replaceChildren();for(const [key,label,type] of fields){const wrap=document.createElement('div');wrap.className='field';const lab=document.createElement('label');lab.htmlFor='f_'+key;lab.textContent=label;const input=document.createElement(type==='textarea'?'textarea':'input');input.id='f_'+key;input.value=data[key]??'';wrap.append(lab,input);$('fields').append(wrap);}}
-function renderPosts(){const host=$('postList'),posts=read(POSTS_KEY,[]);host.replaceChildren();if(!posts.length){const p=document.createElement('p');p.className='muted';p.textContent='No journal entries yet. Add your first one above.';host.append(p);return;}for(const post of posts){const el=document.createElement('article');el.className='post';const h=document.createElement('h3');h.textContent=post.title;const date=document.createElement('span');date.className='pill';date.textContent=new Date(post.updatedAt).toLocaleDateString();const body=document.createElement('p');body.textContent=post.body;const edit=document.createElement('button');edit.className='btn alt';edit.textContent='Edit';edit.type='button';edit.onclick=()=>{$('postId').value=post.id;$('postTitle').value=post.title;$('postBody').value=post.body;$('cancelPost').classList.remove('hidden');};const del=document.createElement('button');del.className='btn delete';del.textContent='Delete';del.type='button';del.onclick=()=>{if(confirm('Delete this journal entry?')){write(POSTS_KEY,posts.filter(x=>x.id!==post.id));renderPosts();}};el.append(h,date,body,edit,del);host.append(el);}}
-$('loginForm').addEventListener('submit',e=>{e.preventDefault();if($('password').value===DEMO_PASSWORD){sessionStorage.setItem(AUTH_KEY,'yes');$('loginStatus').textContent='';showEditor();}else $('loginStatus').textContent='Incorrect demo password.';});
-$('logout').addEventListener('click',()=>{sessionStorage.removeItem(AUTH_KEY);$('editor').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('password').value='';});
-$('profileForm').addEventListener('submit',e=>{e.preventDefault();const data={};for(const [key] of fields)data[key]=$('f_'+key).value;write(PROFILE_KEY,data);$('profileStatus').textContent='Saved in this browser. Open the public website in this browser to see the changes.';});
-$('resetProfile').addEventListener('click',()=>{if(confirm('Restore the original profile text?')){localStorage.removeItem(PROFILE_KEY);renderFields();$('profileStatus').textContent='Original text restored in this browser.';}});
-$('journalForm').addEventListener('submit',e=>{e.preventDefault();const posts=read(POSTS_KEY,[]),id=$('postId').value,post={id:id||crypto.randomUUID(),title:$('postTitle').value.trim(),body:$('postBody').value.trim(),updatedAt:new Date().toISOString()};write(POSTS_KEY,id?posts.map(p=>p.id===id?post:p):[post,...posts]);$('journalForm').reset();$('postId').value='';$('cancelPost').classList.add('hidden');$('journalStatus').textContent='Journal entry saved in this browser.';renderPosts();});
-$('cancelPost').addEventListener('click',()=>{$('journalForm').reset();$('postId').value='';$('cancelPost').classList.add('hidden');});
-if(sessionStorage.getItem(AUTH_KEY)==='yes')showEditor();
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const cfg = window.SITE_CONFIG || {};
+const $ = id => document.getElementById(id);
+const fields = [
+  ['intro','Homepage introduction','textarea'],
+  ['motto','Personal motto','input'],
+  ['about1','About · paragraph one','textarea'],
+  ['about2','About · paragraph two','textarea'],
+  ['quote','Featured quote','textarea'],
+  ['about3','About · closing paragraph','textarea'],
+  ['contact','Contact section','textarea']
+];
+const configured = cfg.supabaseUrl && cfg.supabaseAnonKey && cfg.adminUserId &&
+  !cfg.supabaseUrl.includes('PASTE_') && !cfg.supabaseAnonKey.includes('PASTE_') &&
+  !cfg.adminUserId.includes('PASTE_');
+const supabase = configured ? createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
+let posts = [];
+function status(id, message, error=false) {
+  $(id).textContent = message;
+  $(id).style.color = error ? '#e5a1a1' : 'var(--green)';
+}
+function lock() {
+  $('editor').classList.add('hidden');
+  $('loginPanel').classList.remove('hidden');
+  $('password').value = '';
+}
+function renderFields(content) {
+  const host = $('fields');
+  host.replaceChildren();
+  for (const [key,label,type] of fields) {
+    const wrap = document.createElement('div'); wrap.className = 'field';
+    const lab = document.createElement('label'); lab.htmlFor = 'f_' + key; lab.textContent = label;
+    const input = document.createElement(type === 'textarea' ? 'textarea' : 'input');
+    input.id = 'f_' + key; input.value = content?.[key] || '';
+    wrap.append(lab,input); host.append(wrap);
+  }
+}
+function resetPostForm() {
+  $('journalForm').reset(); $('postId').value = '';
+  $('cancelPost').classList.add('hidden');
+}
+function renderPosts() {
+  const host = $('postList'); host.replaceChildren();
+  if (!posts.length) {
+    const p = document.createElement('p'); p.className = 'muted';
+    p.textContent = 'No journal entries yet. Add your first one above.'; host.append(p); return;
+  }
+  for (const post of posts) {
+    const el = document.createElement('article'); el.className = 'post';
+    const h = document.createElement('h3'); h.textContent = post.title;
+    const pill = document.createElement('span'); pill.className = 'pill';
+    pill.textContent = post.published ? 'Published' : 'Draft';
+    const body = document.createElement('p'); body.textContent = post.body;
+    const edit = document.createElement('button'); edit.className = 'btn alt'; edit.type = 'button'; edit.textContent = 'Edit';
+    edit.onclick = () => {
+      $('postId').value = post.id; $('postTitle').value = post.title;
+      $('postBody').value = post.body; $('postPublished').checked = post.published;
+      $('cancelPost').classList.remove('hidden');
+    };
+    const del = document.createElement('button'); del.className = 'btn delete'; del.type = 'button'; del.textContent = 'Delete';
+    del.onclick = async () => {
+      if (!confirm('Permanently delete this journal entry?')) return;
+      const { error } = await supabase.from('site_posts').delete().eq('id',post.id);
+      if (error) return status('journalStatus',error.message,true);
+      posts = posts.filter(p => p.id !== post.id); renderPosts();
+      status('journalStatus','Entry deleted from the shared website.');
+    };
+    el.append(h,pill,body,edit,del); host.append(el);
+  }
+}
+async function loadEditor() {
+  const { data: profile, error: profileError } = await supabase.from('site_profile').select('content').eq('id',1).single();
+  if (profileError) throw profileError;
+  const { data: rows, error: postsError } = await supabase.from('site_posts').select('*').order('updated_at',{ascending:false});
+  if (postsError) throw postsError;
+  renderFields(profile.content || {});
+  posts = rows || []; renderPosts();
+  $('loginPanel').classList.add('hidden'); $('editor').classList.remove('hidden');
+}
+async function verifySession() {
+  if (!supabase) return;
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return;
+  if (session.user.id !== cfg.adminUserId) {
+    await supabase.auth.signOut();
+    status('loginStatus','This account is not authorised to manage this website.',true); return;
+  }
+  try { await loadEditor(); } catch (e) { status('loginStatus',e.message,true); }
+}
+if (!configured) {
+  $('setupWarning').classList.remove('hidden');
+  $('loginForm').classList.add('hidden');
+} else {
+  $('loginForm').addEventListener('submit',async e=>{
+    e.preventDefault(); const button=$('loginButton'); button.disabled=true; button.textContent='Signing in…';
+    const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+    button.disabled=false; button.textContent='Sign in securely ↗';
+    if(error) return status('loginStatus',error.message,true);
+    if(data.user.id!==cfg.adminUserId) {
+      await supabase.auth.signOut();
+      return status('loginStatus','This account is not authorised to edit this website.',true);
+    }
+    try { await loadEditor(); } catch(err) { status('loginStatus',err.message,true); }
+  });
+  verifySession();
+}
+$('logout').addEventListener('click',async()=>{if(supabase) await supabase.auth.signOut();lock();});
+$('profileForm').addEventListener('submit',async e=>{
+  e.preventDefault(); if(!supabase) return;
+  const content={}; for(const [key] of fields) content[key]=$('f_'+key).value.trim();
+  const {error}=await supabase.from('site_profile').update({content}).eq('id',1);
+  if(error) return status('profileStatus',error.message,true);
+  status('profileStatus','Saved to the shared database. Public visitors will see the update.');
+});
+$('journalForm').addEventListener('submit',async e=>{
+  e.preventDefault(); if(!supabase) return;
+  const id=$('postId').value;
+  const payload={title:$('postTitle').value.trim(),body:$('postBody').value.trim(),published:$('postPublished').checked};
+  const result=id
+    ? await supabase.from('site_posts').update(payload).eq('id',id)
+    : await supabase.from('site_posts').insert(payload);
+  if(result.error) return status('journalStatus',result.error.message,true);
+  const {data,error}=await supabase.from('site_posts').select('*').order('updated_at',{ascending:false});
+  if(error) return status('journalStatus',error.message,true);
+  posts=data||[]; renderPosts(); resetPostForm();
+  status('journalStatus','Journal entry saved to the shared website.');
+});
+$('cancelPost').addEventListener('click',resetPostForm);
