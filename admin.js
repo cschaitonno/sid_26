@@ -11,7 +11,7 @@ const fields = [
   ['contact','Contact section','textarea'],
   ['socialFacebook','Facebook username or profile URL','input'],
   ['socialInstagram','Instagram username or profile URL','input'],
-  ['socialWhatsapp','WhatsApp username or wa.me link','input']
+  ['socialWhatsapp','WhatsApp phone number (international format) or wa.me link','input']
 ];
 const configured = cfg.supabaseUrl && cfg.supabaseAnonKey && cfg.adminEmail &&
   !cfg.supabaseUrl.includes('PASTE_') && !cfg.supabaseAnonKey.includes('PASTE_');
@@ -36,7 +36,7 @@ function renderFields(content) {
     const wrap = document.createElement('div'); wrap.className = 'field';
     const lab = document.createElement('label'); lab.htmlFor = 'f_' + key; lab.textContent = label;
     const input = document.createElement(type === 'textarea' ? 'textarea' : 'input');
-    input.id = 'f_' + key; input.value = content?.[key] || '';
+    input.id = 'f_' + key; input.value = content?.[key] || '';\n    if (key === 'socialWhatsapp') input.placeholder = '+8801XXXXXXXXX or https://wa.me/8801XXXXXXXXX';\n    if (key === 'socialInstagram') input.placeholder = '@username or Instagram profile URL';
     wrap.append(lab,input); host.append(wrap);
   }
 }
