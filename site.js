@@ -12,6 +12,14 @@ if (ready) {
         if(typeof value==='string') el.textContent=value;
       });
     }
+    for (const [key,id] of [['socialFacebook','social-facebook'],['socialInstagram','social-instagram'],['socialWhatsapp','social-whatsapp']]) {
+      const link=document.getElementById(id);
+      const value=profile?.content?.[key]?.trim();
+      if(link && value && /^https:\/\//i.test(value)) {
+        link.href=value; link.target='_blank'; link.rel='noopener noreferrer';
+        link.removeAttribute('aria-disabled'); link.removeAttribute('title');
+      }
+    }
     const host=document.getElementById('live-posts');
     if(host) {
       const {data:posts,error}=await supabase.from('site_posts').select('title,body,created_at').eq('published',true).order('created_at',{ascending:false});
