@@ -221,8 +221,8 @@ footer .foot{padding-top:4px}
 </style>
 <style>
 /* Journal engagement */
-.article-cover{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:var(--soft);border:1px solid var(--line);border-radius:10px;margin:0 auto 26px}
-.thought-card-cover{width:calc(100% + 48px);height:auto;aspect-ratio:1/1;object-fit:contain;object-position:center;background:var(--soft);margin:-24px -24px 18px;border-radius:5px 15px 0 0}
+.article-cover{display:block;width:auto;max-width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:var(--soft);border:1px solid var(--line);border-radius:10px;margin:0 auto 26px}
+.thought-card-cover{display:block;width:min(100%,360px);height:auto;aspect-ratio:auto;object-fit:contain;object-position:center;background:var(--soft);margin:0 auto 18px;border-radius:9px}
 .post-engagement{margin-top:38px;padding-top:24px;border-top:1px solid var(--line)}
 .engagement-summary{display:flex;align-items:center;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:.88rem}
 .like-button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);padding:9px 15px;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
@@ -245,7 +245,7 @@ footer .foot{padding-top:4px}
 .comment-author{font-weight:750;font-size:.86rem}.comment-date{font-size:.72rem;color:var(--muted)}
 .comment-text{margin:0;color:var(--ink);font-size:.91rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .comment-empty{font-size:.85rem;color:var(--muted);padding:12px 0}
-@media(max-width:600px){.thought-card-cover{width:calc(100% + 40px);margin:-20px -20px 16px}.engagement-summary{gap:12px}.article-cover{border-radius:7px}}
+@media(max-width:600px){.thought-card-cover{width:min(100%,360px);margin:0 auto 16px}.engagement-summary{gap:12px}.article-cover{border-radius:7px}}
 </style>
 </head>
 <body data-view="home">
