@@ -11,7 +11,7 @@ const fields = [
   ['contact','Contact section','textarea'],
   ['socialFacebook','Facebook username or profile URL','input'],
   ['socialInstagram','Instagram username or profile URL','input'],
-  ['socialWhatsapp','WhatsApp phone number (international format) or wa.me link','input']
+  ['socialWhatsapp','WhatsApp username, phone number or wa.me link','input']
 ];
 const configured = cfg.supabaseUrl && cfg.supabaseAnonKey && cfg.adminEmail &&
   !cfg.supabaseUrl.includes('PASTE_') && !cfg.supabaseAnonKey.includes('PASTE_');
@@ -28,10 +28,13 @@ function normalizeWhatsapp(value) {
     try {
       const url = new URL(raw);
       if (!['wa.me','www.whatsapp.com','whatsapp.com'].includes(url.hostname.toLowerCase())) return null;
-      const number = url.pathname.replace(/^\/+|\/+$/g, '');
-      return /^\d{8,15}$/.test(number) ? 'https://wa.me/' + number : null;
+      const contact = url.pathname.replace(/^\/+|\/+$/g, '').replace(/^@/, '');
+      return /^\d{8,15}$/.test(contact) || /^[A-Za-z0-9._]{3,35}$/.test(contact)
+        ? 'https://wa.me/' + contact : null;
     } catch { return null; }
   }
+  const handle = raw.replace(/^@/, '');
+  if (/^[A-Za-z0-9._]{3,35}$/.test(handle)) return 'https://wa.me/' + handle;
   const digits = raw.replace(/[\s()+.-]/g, '');
   return /^\d{8,15}$/.test(digits) ? 'https://wa.me/' + digits : null;
 }
@@ -52,7 +55,7 @@ function renderFields(content) {
     const lab = document.createElement('label'); lab.htmlFor = 'f_' + key; lab.textContent = label;
     const input = document.createElement(type === 'textarea' ? 'textarea' : 'input');
     input.id = 'f_' + key; input.value = content?.[key] || '';
-    if (key === 'socialWhatsapp') input.placeholder = '+8801XXXXXXXXX or https://wa.me/8801XXXXXXXXX';
+    if (key === 'socialWhatsapp') input.placeholder = '@sid_sh6, phone number or WhatsApp link';
     if (key === 'socialInstagram') input.placeholder = '@username or Instagram profile URL';
     wrap.append(lab,input); host.append(wrap);
   }
