@@ -282,6 +282,18 @@ if (ready) {
       allHost.append(...filtered.map(makePostCard));
     }
 
+    function renderArticleBody(host, rawBody) {
+      const source = String(rawBody || '').replace(/\r\n?/g, '\n').trim();
+      host.replaceChildren();
+      if (!source) return;
+      const paragraphs = source.split(/\n[ \t]*\n+/).map(part => part.trim()).filter(Boolean);
+      for (const paragraph of paragraphs) {
+        const element = document.createElement('p');
+        element.textContent = paragraph;
+        host.append(element);
+      }
+    }
+
     function openArticle(postId) {
       const post = journalPosts.find(item => String(item.id) === String(postId));
       if (!post || !reader || !listView) return;
@@ -291,7 +303,7 @@ if (ready) {
       document.getElementById('reader-title').textContent = post.title;
       const readerImage = document.getElementById('reader-image');
       if (readerImage) { readerImage.hidden = !post.image_url; if (post.image_url) readerImage.src = post.image_url; else readerImage.removeAttribute('src'); }
-      document.getElementById('reader-body').textContent = post.body;
+      renderArticleBody(document.getElementById('reader-body'), post.body);
       byId('comment-name').value = '';
       byId('comment-body').value = '';
       byId('comment-status').textContent = '';
