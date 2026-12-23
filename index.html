@@ -658,7 +658,7 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
   intro.className='cinematic-intro';
   intro.setAttribute('role','dialog');
   intro.setAttribute('aria-label','Welcome to Siddharth’s personal website');
-  intro.innerHTML='<div class="cinematic-intro-inner"><span class="cinematic-intro-kicker">A PERSONAL DIGITAL SPACE</span><h1 class="cinematic-intro-title"><span><i>Think beyond</i></span><span><i>the obvious.</i></span></h1><div class="cinematic-intro-rule"></div><p class="cinematic-intro-caption">Curiosity · Independence · Building</p></div><button class="cinematic-intro-skip" type="button">Enter site <span aria-hidden="true">↗</span></button>';
+  intro.innerHTML='<div class="cinematic-intro-inner"><span class="cinematic-intro-kicker">A PERSONAL DIGITAL SPACE</span><h1 class="cinematic-intro-title"><span><i>Siddharth.</i></span><span><i>Think beyond.</i></span></h1><div class="cinematic-intro-rule"></div><p class="cinematic-intro-caption">Question · Create · Become</p></div><button class="cinematic-intro-skip" type="button">Enter site <span aria-hidden="true">↗</span></button>';
   document.body.appendChild(intro);
   const finish=()=>{if(intro.classList.contains('is-leaving'))return;try{sessionStorage.setItem('sid-cinematic-seen','1')}catch(e){}intro.classList.add('is-leaving');window.setTimeout(()=>intro.remove(),900)};
   intro.querySelector('button').addEventListener('click',finish);
