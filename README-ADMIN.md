@@ -1,32 +1,27 @@
-# Private admin for Siddharth's website
+# Siddharth's personal website
 
-The website is hosted on GitHub Pages. Supabase provides real email/password authentication and a shared database. Public visitors can read the profile and published journal entries. Only the one administrator UID can change content. Database Row Level Security (RLS), not a hidden page or JavaScript password, enforces this.
+The site is a static website hosted from this repository. Supabase provides shared content storage and email/password authentication. Public visitors can read the profile and published journal entries. Only the verified administrator email configured in the SQL policies can change content.
 
-## One-time setup
+## Supabase project
 
-1. Create a free project at https://supabase.com/dashboard.
-2. In **Authentication → Users**, create your own user with your email and a strong password. Keep public sign-ups disabled. Confirm the email if Supabase requires it.
-3. Copy the user's **UID** from the Users table.
-4. Open **SQL Editor**, paste the full contents of `supabase-setup.sql`, replace every occurrence of `REPLACE_WITH_ADMIN_AUTH_UID` with your exact UID, and run the script.
-5. Open **Project Settings → API**. Copy the **Project URL** and the **publishable key** (or legacy **anon** key). Never use the service_role/secret key.
-6. Edit `supabase-config.js` in this GitHub repository:
-   - `supabaseUrl`: your Project URL
-   - `supabaseAnonKey`: the publishable/anon key
-   - `adminUserId`: the same Auth UID used in the SQL script
-7. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://cschaitonno.github.io/sid_26/`. Add `https://cschaitonno.github.io/sid_26/admin.html` to the allowed Redirect URLs if needed.
-8. Wait for GitHub Pages to deploy, then open `https://cschaitonno.github.io/sid_26/admin.html` and sign in.
+- Project: `siddharth-personal-website`
+- Region: Singapore (`ap-southeast-1`)
+- Project URL: `https://mhnyhiojrbdsckzvbarz.supabase.co`
+- Browser key: Supabase publishable key, stored in `supabase-config.js` (public by design)
+- Admin email: `cschaitonno2006@gmail.com`
 
-## Security notes
+## Admin sign-in
 
-- The publishable/anon key and project URL are designed to be public. RLS is the security boundary.
-- Never commit a service_role key, secret key, database password, or personal login password.
-- Public sign-ups should remain disabled. Only the Auth user whose UID is hard-coded into the SQL policies can write.
-- The admin page checks the UID for a clearer user experience, but the database policies independently enforce it.
-- If the admin password is compromised, reset it in Supabase Auth.
-- This is a static website, so there is no server-side password reset UI. Use Supabase's dashboard or its password recovery flow.
+1. Open Supabase Dashboard → Authentication → Users.
+2. Create a user for the configured administrator email and set a strong password. Confirm the email if prompted.
+3. Open `https://cschaitonno.github.io/sid_26/admin.html` and sign in with that email and password.
 
-## What becomes shared
+The administrator email is checked in the UI and independently enforced by database Row Level Security using the verified JWT email claim. A hidden admin page is not the security boundary. Do not put a service-role key, secret key, database password, or login password in this repository. Public sign-ups may remain available without granting write access to other accounts.
 
-- Profile fields edited in Admin Studio are stored in `site_profile`.
-- Journal entries are stored in `site_posts`; only entries with Published checked are visible publicly.
-- Visitors have read-only access. They cannot insert, update, or delete content through the public site.
+## Content
+
+- Profile fields are stored in `site_profile`.
+- Journal entries are stored in `site_posts`; only published entries are visible publicly.
+- Visitors have read-only access. Only the configured administrator can insert, update, or delete content.
+
+The full repeatable schema and policies are in `supabase-setup.sql`.
