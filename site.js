@@ -122,6 +122,7 @@ if (ready) {
       const date = document.createElement('time'); date.dateTime = post.created_at;
       date.textContent = formatDate(post.created_at);
       top.append(category, date);
+      if (post.image_url) { const cover = document.createElement('img'); cover.className = 'thought-card-cover'; cover.src = post.image_url; cover.alt = ''; cover.loading = 'lazy'; card.append(cover); }
       const title = document.createElement('h2'); title.textContent = post.title;
       const summary = document.createElement('p'); summary.textContent = excerpt(post.body);
       const bottom = document.createElement('div'); bottom.className = 'thought-card-bottom';
@@ -162,6 +163,8 @@ if (ready) {
       document.getElementById('reader-date').textContent = formatDate(post.created_at);
       document.getElementById('reader-time').textContent = readingMinutes(post.body) + ' min read';
       document.getElementById('reader-title').textContent = post.title;
+      const readerImage = document.getElementById('reader-image');
+      if (readerImage) { readerImage.hidden = !post.image_url; if (post.image_url) readerImage.src = post.image_url; else readerImage.removeAttribute('src'); }
       document.getElementById('reader-body').textContent = post.body;
       listView.hidden = true;
       reader.hidden = false;
@@ -187,7 +190,7 @@ if (ready) {
     document.getElementById('back-to-thoughts')?.addEventListener('click', closeArticle);
 
     const {data:posts,error:postsError}=await supabase.from('site_posts')
-      .select('id,title,body,category,created_at')
+      .select('id,title,body,category,created_at,image_url')
       .eq('published',true).order('created_at',{ascending:false});
     if (!postsError) {
       journalPosts = posts || [];
