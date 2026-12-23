@@ -110,8 +110,8 @@
       menu?.setAttribute('aria-expanded','false');
       menu?.focus();
     }
-    const reader = document.getElementById('article-reader');
-    if (reader && !reader.hidden) document.getElementById('back-to-thoughts')?.click();
+    const articleReader = document.getElementById('article-reader');
+    if (articleReader && !articleReader.hidden) document.getElementById('back-to-thoughts')?.click();
   });
 
   const heroArt = document.querySelector('.home .hero-art');
@@ -129,7 +129,7 @@
   chromeStyle.textContent = `
     .site-progress{position:fixed;z-index:60;top:0;left:0;right:0;height:2px;pointer-events:none;background:transparent}
     .site-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));box-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent);transition:width .08s linear}
-    .quick-top{position:fixed;z-index:40;right:clamp(16px,3vw,30px);bottom:clamp(18px,3vw,30px);width:45px;height:45px;border:1px solid color-mix(in srgb,var(--accent) 38%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(12px);color:var(--accent-dark);font:700 1.25rem/1 inherit;box-shadow:0 8px 24px #0002;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(9px);transition:opacity .22s,transform .22s,visibility .22s,border-color .22s}
+    .quick-top{position:fixed;z-index:40;right:clamp(16px,3vw,30px);bottom:clamp(18px,3vw,30px);width:45px;height:45px;border:1px solid color-mix(in srgb,var(--accent) 38%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(12px);color:var(--accent-dark);font-size:1.25rem;font-weight:700;line-height:1;box-shadow:0 8px 24px #0002;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(9px);transition:opacity .22s,transform .22s,visibility .22s,border-color .22s}
     .quick-top.is-visible{opacity:1;visibility:visible;transform:translateY(0)}
     .quick-top:hover{border-color:var(--accent);transform:translateY(-3px)}
     .home .hero-art{transition:transform .22s ease-out}
