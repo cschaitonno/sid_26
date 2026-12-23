@@ -75,7 +75,62 @@ function applySocialLink(link, platform, raw, footer = false) {
 
 if (ready) {
   const supabase = createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+  const guestbookForm = document.getElementById('guestbook-form');
+  const guestbookStatus = document.getElementById('guestbook-status');
+  const guestbookEntries = document.getElementById('guestbook-entries');
+  const guestbookCount = document.getElementById('guestbook-count');
+  async function loadGuestbook() {
+    if (!guestbookEntries) return;
+    const {data,error} = await supabase.from('site_guestbook')
+      .select('display_name,message,created_at')
+      .eq('status','approved').order('created_at',{ascending:false}).limit(40);
+    guestbookEntries.replaceChildren();
+    if (error) {
+      const empty=document.createElement('p'); empty.className='guestbook-empty';
+      empty.textContent='Visitor notes are temporarily unavailable.';
+      guestbookEntries.append(empty); console.error('Could not load guestbook:',error); return;
+    }
+    if (guestbookCount) guestbookCount.textContent=(data?.length||0)+(data?.length===1?' note':' notes');
+    if (!data?.length) {
+      const empty=document.createElement('p'); empty.className='guestbook-empty';
+      empty.textContent='The guestbook is waiting for its first approved note.';
+      guestbookEntries.append(empty); return;
+    }
+    for (const item of data) {
+      const article=document.createElement('article'); article.className='guestbook-entry';
+      const head=document.createElement('div'); head.className='guestbook-entry-head';
+      const author=document.createElement('strong'); author.className='guestbook-entry-name'; author.textContent=item.display_name;
+      const date=document.createElement('time'); date.dateTime=item.created_at;
+      date.textContent=new Date(item.created_at).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+      const message=document.createElement('p'); message.textContent=item.message;
+      head.append(author,date); article.append(head,message); guestbookEntries.append(article);
+    }
+  }
+  guestbookForm?.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if (guestbookForm.dataset.busy === 'true') return;
+    const name=document.getElementById('guestbook-name').value.trim();
+    const message=document.getElementById('guestbook-message').value.trim();
+    const trap=document.getElementById('guestbook-company').value.trim();
+    if (trap) { guestbookForm.reset(); if(guestbookStatus)guestbookStatus.textContent='Thanks. Your note has been received.'; return; }
+    if (!name || name.length>40 || !message || message.length>500) {
+      if(guestbookStatus)guestbookStatus.textContent='Please add a name and a message within the character limits.';
+      return;
+    }
+    const button=guestbookForm.querySelector('button[type="submit"]');
+    guestbookForm.dataset.busy='true'; if(button)button.disabled=true;
+    if(guestbookStatus)guestbookStatus.textContent='Sending your note…';
+    const {error}=await supabase.from('site_guestbook').insert({display_name:name,message});
+    guestbookForm.dataset.busy='false'; if(button)button.disabled=false;
+    if(error) {
+      if(guestbookStatus)guestbookStatus.textContent='Your note could not be sent just now. Please try again.';
+      console.error('Guestbook submission failed:',error); return;
+    }
+    guestbookForm.reset();
+    if(guestbookStatus)guestbookStatus.textContent='Thank you. Your note is awaiting approval before it appears publicly.';
+  });
   try {
+    await loadGuestbook();
     const {data:profile,error:profileError}=await supabase.from('site_profile').select('content').eq('id',1).single();
     if (!profileError && profile?.content) {
       document.querySelectorAll('[data-edit]').forEach(el=>{
