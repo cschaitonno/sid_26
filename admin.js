@@ -93,13 +93,65 @@ function renderPosts() {
     el.append(h,pill,body,edit,del); host.append(el);
   }
 }
+let guestbookRows = [];
+function renderGuestbook() {
+  const host=$('guestbookAdminList'); if(!host)return;
+  host.replaceChildren();
+  if(!guestbookRows.length) {
+    const p=document.createElement('p'); p.className='muted';
+    p.textContent='No guestbook messages yet. New visitor notes will appear here.';
+    host.append(p); return;
+  }
+  for(const item of guestbookRows) {
+    const article=document.createElement('article'); article.className='guestbook-admin-item';
+    const head=document.createElement('div'); head.className='guestbook-admin-head';
+    const name=document.createElement('strong'); name.textContent=item.display_name;
+    const state=document.createElement('span'); state.className='guestbook-state '+item.status; state.textContent=item.status;
+    name.append(state);
+    const date=document.createElement('time'); date.textContent=new Date(item.created_at).toLocaleString();
+    head.append(name,date);
+    const message=document.createElement('p'); message.className='guestbook-admin-message'; message.textContent=item.message;
+    const actions=document.createElement('div'); actions.className='guestbook-admin-actions';
+    if(item.status!=='approved') {
+      const approve=document.createElement('button'); approve.type='button'; approve.className='btn'; approve.textContent='Approve';
+      approve.addEventListener('click',()=>moderateGuestbook(item.id,'approved'));
+      actions.append(approve);
+    }
+    if(item.status!=='rejected') {
+      const reject=document.createElement('button'); reject.type='button'; reject.className='btn alt'; reject.textContent='Reject';
+      reject.addEventListener('click',()=>moderateGuestbook(item.id,'rejected'));
+      actions.append(reject);
+    }
+    const remove=document.createElement('button'); remove.type='button'; remove.className='btn delete'; remove.textContent='Delete';
+    remove.addEventListener('click',async()=>{
+      if(!confirm('Permanently delete this guestbook message?'))return;
+      const {error}=await supabase.from('site_guestbook').delete().eq('id',item.id);
+      if(error)return status('guestbookAdminStatus',error.message,true);
+      guestbookRows=guestbookRows.filter(row=>row.id!==item.id); renderGuestbook();
+      status('guestbookAdminStatus','Message deleted.');
+    });
+    actions.append(remove);
+    article.append(head,message,actions); host.append(article);
+  }
+}
+async function moderateGuestbook(id,nextStatus) {
+  const {error}=await supabase.from('site_guestbook').update({status:nextStatus}).eq('id',id);
+  if(error)return status('guestbookAdminStatus',error.message,true);
+  const {data,error:loadError}=await supabase.from('site_guestbook').select('*').order('created_at',{ascending:false}).limit(100);
+  if(loadError)return status('guestbookAdminStatus',loadError.message,true);
+  guestbookRows=data||[]; renderGuestbook();
+  status('guestbookAdminStatus',nextStatus==='approved'?'Message approved and now visible on the public website.':'Message moved to rejected submissions.');
+}
 async function loadEditor() {
   const { data: profile, error: profileError } = await supabase.from('site_profile').select('content').eq('id',1).single();
   if (profileError) throw profileError;
   const { data: rows, error: postsError } = await supabase.from('site_posts').select('*').order('updated_at',{ascending:false});
   if (postsError) throw postsError;
+  const {data: guestbook, error: guestbookError}=await supabase.from('site_guestbook').select('*').order('created_at',{ascending:false}).limit(100);
+  if (guestbookError) throw guestbookError;
   renderFields(profile.content || {});
   posts = rows || []; renderPosts();
+  guestbookRows=guestbook||[]; renderGuestbook();
   $('loginPanel').classList.add('hidden'); $('editor').classList.remove('hidden');
 }
 async function verifySession() {
