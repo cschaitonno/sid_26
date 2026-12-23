@@ -89,20 +89,115 @@ if (ready) {
       applySocialLink(document.getElementById(id), platform, raw);
       applySocialLink(document.getElementById('footer-' + platform), platform, raw, true);
     }
-    const host=document.getElementById('live-posts');
-    if(host) {
-      const {data:posts,error}=await supabase.from('site_posts').select('title,body,created_at').eq('published',true).order('created_at',{ascending:false});
-      if(!error && posts?.length) {
-        const allHost=document.getElementById('all-posts');
-        const renderPost=(post)=>{
-          const article=document.createElement('article'); article.className='journalbox';
-          const heading=document.createElement('h3'); heading.textContent=post.title;
-          const date=document.createElement('time'); date.textContent=new Date(post.created_at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
-          const body=document.createElement('p'); body.textContent=post.body;
-          article.append(heading,date,body); return article;
-        };
-        host.replaceChildren(...posts.slice(0,3).map(renderPost));
-        if(allHost) allHost.replaceChildren(...posts.map(renderPost));
+    const homeHost = document.getElementById('live-posts');
+    const allHost = document.getElementById('all-posts');
+    const searchInput = document.getElementById('thought-search');
+    const categorySelect = document.getElementById('thought-category');
+    const countLabel = document.getElementById('thought-count');
+    const listView = document.getElementById('thoughts-list-view');
+    const reader = document.getElementById('article-reader');
+    let journalPosts = [];
+
+    const formatDate = value => new Date(value).toLocaleDateString(undefined, {
+      year: 'numeric', month: 'long', day: 'numeric'
+    });
+    const readingMinutes = body => Math.max(1, Math.ceil(String(body || '').trim().split(/\s+/).filter(Boolean).length / 220));
+    const excerpt = body => {
+      const clean = String(body || '').trim().replace(/\s+/g, ' ');
+      return clean.length > 175 ? clean.slice(0, 172).trimEnd() + '…' : clean;
+    };
+
+    function makePostCard(post) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'thought-card';
+      card.setAttribute('data-post-id', String(post.id));
+      card.setAttribute('aria-label', 'Read ' + post.title);
+      const top = document.createElement('div'); top.className = 'thought-card-top';
+      const category = document.createElement('span'); category.className = 'category-pill';
+      category.textContent = post.category || 'Reflection';
+      const date = document.createElement('time'); date.dateTime = post.created_at;
+      date.textContent = formatDate(post.created_at);
+      top.append(category, date);
+      const title = document.createElement('h2'); title.textContent = post.title;
+      const summary = document.createElement('p'); summary.textContent = excerpt(post.body);
+      const bottom = document.createElement('div'); bottom.className = 'thought-card-bottom';
+      const read = document.createElement('span'); read.textContent = 'Read article ↗';
+      const duration = document.createElement('span'); duration.className = 'thought-readtime';
+      duration.textContent = readingMinutes(post.body) + ' min read';
+      bottom.append(read, duration);
+      card.append(top, title, summary, bottom);
+      return card;
+    }
+
+    function renderJournal() {
+      if (!allHost) return;
+      const query = (searchInput?.value || '').trim().toLocaleLowerCase();
+      const category = categorySelect?.value || 'all';
+      const filtered = journalPosts.filter(post => {
+        const matchesCategory = category === 'all' || (post.category || 'Reflection') === category;
+        const haystack = (post.title + ' ' + post.body + ' ' + (post.category || '')).toLocaleLowerCase();
+        return matchesCategory && haystack.includes(query);
+      });
+      allHost.replaceChildren();
+      if (countLabel) countLabel.textContent = filtered.length + (filtered.length === 1 ? ' note' : ' notes');
+      if (!filtered.length) {
+        const empty = document.createElement('div'); empty.className = 'journal-empty';
+        empty.textContent = journalPosts.length
+          ? 'No notes match your search. Try another phrase or category.'
+          : 'No published notes yet. New thoughts will appear here when they are ready.';
+        allHost.append(empty);
+        return;
+      }
+      allHost.append(...filtered.map(makePostCard));
+    }
+
+    function openArticle(postId) {
+      const post = journalPosts.find(item => String(item.id) === String(postId));
+      if (!post || !reader || !listView) return;
+      document.getElementById('reader-category').textContent = post.category || 'Reflection';
+      document.getElementById('reader-date').textContent = formatDate(post.created_at);
+      document.getElementById('reader-time').textContent = readingMinutes(post.body) + ' min read';
+      document.getElementById('reader-title').textContent = post.title;
+      document.getElementById('reader-body').textContent = post.body;
+      listView.hidden = true;
+      reader.hidden = false;
+      showView('thoughts');
+    }
+
+    function closeArticle() {
+      if (!reader || !listView) return;
+      reader.hidden = true;
+      listView.hidden = false;
+    }
+
+    if (homeHost) homeHost.addEventListener('click', event => {
+      const card = event.target.closest('[data-post-id]');
+      if (card) openArticle(card.dataset.postId);
+    });
+    if (allHost) allHost.addEventListener('click', event => {
+      const card = event.target.closest('[data-post-id]');
+      if (card) openArticle(card.dataset.postId);
+    });
+    if (searchInput) searchInput.addEventListener('input', renderJournal);
+    if (categorySelect) categorySelect.addEventListener('change', renderJournal);
+    document.getElementById('back-to-thoughts')?.addEventListener('click', closeArticle);
+
+    const {data:posts,error:postsError}=await supabase.from('site_posts')
+      .select('id,title,body,category,created_at')
+      .eq('published',true).order('created_at',{ascending:false});
+    if (!postsError) {
+      journalPosts = posts || [];
+      renderJournal();
+      if (homeHost) {
+        homeHost.replaceChildren();
+        if (journalPosts.length) homeHost.append(...journalPosts.slice(0,3).map(makePostCard));
+        else {
+          const empty = document.createElement('article'); empty.className = 'journalbox';
+          const heading = document.createElement('h3'); heading.textContent = 'A living notebook';
+          const body = document.createElement('p'); body.textContent = 'Published reflections and project updates will appear here.';
+          empty.append(heading, body); homeHost.append(empty);
+        }
       }
     }
   } catch(error) { console.error('Could not load shared website content:',error); }
