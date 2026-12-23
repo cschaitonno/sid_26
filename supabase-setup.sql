@@ -1,7 +1,6 @@
 -- Siddharth personal website: secure shared content
--- 1) Create your Supabase Auth user first.
--- 2) Replace the UUID below with that user's Auth UID.
--- 3) Run this entire script in Supabase SQL Editor.
+-- Admin authorization is based on the verified Supabase Auth email claim.
+-- Only cschaitonno2006@gmail.com can write. Public visitors are read-only.
 
 create table if not exists public.site_profile (
   id integer primary key check (id = 1),
@@ -32,7 +31,6 @@ on conflict (id) do nothing;
 
 alter table public.site_profile enable row level security;
 alter table public.site_posts enable row level security;
-
 revoke all on public.site_profile from anon, authenticated;
 revoke all on public.site_posts from anon, authenticated;
 grant select on public.site_profile to anon, authenticated;
@@ -41,36 +39,27 @@ grant select on public.site_posts to anon, authenticated;
 grant insert, update, delete on public.site_posts to authenticated;
 
 drop policy if exists "Public can read profile" on public.site_profile;
-create policy "Public can read profile" on public.site_profile
-for select to anon, authenticated using (true);
-
+create policy "Public can read profile" on public.site_profile for select to anon, authenticated using (true);
 drop policy if exists "Only site owner can update profile" on public.site_profile;
-create policy "Only site owner can update profile" on public.site_profile
-for update to authenticated
-using ((select auth.uid()) = 'REPLACE_WITH_ADMIN_AUTH_UID'::uuid)
-with check ((select auth.uid()) = 'REPLACE_WITH_ADMIN_AUTH_UID'::uuid);
+create policy "Only site owner can update profile" on public.site_profile for update to authenticated
+using (lower((select auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com')
+with check (lower((select auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
 
 drop policy if exists "Public can read published posts" on public.site_posts;
-create policy "Public can read published posts" on public.site_posts
-for select to anon, authenticated using (published = true);
-
+create policy "Public can read published posts" on public.site_posts for select to anon, authenticated using (published = true);
 drop policy if exists "Admin can read all posts" on public.site_posts;
-create policy "Admin can read all posts" on public.site_posts
-for select to authenticated using ((select auth.uid()) = 'REPLACE_WITH_ADMIN_AUTH_UID'::uuid);
-
+create policy "Admin can read all posts" on public.site_posts for select to authenticated
+using (lower((select auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
 drop policy if exists "Only admin can create posts" on public.site_posts;
-create policy "Only admin can create posts" on public.site_posts
-for insert to authenticated with check ((select auth.uid()) = 'REPLACE_WITH_ADMIN_AUTH_UID'::uuid);
-
+create policy "Only admin can create posts" on public.site_posts for insert to authenticated
+with check (lower((select auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
 drop policy if exists "Only admin can update posts" on public.site_posts;
-create policy "Only admin can update posts" on public.site_posts
-for update to authenticated
-using ((select auth.uid()) = 'REPLACE_WITH_ADMIN_AUTH_UID'::uuid)
-with check ((select auth.uid()) = 'REPLACE_WITH_ADMIN_AUTH_UID'::uuid);
-
+create policy "Only admin can update posts" on public.site_posts for update to authenticated
+using (lower((select auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com')
+with check (lower((select auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
 drop policy if exists "Only admin can delete posts" on public.site_posts;
-create policy "Only admin can delete posts" on public.site_posts
-for delete to authenticated using ((select auth.uid()) = 'REPLACE_WITH_ADMIN_AUTH_UID'::uuid);
+create policy "Only admin can delete posts" on public.site_posts for delete to authenticated
+using (lower((select auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
 
 create or replace function public.set_site_updated_at()
 returns trigger language plpgsql as $$
@@ -79,11 +68,7 @@ begin
   return new;
 end;
 $$;
-
 drop trigger if exists site_profile_updated_at on public.site_profile;
-create trigger site_profile_updated_at before update on public.site_profile
-for each row execute function public.set_site_updated_at();
-
+create trigger site_profile_updated_at before update on public.site_profile for each row execute function public.set_site_updated_at();
 drop trigger if exists site_posts_updated_at on public.site_posts;
-create trigger site_posts_updated_at before update on public.site_posts
-for each row execute function public.set_site_updated_at();
+create trigger site_posts_updated_at before update on public.site_posts for each row execute function public.set_site_updated_at();
