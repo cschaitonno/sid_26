@@ -511,6 +511,46 @@ footer{margin-top:20px;padding:30px 0 22px;background:linear-gradient(180deg,tra
 .comment-text{margin:0;color:var(--ink);font-size:.91rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .comment-empty{font-size:.85rem;color:var(--muted);padding:12px 0}
 @media(max-width:600px){.thought-card-cover{width:min(100%,360px);margin:0 auto 16px}.engagement-summary{gap:12px}.article-cover{border-radius:7px}}
+
+/* Navigation refinement: quiet, precise and responsive */
+header{isolation:isolate;border-bottom:1px solid color-mix(in srgb,var(--accent) 20%,var(--line));}
+header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 55%,transparent),transparent);pointer-events:none}
+.nav{min-height:78px;gap:clamp(12px,2vw,28px)}
+.brand{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;font-size:.79rem;letter-spacing:.2em;font-weight:900}
+.brand:before{content:"S";display:grid;place-items:center;width:31px;height:31px;border:1px solid color-mix(in srgb,var(--gold) 70%,var(--line));border-radius:50%;font:italic 1.15rem Georgia,serif;letter-spacing:0;color:var(--accent);background:var(--paper);box-shadow:0 3px 12px #172b2010}
+.navlinks{gap:4px;padding:5px;border:1px solid color-mix(in srgb,var(--accent) 14%,var(--line));border-radius:13px;background:color-mix(in srgb,var(--paper) 72%,transparent);flex:0 1 auto}
+.navlinks button{position:relative;padding:9px 13px;border-radius:8px;font-size:.79rem;font-weight:650;letter-spacing:.015em;transition:background .2s,color .2s,transform .2s}
+.navlinks button:hover{transform:translateY(-1px)}
+.navlinks button[aria-current=page]{background:var(--soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 15%,transparent)}
+.top-actions{gap:9px}
+.theme-toggle{width:39px;height:39px;border-radius:11px;display:grid;place-items:center;transition:transform .2s,border-color .2s,background .2s}
+.theme-toggle:hover{transform:translateY(-2px);border-color:var(--accent);background:var(--soft)}
+.admin-link{display:inline-flex;align-items:center;gap:7px;min-height:39px;padding:0 14px;border-radius:11px;font-size:.76rem;letter-spacing:.02em;transition:background .2s,transform .2s,border-color .2s}
+.admin-link:hover{transform:translateY(-2px);background:var(--soft);border-color:var(--accent)}
+.menu{min-height:37px;border-radius:10px;font-size:.76rem;font-weight:700;letter-spacing:.02em;cursor:pointer;transition:background .2s,border-color .2s}
+.menu:hover{background:var(--soft);border-color:var(--accent)}
+.navlinks button:focus-visible,.menu:focus-visible,.theme-toggle:focus-visible,.admin-link:focus-visible,.brand:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 38%,transparent);outline-offset:3px}
+:root[data-theme="dark"] .navlinks{background:color-mix(in srgb,var(--paper) 88%,transparent);border-color:var(--line)}
+:root[data-theme="dark"] .navlinks button[aria-current=page]{background:#2a4034;box-shadow:inset 0 0 0 1px #547565}
+:root[data-theme="dark"] .brand:before{background:#1b2922}
+@media(max-width:900px) and (min-width:761px){
+ .nav{gap:12px}.navlinks{gap:1px;padding:4px}.navlinks button{padding:8px 9px;font-size:.74rem}.top-actions{gap:7px}.admin-link{padding:0 10px}
+}
+@media(max-width:760px){
+ .nav{min-height:66px;display:grid;grid-template-columns:1fr auto auto;gap:9px}
+ .brand{font-size:.74rem;letter-spacing:.16em}.brand:before{width:29px;height:29px}
+ .menu{grid-column:2;grid-row:1;padding:0 12px;min-width:57px;min-height:36px}
+ .top-actions{grid-column:3;grid-row:1;gap:6px}
+ .theme-toggle{width:35px;height:35px;border-radius:10px}
+ .admin-link{min-height:35px;padding:0 10px;border-radius:10px;font-size:.69rem}
+ .navlinks{position:absolute;top:calc(100% + 9px);left:0;right:0;display:none;flex-direction:column;align-items:stretch;gap:3px;padding:9px;border-radius:15px;background:var(--paper);border:1px solid var(--line);box-shadow:0 18px 45px #10191624;backdrop-filter:blur(18px)}
+ .navlinks.open{display:flex;animation:navDrop .2s ease-out both}
+ .navlinks button{width:100%;text-align:left;padding:12px 13px;border-radius:9px;font-size:.88rem}
+ .navlinks button[aria-current=page]{box-shadow:inset 3px 0 0 var(--gold);padding-left:16px}
+}
+@keyframes navDrop{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.navlinks.open{animation:none}.navlinks button,.theme-toggle,.admin-link,.menu{transition:none}}
+
 </style>
 </head>
 <body data-view="home">
