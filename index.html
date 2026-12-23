@@ -483,6 +483,29 @@ footer{margin-top:20px;padding:30px 0 22px;background:linear-gradient(180deg,tra
 @media(max-width:650px){.home{padding-top:43px}.home>.hero{grid-template-columns:1fr;gap:28px;min-height:0;padding-bottom:48px}.home>.hero:after{bottom:10px}.home .hero h1{font-size:clamp(3.65rem,15vw,5.4rem);margin:21px 0 18px}.home .hero .intro{font-size:.96rem;line-height:1.8}.home .hero-art{min-height:310px;padding:23px;border-radius:5px 20px 5px 20px}.home .art-words{font-size:clamp(2.8rem,12vw,4rem)}.home .orbit-core{right:13%;top:16%;width:78px;font-size:3.4rem}.home .hero .actions{margin-top:23px}.home .hero .btn{flex:1;min-width:145px}.home .journal-home{padding-top:28px}}
 @media(prefers-reduced-motion:reduce){.home .hero-art:before,.home .hero-art:after{animation:none!important}}
 
+
+/* Cinematic first-visit introduction */
+.cinematic-intro{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;overflow:hidden;background:var(--bg);color:var(--ink);opacity:1;visibility:visible;transition:opacity .85s ease,visibility .85s ease}
+.cinematic-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.cinematic-intro:before,.cinematic-intro:after{content:"";position:absolute;width:min(70vw,650px);aspect-ratio:1;border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:50%;animation:introOrbit 24s linear infinite}
+.cinematic-intro:after{width:min(48vw,430px);animation-direction:reverse;animation-duration:18s}
+.cinematic-intro-inner{position:relative;z-index:1;width:min(820px,calc(100% - 42px));text-align:center}
+.cinematic-intro-kicker{display:block;color:var(--accent-dark);font-size:.68rem;font-weight:800;letter-spacing:.28em;text-transform:uppercase;opacity:0;animation:introRise .7s .2s forwards}
+.cinematic-intro-title{margin:28px 0 20px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(3.2rem,10vw,7.6rem);font-weight:500;letter-spacing:-.075em;line-height:.92}
+.cinematic-intro-title span{display:block;overflow:hidden;padding-bottom:.08em}
+.cinematic-intro-title span i{display:inline-block;font-style:normal;transform:translateY(115%);animation:introWord .95s cubic-bezier(.2,.75,.25,1) forwards}
+.cinematic-intro-title span:nth-child(2) i{animation-delay:.25s;color:var(--accent-dark);font-style:italic}
+.cinematic-intro-rule{width:0;height:1px;margin:28px auto;background:var(--gold);animation:introRule .8s .9s forwards}
+.cinematic-intro-caption{margin:0;color:var(--muted);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;opacity:0;animation:introRise .7s 1.1s forwards}
+.cinematic-intro-skip{position:absolute;right:clamp(18px,4vw,42px);bottom:clamp(18px,4vw,38px);border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);padding:9px 15px;font:inherit;font-size:.76rem;cursor:pointer;opacity:0;animation:introRise .5s 1.2s forwards}
+.cinematic-intro-skip:hover{border-color:var(--accent)}
+@keyframes introWord{to{transform:translateY(0)}}
+@keyframes introRise{to{opacity:1;transform:translateY(0)}}
+@keyframes introRule{to{width:76px}}
+@keyframes introOrbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.cinematic-intro{display:none!important}}
+@media(max-width:600px){.cinematic-intro-title{font-size:clamp(3.2rem,15vw,5.2rem)}.cinematic-intro:before{width:90vw}.cinematic-intro:after{width:68vw}}
+
 </style>
 <style>
 /* Journal engagement */
@@ -625,4 +648,22 @@ document.querySelectorAll('[data-view-link]').forEach(el=>el.addEventListener('c
 menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
 const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initial);
 </script>
+
+<script>
+(()=> {
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seen=false;try{seen=sessionStorage.getItem('sid-cinematic-seen')==='1'}catch(e){}
+  if(reduced||seen)return;
+  const intro=document.createElement('div');
+  intro.className='cinematic-intro';
+  intro.setAttribute('role','dialog');
+  intro.setAttribute('aria-label','Welcome to Siddharth’s personal website');
+  intro.innerHTML='<div class="cinematic-intro-inner"><span class="cinematic-intro-kicker">A PERSONAL DIGITAL SPACE</span><h1 class="cinematic-intro-title"><span><i>Think beyond</i></span><span><i>the obvious.</i></span></h1><div class="cinematic-intro-rule"></div><p class="cinematic-intro-caption">Curiosity · Independence · Building</p></div><button class="cinematic-intro-skip" type="button">Enter site <span aria-hidden="true">↗</span></button>';
+  document.body.appendChild(intro);
+  const finish=()=>{if(intro.classList.contains('is-leaving'))return;try{sessionStorage.setItem('sid-cinematic-seen','1')}catch(e){}intro.classList.add('is-leaving');window.setTimeout(()=>intro.remove(),900)};
+  intro.querySelector('button').addEventListener('click',finish);
+  window.setTimeout(finish,2900);
+})();
+</script>
+
 </body></html>
