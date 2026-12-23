@@ -11,10 +11,13 @@ function socialUrl(platform, raw) {
       try {
         const url = new URL(value);
         if (!['wa.me','www.whatsapp.com','whatsapp.com'].includes(url.hostname.toLowerCase())) return '';
-        const number = url.pathname.replace(/^\/+|\/+$/g, '');
-        return /^\d{8,15}$/.test(number) ? 'https://wa.me/' + number : '';
+        const contact = url.pathname.replace(/^\/+|\/+$/g, '').replace(/^@/, '');
+        return /^\d{8,15}$/.test(contact) || /^[A-Za-z0-9._]{3,35}$/.test(contact)
+          ? 'https://wa.me/' + contact : '';
       } catch { return ''; }
     }
+    const handle = value.replace(/^@/, '');
+    if (/^[A-Za-z0-9._]{3,35}$/.test(handle)) return 'https://wa.me/' + handle;
     const digits = value.replace(/[\s()+.-]/g, '');
     return /^\d{8,15}$/.test(digits) ? 'https://wa.me/' + digits : '';
   }
