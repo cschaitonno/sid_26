@@ -21,6 +21,21 @@ function status(id, message, error=false) {
   $(id).textContent = message;
   $(id).style.color = error ? '#e5a1a1' : 'var(--green)';
 }
+function normalizeWhatsapp(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  if (/^https:\/\//i.test(raw)) {
+    try {
+      const url = new URL(raw);
+      if (!['wa.me','www.whatsapp.com','whatsapp.com'].includes(url.hostname.toLowerCase())) return null;
+      const number = url.pathname.replace(/^\/+|\/+$/g, '');
+      return /^\d{8,15}$/.test(number) ? 'https://wa.me/' + number : null;
+    } catch { return null; }
+  }
+  const digits = raw.replace(/[\s()+.-]/g, '');
+  return /^\d{8,15}$/.test(digits) ? 'https://wa.me/' + digits : null;
+}
+
 function isAdmin(user) {
   return Boolean(user?.email && user.email.toLowerCase() === cfg.adminEmail.toLowerCase());
 }
@@ -113,6 +128,9 @@ $('logout').addEventListener('click',async()=>{if(supabase) await supabase.auth.
 $('profileForm').addEventListener('submit',async e=>{
   e.preventDefault(); if(!supabase) return;
   const content={}; for(const [key] of fields) content[key]=$('f_'+key).value.trim();
+  const whatsapp=normalizeWhatsapp(content.socialWhatsapp);
+  if (whatsapp === null) return status('profileStatus','WhatsApp needs an international phone number (8–15 digits) or a wa.me link containing that number. Clear the field if you do not want to show WhatsApp.',true);
+  content.socialWhatsapp=whatsapp;
   const {error}=await supabase.from('site_profile').update({content}).eq('id',1);
   if(error) return status('profileStatus',error.message,true);
   status('profileStatus','Saved to the shared database. Public visitors will see the update.');
