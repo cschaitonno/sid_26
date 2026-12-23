@@ -239,6 +239,7 @@
 
 /* Animated identity line beneath the homepage headline. */
 (() => {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hero = document.querySelector('#home .hero > div:first-child');
   const heading = hero?.querySelector('h1');
   if (!hero || !heading || hero.querySelector('.hero-type-line')) return;
