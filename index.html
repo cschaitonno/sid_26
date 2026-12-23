@@ -247,6 +247,10 @@ footer .foot{padding-top:4px}
 <button class="back-button" id="back-to-thoughts" type="button"><span aria-hidden="true">←</span> All thoughts</button>
 <div class="article-meta"><span id="reader-category" class="category-pill">Reflection</span><time id="reader-date"></time><span id="reader-time"></span></div>
 <img id="reader-image" class="article-cover" alt="" hidden><h2 id="reader-title"></h2><div class="article-rule"></div><div id="reader-body" class="article-body"></div>
+<section class="post-engagement" aria-label="Post engagement">
+<div class="engagement-summary"><button type="button" id="reader-like" class="like-button" aria-pressed="false"><span class="like-heart" aria-hidden="true">♡</span><span id="like-count">0</span> likes</button><span class="view-count"><span aria-hidden="true">◉</span> <strong id="view-count">0</strong> views</span><span class="comment-count"><strong id="comment-count">0</strong> comments</span></div>
+<div class="comment-area"><h3>Join the conversation</h3><form id="comment-form" class="comment-form"><input id="comment-name" type="text" maxlength="40" placeholder="Your name (optional)" aria-label="Your name"><textarea id="comment-body" maxlength="1000" required placeholder="Write a thoughtful comment..." aria-label="Write a comment"></textarea><div class="comment-submit-row"><span id="comment-status" role="status"></span><button type="submit" class="comment-submit">Post comment ↗</button></div></form><div id="comment-list" class="comment-list" aria-live="polite"></div></div>
+</section>
 <div class="article-end"><span>End of note</span><span>Keep questioning. Keep building.</span></div>
 </article>
 </section>
@@ -271,3 +275,31 @@ menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.
 const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initial);
 </script>
 </body></html>
+<style>
+/* Journal engagement */
+.article-cover{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:var(--soft);border:1px solid var(--line);border-radius:10px;margin:0 auto 26px}
+.thought-card-cover{width:calc(100% + 48px);height:auto;aspect-ratio:1/1;object-fit:contain;object-position:center;background:var(--soft);margin:-24px -24px 18px;border-radius:5px 15px 0 0}
+.post-engagement{margin-top:38px;padding-top:24px;border-top:1px solid var(--line)}
+.engagement-summary{display:flex;align-items:center;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:.88rem}
+.like-button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);padding:9px 15px;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
+.like-button:hover{border-color:#e66b82;transform:translateY(-1px)}
+.like-button[aria-pressed="true"]{color:#e34e70;border-color:#e8a0b0;background:color-mix(in srgb,#e34e70 9%,var(--paper))}
+.like-heart{font-size:1.25rem;line-height:1}
+.view-count,.comment-count{display:inline-flex;align-items:center;gap:6px}
+.comment-area{margin-top:30px}.comment-area h3{font-family:Georgia,serif;font-size:1.45rem;font-weight:600;margin:0 0 15px}
+.comment-form{display:grid;gap:10px}
+.comment-form input,.comment-form textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:12px 14px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
+.comment-form textarea{min-height:100px;resize:vertical}
+.comment-form input:focus,.comment-form textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.comment-submit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#comment-status{font-size:.78rem;color:var(--muted)}
+.comment-submit{border:0;border-radius:7px;padding:10px 16px;background:var(--accent);color:white;font:inherit;font-size:.86rem;font-weight:750;cursor:pointer}
+.comment-submit:disabled{opacity:.6;cursor:wait}
+.comment-list{display:grid;gap:12px;margin-top:24px}
+.comment-item{padding:14px 16px;border:1px solid var(--line);border-radius:5px 12px 5px 12px;background:var(--bg)}
+.comment-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:5px}
+.comment-author{font-weight:750;font-size:.86rem}.comment-date{font-size:.72rem;color:var(--muted)}
+.comment-text{margin:0;color:var(--ink);font-size:.91rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-empty{font-size:.85rem;color:var(--muted);padding:12px 0}
+@media(max-width:600px){.thought-card-cover{width:calc(100% + 40px);margin:-20px -20px 16px}.engagement-summary{gap:12px}.article-cover{border-radius:7px}}
+</style>
