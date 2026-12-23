@@ -27,6 +27,38 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
 :root[data-theme="dark"] .navlinks button{color:var(--muted)}
 :root[data-theme="dark"] .navlinks button:hover,:root[data-theme="dark"] .navlinks button[aria-current=page]{color:var(--accent-dark)}
 :root[data-theme="dark"] .choice:hover,:root[data-theme="dark"] .social-link:hover{border-color:#547565}
+
+/* Editorial journal */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.journal-toolbar{display:flex;gap:12px;margin:30px 0 14px}
+.journal-search{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:0 15px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--muted)}
+.journal-search span{font-size:1.5rem;line-height:1}
+.journal-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);padding:13px 0;font:inherit}
+.journal-search:focus-within,.journal-filter select:focus{border-color:var(--accent);outline:3px solid color-mix(in srgb,var(--accent) 18%,transparent)}
+.journal-filter select{height:100%;min-width:155px;padding:0 34px 0 13px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;font-size:.88rem}
+.journal-results-line{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.76rem;margin:15px 2px}
+.thought-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.thought-card{display:flex;flex-direction:column;min-width:0;min-height:225px;padding:21px;border:1px solid var(--line);border-radius:15px;background:var(--paper);text-align:left;color:var(--ink);cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+.thought-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 60%,var(--line));box-shadow:0 14px 28px #173a2b12}
+.thought-card:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:3px}
+.thought-card-top,.article-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.category-pill{display:inline-flex;padding:4px 9px;border-radius:99px;background:var(--soft);color:var(--accent-dark);font-size:.68rem;font-weight:800;letter-spacing:.03em}
+.thought-card time,.thought-readtime{color:var(--muted);font-size:.72rem}
+.thought-card h2{margin:17px 0 8px;font-size:1.17rem;line-height:1.32;letter-spacing:-.025em}
+.thought-card p{margin:0;color:var(--muted);font-size:.87rem;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
+.thought-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:20px;color:var(--accent-dark);font-size:.78rem;font-weight:750}
+.journal-empty{grid-column:1/-1;padding:35px 20px;border:1px dashed var(--line);border-radius:14px;text-align:center;color:var(--muted);background:var(--paper)}
+.article-reader{margin-top:28px;padding:clamp(20px,5vw,48px);border:1px solid var(--line);border-radius:18px;background:var(--paper)}
+.article-reader[hidden]{display:none}
+.article-reader .back-button{margin-bottom:30px}
+.article-meta{color:var(--muted);font-size:.78rem}
+.article-reader h2{font-size:clamp(2rem,5vw,3.35rem);line-height:1.12;letter-spacing:-.055em;margin:24px 0}
+.article-rule{height:1px;background:var(--line);margin:26px 0}
+.article-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.02rem;line-height:1.95;color:var(--ink)}
+.article-end{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:40px;padding-top:17px;border-top:1px solid var(--line);font-size:.75rem;color:var(--muted)}
+:root[data-theme="dark"] .thought-card:hover{box-shadow:0 14px 28px #0003}
+@media(max-width:600px){.journal-toolbar{flex-direction:column}.journal-filter select{width:100%;height:46px}.thought-grid{grid-template-columns:1fr}.thought-card{min-height:195px}.article-reader{padding:20px 17px}.article-body{font-size:.96rem;line-height:1.85}}
+
 </style>
 </head>
 <body data-view="home">
@@ -43,7 +75,21 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
 </div></section>
 </section>
 <section class="page" id="about"><div class="eyebrow">01 · About</div><h1>A work in progress.</h1><p class="page-lead" data-edit="about1">I don't want to accept an idea simply because it is popular, old, or confidently presented. I care about evidence, clear reasoning, and the freedom to revise my views when better arguments appear.</p><div class="content-card"><h2>What interests me</h2><p data-edit="about2">My interests move between business, technology, philosophy, and human behaviour. They may look like separate subjects, but I see a common thread: understanding how the world works, then using that understanding to make better decisions.</p><p data-edit="about3">I am still learning, still changing my mind, and still building the foundations. This site is meant to show the process honestly, not pretend the destination has already been reached.</p></div><div class="content-card"><h2>A principle I return to</h2><p class="page-lead" data-edit="quote">“Independence is the ultimate purpose of a being.”</p></div><div class="principles"><div class="principle"><strong>Question confidently.</strong><span>No idea should be protected from honest examination.</span></div><div class="principle"><strong>Follow the evidence.</strong><span>Beliefs should remain open to correction.</span></div><div class="principle"><strong>Choose independence.</strong><span>Build the ability to think and act responsibly.</span></div><div class="principle"><strong>Create real value.</strong><span>Knowledge matters more when it becomes useful.</span></div></div></section>
-<section class="page" id="thoughts"><div class="eyebrow">02 · Thoughts</div><h1>Notes from the process.</h1><p class="page-lead">Ideas, reflections, learning notes, and observations. Browse at your own pace.</p><div id="all-posts"><p class="page-lead">Published notes will appear here.</p></div></section>
+<section class="page" id="thoughts">
+<div class="eyebrow">02 · The journal</div><h1>Thoughts &amp; ideas.</h1>
+<p class="page-lead">A growing collection of reflections, things I'm learning, and questions worth thinking about. Take your time.</p>
+<div id="thoughts-list-view">
+<div class="journal-toolbar"><label class="journal-search"><span aria-hidden="true">⌕</span><input id="thought-search" type="search" placeholder="Search the journal..." aria-label="Search journal posts"></label><label class="journal-filter"><span class="sr-only">Filter by category</span><select id="thought-category" aria-label="Filter by category"><option value="all">All categories</option><option>Reflection</option><option>Learning</option><option>Technology</option><option>Philosophy</option><option>Personal</option></select></label></div>
+<div class="journal-results-line"><span id="thought-count" aria-live="polite">Loading the journal…</span><span>Newest first</span></div>
+<div id="all-posts" class="thought-grid"><div class="journal-empty">Published notes will appear here.</div></div>
+</div>
+<article id="article-reader" class="article-reader" hidden>
+<button class="back-button" id="back-to-thoughts" type="button"><span aria-hidden="true">←</span> All thoughts</button>
+<div class="article-meta"><span id="reader-category" class="category-pill">Reflection</span><time id="reader-date"></time><span id="reader-time"></span></div>
+<h2 id="reader-title"></h2><div class="article-rule"></div><div id="reader-body" class="article-body"></div>
+<div class="article-end"><span>End of note</span><span>Keep questioning. Keep building.</span></div>
+</article>
+</section>
 <section class="page" id="projects"><div class="eyebrow">03 · Projects</div><h1>Things I'm building.</h1><p class="page-lead">A collection of experiments and learning projects. I will add working demos and source links as each project becomes ready.</p><div class="project-grid"><article class="project"><small>Web · Personal project</small><h2>This website</h2><p>A personal space built with HTML, CSS, and JavaScript, designed to grow alongside my learning and work.</p></article><article class="project"><small>Technology · In progress</small><h2>Digital security</h2><p>Learning the foundations of networks, web technologies, and security thinking through hands-on experiments.</p></article><article class="project"><small>Learning · Ongoing</small><h2>Finance and business</h2><p>Building stronger understanding of accounting, finance, business decisions, and how organisations operate.</p></article><article class="project"><small>Writing · Planned</small><h2>Notes on ideas</h2><p>Short explanations and reflections on philosophy, critical thinking, technology, and human behaviour.</p></article></div></section>
 <section class="page" id="contact"><div class="eyebrow">04 · Contact</div><h1>Find me online.</h1><p class="page-lead" data-edit="contact">Connect with me on the platforms below. I keep public links here so you can reach the right profile without hunting through the internet.</p><div class="socials" aria-label="Social media links">
 <a class="social-link" id="social-facebook" href="https://www.facebook.com/sid.sh06" target="_blank" rel="noopener noreferrer" aria-label="Open Siddharth's Facebook profile"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.42-3.2H13.5V7.56c0-.93.26-1.56 1.6-1.56h1.7V3.14C16.5 3.05 15.48 3 14.3 3c-2.48 0-4.18 1.51-4.18 4.29V9.6H7.3v3.2h2.82V21h3.38Z"/></svg><span><strong>Facebook</strong><small>@sid.sh06</small></span></a>
