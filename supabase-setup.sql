@@ -1,5 +1,5 @@
 -- Siddharth personal website: secure shared content
--- Admin authorization is based on the verified Supabase Auth email claim.
+-- Admin authorization uses the verified Supabase Auth email claim.
 -- Only cschaitonno2006@gmail.com can write. Public visitors are read-only.
 
 create table if not exists public.site_profile (
@@ -7,7 +7,6 @@ create table if not exists public.site_profile (
   content jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
-
 create table if not exists public.site_posts (
   id uuid primary key default gen_random_uuid(),
   title text not null check (char_length(title) between 1 and 140),
@@ -16,7 +15,6 @@ create table if not exists public.site_posts (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
 insert into public.site_profile (id, content)
 values (1, '{
   "intro":"I''m Siddharth. I''m learning to think clearly, build useful skills, and turn curiosity into work that matters. This is my corner of the internet: a record of questions, experiments, ideas, and progress.",
@@ -42,29 +40,31 @@ drop policy if exists "Public can read profile" on public.site_profile;
 create policy "Public can read profile" on public.site_profile for select to anon, authenticated using (true);
 drop policy if exists "Only site owner can update profile" on public.site_profile;
 create policy "Only site owner can update profile" on public.site_profile for update to authenticated
-using (lower((select auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com')
-with check (lower((select auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
+using ((select lower(auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com')
+with check ((select lower(auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
 
 drop policy if exists "Public can read published posts" on public.site_posts;
-create policy "Public can read published posts" on public.site_posts for select to anon, authenticated using (published = true);
 drop policy if exists "Admin can read all posts" on public.site_posts;
-create policy "Admin can read all posts" on public.site_posts for select to authenticated
-using (lower((select auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
+drop policy if exists "Public and admin can read posts" on public.site_posts;
+create policy "Public and admin can read posts" on public.site_posts for select to anon, authenticated
+using (published = true or (select lower(auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
 drop policy if exists "Only admin can create posts" on public.site_posts;
 create policy "Only admin can create posts" on public.site_posts for insert to authenticated
-with check (lower((select auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
+with check ((select lower(auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
 drop policy if exists "Only admin can update posts" on public.site_posts;
 create policy "Only admin can update posts" on public.site_posts for update to authenticated
-using (lower((select auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com')
-with check (lower((select auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
+using ((select lower(auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com')
+with check ((select lower(auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
 drop policy if exists "Only admin can delete posts" on public.site_posts;
 create policy "Only admin can delete posts" on public.site_posts for delete to authenticated
-using (lower((select auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
+using ((select lower(auth.jwt()->>'email')) = 'cschaitonno2006@gmail.com');
 
 create or replace function public.set_site_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql
+set search_path = ''
+as $$
 begin
-  new.updated_at = now();
+  new.updated_at = pg_catalog.now();
   return new;
 end;
 $$;
