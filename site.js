@@ -6,13 +6,24 @@ const ready = cfg.supabaseUrl && cfg.supabaseAnonKey &&
 function socialUrl(platform, raw) {
   const value = String(raw || '').trim();
   if (!value) return '';
+  if (platform === 'whatsapp') {
+    if (/^https:\/\//i.test(value)) {
+      try {
+        const url = new URL(value);
+        if (!['wa.me','www.whatsapp.com','whatsapp.com'].includes(url.hostname.toLowerCase())) return '';
+        const number = url.pathname.replace(/^\/+|\/+$/g, '');
+        return /^\d{8,15}$/.test(number) ? 'https://wa.me/' + number : '';
+      } catch { return ''; }
+    }
+    const digits = value.replace(/[\s()+.-]/g, '');
+    return /^\d{8,15}$/.test(digits) ? 'https://wa.me/' + digits : '';
+  }
   if (/^https:\/\//i.test(value)) {
     try {
       const url = new URL(value);
       const allowed = {
         facebook: ['facebook.com','www.facebook.com','m.facebook.com'],
-        instagram: ['instagram.com','www.instagram.com'],
-        whatsapp: ['wa.me','www.whatsapp.com','whatsapp.com']
+        instagram: ['instagram.com','www.instagram.com']
       };
       return allowed[platform]?.includes(url.hostname.toLowerCase()) ? url.href : '';
     } catch { return ''; }
@@ -21,8 +32,42 @@ function socialUrl(platform, raw) {
   if (!handle || /[\s/?#]/.test(handle)) return '';
   if (platform === 'facebook') return 'https://www.facebook.com/' + encodeURIComponent(handle);
   if (platform === 'instagram') return 'https://www.instagram.com/' + encodeURIComponent(handle) + '/';
-  if (platform === 'whatsapp') return 'https://wa.me/' + encodeURIComponent(handle);
   return '';
+}
+
+function applySocialLink(link, platform, raw, footer = false) {
+  if (!link) return;
+  const url = socialUrl(platform, raw);
+  const label = link.querySelector('small');
+  if (url) {
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.removeAttribute('aria-disabled');
+    link.removeAttribute('title');
+    if (label) {
+      label.textContent = platform === 'whatsapp'
+        ? 'Message on WhatsApp'
+        : (String(raw).trim().startsWith('http')
+          ? new URL(url).pathname.replace(/\/$/, '') || 'Open profile'
+          : '@' + String(raw).trim().replace(/^@/, ''));
+    }
+    if (footer) link.textContent = platform[0].toUpperCase() + platform.slice(1) + ' ↗';
+  } else {
+    link.href = '#contact';
+    link.removeAttribute('target');
+    link.removeAttribute('rel');
+    link.setAttribute('aria-disabled', 'true');
+    const message = platform === 'whatsapp'
+      ? 'Add an international phone number'
+      : platform === 'instagram'
+        ? 'Instagram username not added yet'
+        : 'Facebook link not configured';
+    link.title = message;
+    if (label) label.textContent = message;
+    if (footer) link.textContent = platform[0].toUpperCase() + platform.slice(1) +
+      (platform === 'whatsapp' ? ' · phone number needed' : ' · not configured');
+  }
 }
 
 if (ready) {
@@ -40,21 +85,9 @@ if (ready) {
       ['socialInstagram','social-instagram','instagram'],
       ['socialWhatsapp','social-whatsapp','whatsapp']
     ]) {
-      const link=document.getElementById(id);
-      const raw=profile?.content?.[key] || '';
-      const url=socialUrl(platform,raw);
-      const label=link?.querySelector('small');
-      if (!link) continue;
-      if (url) {
-        link.href=url; link.target='_blank'; link.rel='noopener noreferrer';
-        link.removeAttribute('aria-disabled'); link.removeAttribute('title');
-        if (label) label.textContent=raw.trim().startsWith('http') ? new URL(url).pathname.replace(/\/$/,'') || 'Open profile' : '@'+raw.trim().replace(/^@/,'');
-      } else {
-        link.href='#connect'; link.removeAttribute('target'); link.removeAttribute('rel');
-        link.setAttribute('aria-disabled','true');
-        link.title=platform==='instagram' ? 'Instagram username has not been added yet' : 'Profile link has not been configured';
-        if (label) label.textContent=platform==='instagram' ? 'Username not added yet' : 'Link not configured';
-      }
+      const raw = profile?.content?.[key] || '';
+      applySocialLink(document.getElementById(id), platform, raw);
+      applySocialLink(document.getElementById('footer-' + platform), platform, raw, true);
     }
     const host=document.getElementById('live-posts');
     if(host) {
