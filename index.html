@@ -397,6 +397,57 @@ footer{margin-top:20px;padding:30px 0 22px;background:linear-gradient(180deg,tra
 @media(max-width:520px){.about-page{padding-top:46px;padding-bottom:70px}.about-opening-copy h1{font-size:clamp(4rem,19vw,5.5rem)}.about-orbit{min-height:295px;border-radius:18px}.about-orbit-center{width:85px;height:85px;font-size:3.6rem}.about-orbit-ring{width:145px;height:145px}.about-orbit-ring.second{width:205px;height:205px}.label-one{top:17%;left:8%}.label-two{right:5%;top:47%}.label-three{bottom:18%;left:10%}.about-principles{grid-template-columns:1fr}.about-principles .principle{min-height:155px}.about-principles .principle strong{margin-top:16px}.about-closing{gap:9px;font-size:.86rem}}
 @media(prefers-reduced-motion:reduce){.about-orbit:before,.about-orbit:after,.about-orbit-ring.second{animation:none!important}.about-principles .principle{transition:none!important}}
 
+
+/* Projects: a portfolio-like archive with custom CSS artwork */
+.projects-page{max-width:1080px;padding-top:clamp(55px,8vw,95px);padding-bottom:95px}
+.projects-heading{display:grid;grid-template-columns:minmax(0,1fr) 180px;align-items:end;gap:30px;padding:22px 0 55px}
+.projects-heading h1{font-size:clamp(3.5rem,8vw,6.3rem);line-height:.93;letter-spacing:-.085em;font-weight:850;margin:15px 0 22px}
+.projects-heading h1 em{font-style:italic;color:var(--accent)}
+.projects-heading .page-lead{max-width:590px;line-height:1.85}
+.projects-index{display:flex;flex-direction:column;align-items:flex-end;padding:0 0 8px;color:var(--muted)}
+.projects-index span,.projects-index small{font-size:.61rem;font-weight:800;letter-spacing:.16em}
+.projects-index strong{font-size:5.2rem;line-height:1;color:var(--accent);letter-spacing:-.09em;font-weight:800}
+.projects-rule{display:flex;justify-content:space-between;gap:15px;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--muted);font-size:.65rem;font-weight:800;letter-spacing:.15em}
+.projects-page .project-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;padding-top:20px}
+.projects-page .project{padding:0;overflow:hidden;border-radius:16px;background:var(--paper);transition:transform .25s,border-color .25s,box-shadow .25s}
+.projects-page .project:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 19px 45px #17251e16}
+.project-topline{display:flex;justify-content:space-between;align-items:center;padding:17px 19px 0}
+.project-number{font-size:.7rem;font-weight:850;letter-spacing:.13em;color:var(--accent)}
+.project-status{display:inline-flex;align-items:center;gap:7px;font-size:.58rem;font-weight:850;letter-spacing:.11em;color:var(--muted)}
+.project-status i{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.status-building i{background:#5caa7b;box-shadow:0 0 0 4px #5caa7b1b}.status-learning i{background:var(--accent)}.status-planned i{background:var(--gold)}
+.projects-page .project-art{position:relative;display:grid;place-items:center;height:185px;margin:15px 15px 0;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 23%,var(--line));border-radius:11px;background:linear-gradient(145deg,var(--soft),var(--paper))}
+.project-art:before,.project-art:after{content:"";position:absolute;width:230px;height:230px;border:1px solid color-mix(in srgb,var(--accent) 18%,transparent);border-radius:50%;box-shadow:0 0 0 18px color-mix(in srgb,var(--accent) 4%,transparent);pointer-events:none}
+.project-art:after{width:170px;height:170px;border-style:dashed;border-color:color-mix(in srgb,var(--gold) 42%,transparent)}
+.project-art-label{position:absolute;bottom:12px;left:13px;font-size:.55rem;letter-spacing:.17em;font-weight:850;color:var(--muted)}
+.mini-browser{position:relative;z-index:1;width:54%;height:112px;padding:11px;border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));border-radius:8px;background:var(--paper);box-shadow:0 12px 24px #00000010;transform:rotate(-4deg)}
+.browser-dots{display:block;font-size:.42rem;letter-spacing:.2em;color:var(--gold)}.browser-line{display:block;width:48%;height:4px;margin:9px 0;background:var(--line);border-radius:5px}
+.browser-layout{display:grid;grid-template-columns:35px 1fr;grid-template-rows:repeat(2,12px);gap:6px}.browser-layout b{grid-row:span 2;display:grid;place-items:center;border-radius:5px;background:var(--soft);color:var(--accent);font:italic 1.2rem Georgia,serif}.browser-layout span{border-radius:3px;background:var(--line)}.browser-layout span:nth-child(2){width:70%}
+.project-art-security{background:radial-gradient(circle at center,#477b681c,transparent 55%),linear-gradient(145deg,var(--soft),var(--paper))}
+.security-orbit{position:relative;z-index:1;width:125px;height:125px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 60%,var(--line));border-radius:50%;color:var(--accent);font-size:.58rem;font-weight:850;letter-spacing:.08em;box-shadow:0 0 0 13px color-mix(in srgb,var(--accent) 5%,transparent),0 0 0 29px color-mix(in srgb,var(--accent) 3%,transparent)}
+.security-orbit b{font:italic 2.4rem Georgia,serif;color:var(--accent-dark)}.security-orbit span{position:absolute;padding:4px 6px;border-radius:4px;background:var(--paper);border:1px solid var(--line)}.security-orbit span:nth-child(1){top:2px;left:-17px}.security-orbit span:nth-child(2){right:-30px;top:36px}.security-orbit span:nth-child(3){bottom:4px;left:-24px}
+.project-art-finance{background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 12%,var(--soft)),var(--paper))}
+.finance-mark,.writing-mark{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--muted);font-size:.56rem;font-weight:850;letter-spacing:.23em}
+.finance-mark b{font:italic 4.5rem Georgia,serif;line-height:1.05;color:var(--gold)}
+.project-art-writing{background:linear-gradient(135deg,var(--soft),var(--paper))}
+.writing-mark b{font:7rem Georgia,serif;line-height:.8;color:var(--accent);opacity:.8}
+.projects-page .project-copy{padding:20px 21px 22px}
+.project-copy>small{font-size:.59rem;font-weight:850;letter-spacing:.12em;color:var(--accent)}
+.project-copy h2{font-size:1.28rem;letter-spacing:-.04em;margin:9px 0}
+.project-copy p{min-height:75px;color:var(--muted);font-size:.86rem;line-height:1.75;margin:0}
+.project-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+.project-tags span{padding:6px 9px;border:1px solid var(--line);border-radius:5px;color:var(--muted);font-size:.63rem;font-weight:650}
+.projects-outro{display:flex;align-items:center;gap:17px;margin-top:55px;padding-top:25px;border-top:1px solid var(--line)}
+.projects-outro-mark{display:grid;place-items:center;flex:none;width:44px;height:44px;border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));border-radius:50%;background:var(--soft);color:var(--accent);font:italic 1.6rem Georgia,serif}
+.projects-outro p{margin:0;color:var(--muted);font:italic .95rem/1.65 Georgia,serif}.projects-outro em{color:var(--ink)}
+:root[data-theme="dark"] .projects-page .project{background:linear-gradient(155deg,#1b2922,#17231d)}
+:root[data-theme="dark"] .projects-page .project:hover{box-shadow:0 19px 45px #0005}
+:root[data-theme="dark"] .projects-page .project-art{background:radial-gradient(circle at center,#91bca51c,transparent 58%),linear-gradient(145deg,#22372b,#17231d);border-color:#385244}
+:root[data-theme="dark"] .mini-browser{background:#101916;border-color:#496b56}
+:root[data-theme="dark"] .browser-layout b{background:#24382d}
+@media(max-width:760px){.projects-page{padding-top:48px}.projects-heading{grid-template-columns:1fr;padding-bottom:35px;gap:10px}.projects-index{align-items:flex-start;display:grid;grid-template-columns:auto auto;column-gap:10px;align-items:center}.projects-index strong{grid-row:span 2;font-size:2.3rem}.projects-index small{align-self:start}.projects-page .project-grid{grid-template-columns:1fr;gap:13px}.projects-page .project-art{height:170px}.project-copy p{min-height:0}.projects-rule{font-size:.58rem}.projects-outro{margin-top:38px}}
+@media(prefers-reduced-motion:reduce){.projects-page .project{transition:none!important}}
+
 </style>
 <style>
 /* Journal engagement */
@@ -469,7 +520,17 @@ footer{margin-top:20px;padding:30px 0 22px;background:linear-gradient(180deg,tra
 <div class="article-end"><span>End of note</span><span>Keep questioning. Keep building.</span></div>
 </article>
 </section>
-<section class="page" id="projects"><div class="eyebrow">03 · Projects</div><h1>Things I'm building.</h1><p class="page-lead">A collection of experiments and learning projects. I will add working demos and source links as each project becomes ready.</p><div class="project-grid"><article class="project"><small>Web · Personal project</small><h2>This website</h2><p>A personal space built with HTML, CSS, and JavaScript, designed to grow alongside my learning and work.</p></article><article class="project"><small>Technology · In progress</small><h2>Digital security</h2><p>Learning the foundations of networks, web technologies, and security thinking through hands-on experiments.</p></article><article class="project"><small>Learning · Ongoing</small><h2>Finance and business</h2><p>Building stronger understanding of accounting, finance, business decisions, and how organisations operate.</p></article><article class="project"><small>Writing · Planned</small><h2>Notes on ideas</h2><p>Short explanations and reflections on philosophy, critical thinking, technology, and human behaviour.</p></article></div></section>
+<section class="page projects-page" id="projects">
+<div class="eyebrow">03 · Projects / Selected work & explorations</div>
+<div class="projects-heading"><div><h1>Ideas into<br><em>something real.</em></h1><p class="page-lead">A living record of what I'm making, studying, and exploring. Some are practical builds; others are long-term learning tracks.</p></div><div class="projects-index"><span>PERSONAL ARCHIVE</span><strong>04</strong><small>AREAS OF WORK</small></div></div>
+<div class="projects-rule"><span>SELECTED DIRECTIONS</span><span>2026 — ONGOING</span></div>
+<div class="project-grid">
+<article class="project project-feature"><div class="project-topline"><span class="project-number">01</span><span class="project-status status-building"><i></i> LIVE BUILD</span></div><div class="project-art project-art-web" aria-hidden="true"><div class="mini-browser"><span class="browser-dots">● ● ●</span><span class="browser-line"></span><div class="browser-layout"><b>S.</b><span></span><span></span><span></span></div></div><span class="project-art-label">PERSONAL WEB</span></div><div class="project-copy"><small>WEB DESIGN · FRONT-END · SUPABASE</small><h2>A personal digital space.</h2><p>This website is an ongoing build: a place to publish writing, present ideas, and practise creating thoughtful digital experiences.</p><div class="project-tags"><span>HTML / CSS</span><span>JavaScript</span><span>Supabase</span></div></div></article>
+<article class="project"><div class="project-topline"><span class="project-number">02</span><span class="project-status status-learning"><i></i> LEARNING</span></div><div class="project-art project-art-security" aria-hidden="true"><div class="security-orbit"><span>01</span><span>HTTP</span><span>TCP/IP</span><b>SEC</b></div><span class="project-art-label">SECURITY NOTES</span></div><div class="project-copy"><small>TECHNOLOGY · NETWORKS · SECURITY</small><h2>Understanding digital security.</h2><p>Building foundations in networking, web protocols, and security thinking through careful study and hands-on experiments.</p><div class="project-tags"><span>Networking</span><span>Web security</span><span>Research</span></div></div></article>
+<article class="project"><div class="project-topline"><span class="project-number">03</span><span class="project-status status-learning"><i></i> LEARNING</span></div><div class="project-art project-art-finance" aria-hidden="true"><div class="finance-mark"><span>VALUE</span><b>∑</b><span>DECISIONS</span></div><span class="project-art-label">BUSINESS & FINANCE</span></div><div class="project-copy"><small>BUSINESS · FINANCE · ANALYSIS</small><h2>Learning how value works.</h2><p>Strengthening my understanding of accounting, finance, business decisions, and how organisations operate.</p><div class="project-tags"><span>Accounting</span><span>Finance</span><span>Business</span></div></div></article>
+<article class="project"><div class="project-topline"><span class="project-number">04</span><span class="project-status status-planned"><i></i> IN PROGRESS</span></div><div class="project-art project-art-writing" aria-hidden="true"><div class="writing-mark"><span>THOUGHTS</span><b>“</b><span>UNDER EXAMINATION</span></div><span class="project-art-label">ESSAYS & NOTES</span></div><div class="project-copy"><small>WRITING · PHILOSOPHY · HUMAN BEHAVIOUR</small><h2>Notes on ideas.</h2><p>Collecting reflections on philosophy, critical thinking, technology, and the patterns behind human behaviour.</p><div class="project-tags"><span>Philosophy</span><span>Critical thinking</span><span>Writing</span></div></div></article>
+</div><div class="projects-outro"><span class="projects-outro-mark">S.</span><p>Not every exploration needs to become a product.<br><em>Every serious attempt should teach me something.</em></p></div>
+</section>
 <section class="page" id="contact"><div class="eyebrow">04 · Contact</div><h1>Find me online.</h1><p class="page-lead" data-edit="contact">Connect with me on the platforms below. I keep public links here so you can reach the right profile without hunting through the internet.</p><div class="socials" aria-label="Social media links">
 <a class="social-link" id="social-facebook" href="https://www.facebook.com/sid.sh06" target="_blank" rel="noopener noreferrer" aria-label="Open Siddharth's Facebook profile"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.42-3.2H13.5V7.56c0-.93.26-1.56 1.6-1.56h1.7V3.14C16.5 3.05 15.48 3 14.3 3c-2.48 0-4.18 1.51-4.18 4.29V9.6H7.3v3.2h2.82V21h3.38Z"/></svg><span><strong>Facebook</strong><small>@sid.sh06</small></span></a>
 <a class="social-link" id="social-instagram" href="#contact" aria-disabled="true" aria-label="Instagram profile not configured"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span><strong>Instagram</strong><small>Username not added yet</small></span></a>
