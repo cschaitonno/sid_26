@@ -219,6 +219,34 @@ footer .foot{padding-top:4px}
 }
 
 </style>
+<style>
+/* Journal engagement */
+.article-cover{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:var(--soft);border:1px solid var(--line);border-radius:10px;margin:0 auto 26px}
+.thought-card-cover{width:calc(100% + 48px);height:auto;aspect-ratio:1/1;object-fit:contain;object-position:center;background:var(--soft);margin:-24px -24px 18px;border-radius:5px 15px 0 0}
+.post-engagement{margin-top:38px;padding-top:24px;border-top:1px solid var(--line)}
+.engagement-summary{display:flex;align-items:center;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:.88rem}
+.like-button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);padding:9px 15px;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
+.like-button:hover{border-color:#e66b82;transform:translateY(-1px)}
+.like-button[aria-pressed="true"]{color:#e34e70;border-color:#e8a0b0;background:color-mix(in srgb,#e34e70 9%,var(--paper))}
+.like-heart{font-size:1.25rem;line-height:1}
+.view-count,.comment-count{display:inline-flex;align-items:center;gap:6px}
+.comment-area{margin-top:30px}.comment-area h3{font-family:Georgia,serif;font-size:1.45rem;font-weight:600;margin:0 0 15px}
+.comment-form{display:grid;gap:10px}
+.comment-form input,.comment-form textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:12px 14px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
+.comment-form textarea{min-height:100px;resize:vertical}
+.comment-form input:focus,.comment-form textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.comment-submit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#comment-status{font-size:.78rem;color:var(--muted)}
+.comment-submit{border:0;border-radius:7px;padding:10px 16px;background:var(--accent);color:white;font:inherit;font-size:.86rem;font-weight:750;cursor:pointer}
+.comment-submit:disabled{opacity:.6;cursor:wait}
+.comment-list{display:grid;gap:12px;margin-top:24px}
+.comment-item{padding:14px 16px;border:1px solid var(--line);border-radius:5px 12px 5px 12px;background:var(--bg)}
+.comment-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:5px}
+.comment-author{font-weight:750;font-size:.86rem}.comment-date{font-size:.72rem;color:var(--muted)}
+.comment-text{margin:0;color:var(--ink);font-size:.91rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-empty{font-size:.85rem;color:var(--muted);padding:12px 0}
+@media(max-width:600px){.thought-card-cover{width:calc(100% + 40px);margin:-20px -20px 16px}.engagement-summary{gap:12px}.article-cover{border-radius:7px}}
+</style>
 </head>
 <body data-view="home">
 <header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="contact">Contact</button></nav><div class="top-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle dark or light mode">☾</button><a class="admin-link" href="admin.html">Admin ↗</a></div></div></header>
@@ -260,7 +288,7 @@ footer .foot{padding-top:4px}
 <a class="social-link" id="social-instagram" href="#contact" aria-disabled="true" aria-label="Instagram profile not configured"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span><strong>Instagram</strong><small>Username not added yet</small></span></a>
 <a class="social-link" id="social-whatsapp" href="#contact" aria-disabled="true" aria-label="Open Siddharth's WhatsApp contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.2 11.7a8.1 8.1 0 0 1-12 7.1L4 20l1.2-4a8.1 8.1 0 1 1 15-4.3Z"/><path d="M9 8.2c.3-.5.6-.5.9-.5h.4c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.3.3.5 0 .5-.2 1.1-.6 1.4-.5.5-1.2.7-2 .5-1.1-.2-2.4-.9-3.6-2-1.2-1.1-2-2.4-2.3-3.5-.2-.8 0-1.5.7-2.2Z"/></svg><span><strong>WhatsApp</strong><small>@sid_sh6</small></span></a></div><p class="social-note">Social links can be updated from Admin Studio.</p></section>
 </main><footer><div class="wrap footer-topline"><a class="footer-brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><span>Personal notes on learning, ideas and building.</span><button class="footer-top" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top ↑</button></div><div class="wrap"><div class="footer-socials" aria-label="Social media"><a id="footer-facebook" href="https://www.facebook.com/sid.sh06" target="_blank" rel="noopener noreferrer">Facebook ↗</a><a id="footer-instagram" href="#contact" aria-disabled="true">Instagram · not configured</a><a id="footer-whatsapp" href="#contact" aria-disabled="true">WhatsApp · phone number needed</a></div></div><div class="wrap foot"><span>© <span id="year"></span> Siddharth · Built with curiosity.</span><span>“Independence is the ultimate purpose of a being.”</span></div></footer>
-<script src="supabase-config.js"></script><script type="module" src="site.js?v=20261223-whatsapp-username"></script>
+<script src="supabase-config.js"></script><script type="module" src="site.js?v=20261223-engagement"></script>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const themeButton=document.getElementById('theme-toggle');
@@ -275,31 +303,3 @@ menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.
 const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initial);
 </script>
 </body></html>
-<style>
-/* Journal engagement */
-.article-cover{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:var(--soft);border:1px solid var(--line);border-radius:10px;margin:0 auto 26px}
-.thought-card-cover{width:calc(100% + 48px);height:auto;aspect-ratio:1/1;object-fit:contain;object-position:center;background:var(--soft);margin:-24px -24px 18px;border-radius:5px 15px 0 0}
-.post-engagement{margin-top:38px;padding-top:24px;border-top:1px solid var(--line)}
-.engagement-summary{display:flex;align-items:center;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:.88rem}
-.like-button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);padding:9px 15px;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
-.like-button:hover{border-color:#e66b82;transform:translateY(-1px)}
-.like-button[aria-pressed="true"]{color:#e34e70;border-color:#e8a0b0;background:color-mix(in srgb,#e34e70 9%,var(--paper))}
-.like-heart{font-size:1.25rem;line-height:1}
-.view-count,.comment-count{display:inline-flex;align-items:center;gap:6px}
-.comment-area{margin-top:30px}.comment-area h3{font-family:Georgia,serif;font-size:1.45rem;font-weight:600;margin:0 0 15px}
-.comment-form{display:grid;gap:10px}
-.comment-form input,.comment-form textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:12px 14px;background:var(--bg);color:var(--ink);font:inherit;outline:none}
-.comment-form textarea{min-height:100px;resize:vertical}
-.comment-form input:focus,.comment-form textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
-.comment-submit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-#comment-status{font-size:.78rem;color:var(--muted)}
-.comment-submit{border:0;border-radius:7px;padding:10px 16px;background:var(--accent);color:white;font:inherit;font-size:.86rem;font-weight:750;cursor:pointer}
-.comment-submit:disabled{opacity:.6;cursor:wait}
-.comment-list{display:grid;gap:12px;margin-top:24px}
-.comment-item{padding:14px 16px;border:1px solid var(--line);border-radius:5px 12px 5px 12px;background:var(--bg)}
-.comment-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:5px}
-.comment-author{font-weight:750;font-size:.86rem}.comment-date{font-size:.72rem;color:var(--muted)}
-.comment-text{margin:0;color:var(--ink);font-size:.91rem;white-space:pre-wrap;overflow-wrap:anywhere}
-.comment-empty{font-size:.85rem;color:var(--muted);padding:12px 0}
-@media(max-width:600px){.thought-card-cover{width:calc(100% + 40px);margin:-20px -20px 16px}.engagement-summary{gap:12px}.article-cover{border-radius:7px}}
-</style>
