@@ -100,6 +100,77 @@ if (ready) {
     const listView = document.getElementById('thoughts-list-view');
     const reader = document.getElementById('article-reader');
     let journalPosts = [];
+    const visitorKey = (() => {
+      const key = 'sid26_journal_visitor';
+      let value = '';
+      try { value = localStorage.getItem(key) || ''; } catch {}
+      if (!/^[a-zA-Z0-9-]{16,100}$/.test(value)) {
+        value = (globalThis.crypto?.randomUUID?.() || ('visitor-' + Math.random().toString(36).slice(2) + Date.now()));
+        try { localStorage.setItem(key,value); } catch {}
+      }
+      return value;
+    })();
+    let activePostId = null;
+    const byId = id => document.getElementById(id);
+    async function refreshEngagement(post) {
+      activePostId = String(post.id);
+      const [likes,views,comments,mine] = await Promise.all([
+        supabase.from('site_post_reactions').select('post_id',{count:'exact',head:true}).eq('post_id',post.id),
+        supabase.from('site_post_views').select('post_id',{count:'exact',head:true}).eq('post_id',post.id),
+        supabase.from('site_post_comments').select('id',{count:'exact',head:true}).eq('post_id',post.id),
+        supabase.from('site_post_reactions').select('post_id').eq('post_id',post.id).eq('visitor_key',visitorKey).maybeSingle()
+      ]);
+      byId('like-count').textContent = likes.count ?? 0;
+      byId('view-count').textContent = views.count ?? 0;
+      byId('comment-count').textContent = comments.count ?? 0;
+      byId('reader-like').setAttribute('aria-pressed',String(Boolean(mine.data)));
+      await loadComments(post.id);
+    }
+    async function loadComments(postId) {
+      const host = byId('comment-list');
+      const {data,error} = await supabase.from('site_post_comments').select('display_name,body,created_at').eq('post_id',postId).order('created_at',{ascending:false}).limit(50);
+      host.replaceChildren();
+      if (error || !data?.length) {
+        const empty = document.createElement('p'); empty.className='comment-empty';
+        empty.textContent = error ? 'Comments are temporarily unavailable.' : 'No comments yet. Start the conversation.';
+        host.append(empty); return;
+      }
+      for (const item of data) {
+        const article=document.createElement('article'); article.className='comment-item';
+        const head=document.createElement('div'); head.className='comment-head';
+        const author=document.createElement('strong'); author.className='comment-author'; author.textContent=item.display_name || 'Guest';
+        const date=document.createElement('time'); date.className='comment-date'; date.textContent=new Date(item.created_at).toLocaleString();
+        const body=document.createElement('p'); body.className='comment-text'; body.textContent=item.body;
+        head.append(author,date); article.append(head,body); host.append(article);
+      }
+    }
+    byId('reader-like')?.addEventListener('click',async()=>{
+      if(!activePostId) return;
+      const button=byId('reader-like'); button.disabled=true;
+      const {data:existing}=await supabase.from('site_post_reactions').select('post_id').eq('post_id',activePostId).eq('visitor_key',visitorKey).maybeSingle();
+      const result=existing
+        ? await supabase.from('site_post_reactions').delete().eq('post_id',activePostId).eq('visitor_key',visitorKey)
+        : await supabase.from('site_post_reactions').insert({post_id:activePostId,visitor_key:visitorKey,reaction:'like'});
+      button.disabled=false;
+      if(result.error){console.error(result.error);return;}
+      const post=journalPosts.find(p=>String(p.id)===activePostId);
+      if(post) await refreshEngagement(post);
+    });
+    byId('comment-form')?.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if(!activePostId) return;
+      const button=byId('comment-form').querySelector('button');
+      const name=byId('comment-name').value.trim() || 'Guest';
+      const body=byId('comment-body').value.trim();
+      if(!body) return;
+      button.disabled=true; byId('comment-status').textContent='Posting…';
+      const {error}=await supabase.from('site_post_comments').insert({post_id:activePostId,display_name:name,body});
+      button.disabled=false;
+      if(error){byId('comment-status').textContent='Could not post. Please try again.';console.error(error);return;}
+      byId('comment-body').value=''; byId('comment-status').textContent='Comment posted.';
+      const post=journalPosts.find(p=>String(p.id)===activePostId);
+      if(post) await refreshEngagement(post);
+    });
 
     const formatDate = value => new Date(value).toLocaleDateString(undefined, {
       year: 'numeric', month: 'long', day: 'numeric'
@@ -166,6 +237,14 @@ if (ready) {
       const readerImage = document.getElementById('reader-image');
       if (readerImage) { readerImage.hidden = !post.image_url; if (post.image_url) readerImage.src = post.image_url; else readerImage.removeAttribute('src'); }
       document.getElementById('reader-body').textContent = post.body;
+      byId('comment-name').value = '';
+      byId('comment-body').value = '';
+      byId('comment-status').textContent = '';
+      activePostId = String(post.id);
+      (async()=>{
+        await supabase.rpc('record_site_post_view',{p_post_id:post.id,p_visitor_key:visitorKey});
+        await refreshEngagement(post);
+      })();
       listView.hidden = true;
       reader.hidden = false;
       showView('thoughts');
