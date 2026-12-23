@@ -10,14 +10,16 @@ const fields = [
   ['about3','About · closing paragraph','textarea'],
   ['contact','Contact section','textarea']
 ];
-const configured = cfg.supabaseUrl && cfg.supabaseAnonKey && cfg.adminUserId &&
-  !cfg.supabaseUrl.includes('PASTE_') && !cfg.supabaseAnonKey.includes('PASTE_') &&
-  !cfg.adminUserId.includes('PASTE_');
+const configured = cfg.supabaseUrl && cfg.supabaseAnonKey && cfg.adminEmail &&
+  !cfg.supabaseUrl.includes('PASTE_') && !cfg.supabaseAnonKey.includes('PASTE_');
 const supabase = configured ? createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
 let posts = [];
 function status(id, message, error=false) {
   $(id).textContent = message;
   $(id).style.color = error ? '#e5a1a1' : 'var(--green)';
+}
+function isAdmin(user) {
+  return Boolean(user?.email && user.email.toLowerCase() === cfg.adminEmail.toLowerCase());
 }
 function lock() {
   $('editor').classList.add('hidden');
@@ -81,7 +83,7 @@ async function verifySession() {
   if (!supabase) return;
   const { data: { session } } = await supabase.auth.getSession();
   if (!session) return;
-  if (session.user.id !== cfg.adminUserId) {
+  if (!isAdmin(session.user)) {
     await supabase.auth.signOut();
     status('loginStatus','This account is not authorised to manage this website.',true); return;
   }
@@ -96,7 +98,7 @@ if (!configured) {
     const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
     button.disabled=false; button.textContent='Sign in securely ↗';
     if(error) return status('loginStatus',error.message,true);
-    if(data.user.id!==cfg.adminUserId) {
+    if(!isAdmin(data.user)) {
       await supabase.auth.signOut();
       return status('loginStatus','This account is not authorised to edit this website.',true);
     }
