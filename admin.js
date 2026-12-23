@@ -9,9 +9,9 @@ const fields = [
   ['quote','Featured quote','textarea'],
   ['about3','About · closing paragraph','textarea'],
   ['contact','Contact section','textarea'],
-  ['socialFacebook','Facebook profile URL','input'],
-  ['socialInstagram','Instagram profile URL','input'],
-  ['socialWhatsapp','WhatsApp link (wa.me or full URL)','input']
+  ['socialFacebook','Facebook username or profile URL','input'],
+  ['socialInstagram','Instagram username or profile URL','input'],
+  ['socialWhatsapp','WhatsApp username or wa.me link','input']
 ];
 const configured = cfg.supabaseUrl && cfg.supabaseAnonKey && cfg.adminEmail &&
   !cfg.supabaseUrl.includes('PASTE_') && !cfg.supabaseAnonKey.includes('PASTE_');
