@@ -72,4 +72,69 @@
   document.addEventListener('click',event => {
     if (event.target.closest('[data-view-link]')) requestAnimationFrame(() => reveal());
   });
+
+  /* Site-wide finishing touches: scroll position, quick navigation and gentle depth. */
+  const pageProgress = document.createElement('div');
+  pageProgress.className = 'site-progress';
+  pageProgress.setAttribute('aria-hidden','true');
+  pageProgress.innerHTML = '<span></span>';
+  document.body.append(pageProgress);
+  const pageProgressFill = pageProgress.querySelector('span');
+
+  const quickTop = document.createElement('button');
+  quickTop.className = 'quick-top';
+  quickTop.type = 'button';
+  quickTop.setAttribute('aria-label','Back to top');
+  quickTop.title = 'Back to top';
+  quickTop.innerHTML = '<span aria-hidden="true">↑</span>';
+  document.body.append(quickTop);
+  quickTop.addEventListener('click',() => window.scrollTo({top:0,behavior:reduced?'auto':'smooth'}));
+
+  const updateSiteChrome = () => {
+    const root = document.documentElement;
+    const maxScroll = Math.max(1,root.scrollHeight-window.innerHeight);
+    const percent = Math.min(100,Math.max(0,window.scrollY/maxScroll*100));
+    pageProgressFill.style.width = percent+'%';
+    quickTop.classList.toggle('is-visible',window.scrollY>480);
+  };
+  window.addEventListener('scroll',updateSiteChrome,{passive:true});
+  window.addEventListener('resize',updateSiteChrome);
+  updateSiteChrome();
+
+  const nav = document.getElementById('navlinks');
+  const menu = document.getElementById('menu');
+  document.addEventListener('keydown',event => {
+    if (event.key !== 'Escape') return;
+    if (nav?.classList.contains('open')) {
+      nav.classList.remove('open');
+      menu?.setAttribute('aria-expanded','false');
+      menu?.focus();
+    }
+    const reader = document.getElementById('article-reader');
+    if (reader && !reader.hidden) document.getElementById('back-to-thoughts')?.click();
+  });
+
+  const heroArt = document.querySelector('.home .hero-art');
+  if (heroArt && !reduced && window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    heroArt.addEventListener('pointermove',event => {
+      const rect = heroArt.getBoundingClientRect();
+      const x = (event.clientX-rect.left)/rect.width-.5;
+      const y = (event.clientY-rect.top)/rect.height-.5;
+      heroArt.style.transform = 'perspective(900px) rotateX('+(-y*2.2)+'deg) rotateY('+(x*2.8)+'deg) translateY(-2px)';
+    });
+    heroArt.addEventListener('pointerleave',() => { heroArt.style.transform = ''; });
+  }
+
+  const chromeStyle = document.createElement('style');
+  chromeStyle.textContent = `
+    .site-progress{position:fixed;z-index:60;top:0;left:0;right:0;height:2px;pointer-events:none;background:transparent}
+    .site-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));box-shadow:0 0 10px color-mix(in srgb,var(--accent) 45%,transparent);transition:width .08s linear}
+    .quick-top{position:fixed;z-index:40;right:clamp(16px,3vw,30px);bottom:clamp(18px,3vw,30px);width:45px;height:45px;border:1px solid color-mix(in srgb,var(--accent) 38%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--paper) 90%,transparent);backdrop-filter:blur(12px);color:var(--accent-dark);font:700 1.25rem/1 inherit;box-shadow:0 8px 24px #0002;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(9px);transition:opacity .22s,transform .22s,visibility .22s,border-color .22s}
+    .quick-top.is-visible{opacity:1;visibility:visible;transform:translateY(0)}
+    .quick-top:hover{border-color:var(--accent);transform:translateY(-3px)}
+    .home .hero-art{transition:transform .22s ease-out}
+    @media(max-width:760px){.quick-top{width:41px;height:41px;right:15px;bottom:15px;border-radius:12px}}
+    @media(prefers-reduced-motion:reduce){.quick-top,.home .hero-art{transition:none!important}.quick-top:hover{transform:none}}
+  `;
+  document.head.append(chromeStyle);
 })();
