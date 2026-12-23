@@ -125,6 +125,46 @@ footer{margin-top:12px}
  .content-card{padding:20px}
 }
 
+
+/* Mobile-first hero refinement and subtle entrance motion */
+.intro{font-style:normal;font-weight:450;letter-spacing:-.012em}
+.hero h1{max-width:760px}
+.hero-art{box-shadow:0 24px 60px #172b2012}
+.art-foot{letter-spacing:.015em}
+@keyframes softRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.hero .eyebrow,.hero h1,.hero .intro,.hero .motto,.hero-art,.hero .actions{animation:softRise .65s both}
+.hero h1{animation-delay:.06s}.hero .intro{animation-delay:.12s}.hero .motto{animation-delay:.18s}.hero-art{animation-delay:.24s}.hero .actions{animation-delay:.3s}
+@media(max-width:760px){
+ .home{padding:35px 0 38px}
+ .hero{display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
+ .hero>div:first-child{display:contents}
+ .hero>.hero-art{grid-row:auto;order:5}
+ .hero>div:first-child>.eyebrow{order:1;margin-bottom:0}
+ .hero>div:first-child>h1{order:2;margin:7px 0 3px;font-size:clamp(3.05rem,13.2vw,4.25rem);line-height:.98;letter-spacing:-.075em}
+ .hero>div:first-child>.intro{order:3;font-size:1rem;line-height:1.65;font-weight:450;max-width:100%;margin-top:5px}
+ .hero>div:first-child>.motto{order:4;margin-top:9px;padding:3px 0 3px 13px;font-size:.98rem;line-height:1.55}
+ .hero>.hero-art{min-height:205px;margin-top:3px;padding:22px 23px}
+ .hero>.hero-art .art-words{font-size:2.65rem;line-height:.98}
+ .hero>.hero-art .art-kicker{font-size:.62rem}
+ .hero>.hero-art .art-foot{font-size:.7rem}
+ .hero>div:first-child>.actions{order:6;margin-top:3px;gap:9px}
+ .hero .btn{padding:11px 14px;font-size:.82rem;min-height:45px}
+ .nav{min-height:58px}
+ .brand{font-size:.75rem;letter-spacing:.13em}
+ .menu{padding:7px 10px;font-size:.73rem;border-radius:8px}
+ .top-actions{gap:8px}
+ .admin-link{font-size:.68rem;padding:6px 9px}
+ .theme-toggle{width:32px;height:32px}
+ .home-block{padding:25px 0 42px}
+}
+@media(max-width:390px){
+ .hero h1{font-size:clamp(2.9rem,12.8vw,3.55rem)}
+ .hero>.hero-art .art-words{font-size:2.35rem}
+ .hero .actions{display:grid;grid-template-columns:1fr 1fr}
+ .hero .btn{padding:10px 9px;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.hero .eyebrow,.hero h1,.hero .intro,.hero .motto,.hero-art,.hero .actions{animation:none}}
+
 </style>
 </head>
 <body data-view="home">
