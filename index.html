@@ -506,6 +506,22 @@ footer{margin-top:20px;padding:30px 0 22px;background:linear-gradient(180deg,tra
 @media(prefers-reduced-motion:reduce){.cinematic-intro{display:none!important}}
 @media(max-width:600px){.cinematic-intro-title{font-size:clamp(3.2rem,15vw,5.2rem)}.cinematic-intro:before{width:90vw}.cinematic-intro:after{width:68vw}}
 
+
+/* Project case-study details and finishing interactions */
+.project-details{display:grid;gap:10px;margin-top:18px;padding:14px 0 2px;border-top:1px solid var(--line)}
+.project-details>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:start}
+.project-details>div>small{font-size:.58rem;letter-spacing:.11em;font-weight:850;color:var(--accent);padding-top:2px}
+.project-details p{margin:0;color:var(--muted);font-size:.76rem;line-height:1.6}
+.navlinks button{position:relative;transition:color .2s ease}
+.navlinks button[aria-current=page]::after{content:"";position:absolute;left:0;right:0;bottom:1px;height:2px;border-radius:2px;background:var(--accent);transform-origin:left;animation:navUnderline .22s ease both}
+@keyframes navUnderline{from{transform:scaleX(.15);opacity:.3}to{transform:scaleX(1);opacity:1}}
+.theme-toggle,.btn,.footer-socials a,.footer-top{transition:background-color .25s ease,color .25s ease,border-color .25s ease,transform .25s ease,box-shadow .25s ease}
+.footer-socials a:hover{transform:translateY(-3px);box-shadow:0 9px 22px color-mix(in srgb,var(--accent) 13%,transparent)}
+.article-reading-progress{position:sticky;top:76px;z-index:8;height:3px;margin:-12px 0 24px;background:var(--line);border-radius:99px;overflow:hidden}
+.article-reading-progress span{display:block;width:0;height:100%;background:var(--accent);border-radius:inherit;transition:width .08s linear}
+@media(max-width:760px){.project-details>div{grid-template-columns:1fr;gap:2px}.article-reading-progress{top:68px}}
+@media(prefers-reduced-motion:reduce){.navlinks button[aria-current=page]::after{animation:none}.article-reading-progress span{transition:none}}
+
 </style>
 <style>
 /* Journal engagement */
@@ -623,10 +639,10 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 <div class="projects-heading"><div><h1>Ideas into<br><em>something real.</em></h1><p class="page-lead">A living record of what I'm making, studying, and exploring. Some are practical builds; others are long-term learning tracks.</p></div><div class="projects-index"><span>PERSONAL ARCHIVE</span><strong>04</strong><small>AREAS OF WORK</small></div></div>
 <div class="projects-rule"><span>SELECTED DIRECTIONS</span><span>2026 — ONGOING</span></div>
 <div class="project-grid">
-<article class="project project-feature"><div class="project-topline"><span class="project-number">01</span><span class="project-status status-building"><i></i> LIVE BUILD</span></div><div class="project-art project-art-web" aria-hidden="true"><div class="mini-browser"><span class="browser-dots">● ● ●</span><span class="browser-line"></span><div class="browser-layout"><b>S.</b><span></span><span></span><span></span></div></div><span class="project-art-label">PERSONAL WEB</span></div><div class="project-copy"><small>WEB DESIGN · FRONT-END · SUPABASE</small><h2>A personal digital space.</h2><p>This website is an ongoing build: a place to publish writing, present ideas, and practise creating thoughtful digital experiences.</p><div class="project-tags"><span>HTML / CSS</span><span>JavaScript</span><span>Supabase</span></div></div></article>
-<article class="project"><div class="project-topline"><span class="project-number">02</span><span class="project-status status-learning"><i></i> LEARNING</span></div><div class="project-art project-art-security" aria-hidden="true"><div class="security-orbit"><span>01</span><span>HTTP</span><span>TCP/IP</span><b>SEC</b></div><span class="project-art-label">SECURITY NOTES</span></div><div class="project-copy"><small>TECHNOLOGY · NETWORKS · SECURITY</small><h2>Understanding digital security.</h2><p>Building foundations in networking, web protocols, and security thinking through careful study and hands-on experiments.</p><div class="project-tags"><span>Networking</span><span>Web security</span><span>Research</span></div></div></article>
-<article class="project"><div class="project-topline"><span class="project-number">03</span><span class="project-status status-learning"><i></i> LEARNING</span></div><div class="project-art project-art-finance" aria-hidden="true"><div class="finance-mark"><span>VALUE</span><b>∑</b><span>DECISIONS</span></div><span class="project-art-label">BUSINESS & FINANCE</span></div><div class="project-copy"><small>BUSINESS · FINANCE · ANALYSIS</small><h2>Learning how value works.</h2><p>Strengthening my understanding of accounting, finance, business decisions, and how organisations operate.</p><div class="project-tags"><span>Accounting</span><span>Finance</span><span>Business</span></div></div></article>
-<article class="project"><div class="project-topline"><span class="project-number">04</span><span class="project-status status-planned"><i></i> IN PROGRESS</span></div><div class="project-art project-art-writing" aria-hidden="true"><div class="writing-mark"><span>THOUGHTS</span><b>“</b><span>UNDER EXAMINATION</span></div><span class="project-art-label">ESSAYS & NOTES</span></div><div class="project-copy"><small>WRITING · PHILOSOPHY · HUMAN BEHAVIOUR</small><h2>Notes on ideas.</h2><p>Collecting reflections on philosophy, critical thinking, technology, and the patterns behind human behaviour.</p><div class="project-tags"><span>Philosophy</span><span>Critical thinking</span><span>Writing</span></div></div></article>
+<article class="project project-feature"><div class="project-topline"><span class="project-number">01</span><span class="project-status status-building"><i></i> LIVE BUILD</span></div><div class="project-art project-art-web" aria-hidden="true"><div class="mini-browser"><span class="browser-dots">● ● ●</span><span class="browser-line"></span><div class="browser-layout"><b>S.</b><span></span><span></span><span></span></div></div><span class="project-art-label">PERSONAL WEB</span></div><div class="project-copy"><small>WEB DESIGN · FRONT-END · SUPABASE</small><h2>A personal digital space.</h2><p>This website is an ongoing build: a place to publish writing, present ideas, and practise creating thoughtful digital experiences.</p><div class="project-details"><div><small>PURPOSE</small><p>Build a personal space for publishing, learning, and presenting work.</p></div><div><small>CURRENT FOCUS</small><p>Refining responsive design, navigation, and the publishing experience.</p></div><div><small>NEXT MILESTONE</small><p>Finish the interaction polish and review accessibility across devices.</p></div></div><div class="project-tags"><span>HTML / CSS</span><span>JavaScript</span><span>Supabase</span></div></div></article>
+<article class="project"><div class="project-topline"><span class="project-number">02</span><span class="project-status status-learning"><i></i> LEARNING</span></div><div class="project-art project-art-security" aria-hidden="true"><div class="security-orbit"><span>01</span><span>HTTP</span><span>TCP/IP</span><b>SEC</b></div><span class="project-art-label">SECURITY NOTES</span></div><div class="project-copy"><small>TECHNOLOGY · NETWORKS · SECURITY</small><h2>Understanding digital security.</h2><p>Building foundations in networking, web protocols, and security thinking through careful study and hands-on experiments.</p><div class="project-details"><div><small>PURPOSE</small><p>Understand how systems communicate and where common security weaknesses appear.</p></div><div><small>CURRENT FOCUS</small><p>Building foundations in HTTP, TCP/IP, and local network behaviour.</p></div><div><small>NEXT MILESTONE</small><p>Document practical lab notes and study common web vulnerabilities safely.</p></div></div><div class="project-tags"><span>Networking</span><span>Web security</span><span>Research</span></div></div></article>
+<article class="project"><div class="project-topline"><span class="project-number">03</span><span class="project-status status-learning"><i></i> LEARNING</span></div><div class="project-art project-art-finance" aria-hidden="true"><div class="finance-mark"><span>VALUE</span><b>∑</b><span>DECISIONS</span></div><span class="project-art-label">BUSINESS & FINANCE</span></div><div class="project-copy"><small>BUSINESS · FINANCE · ANALYSIS</small><h2>Learning how value works.</h2><p>Strengthening my understanding of accounting, finance, business decisions, and how organisations operate.</p><div class="project-details"><div><small>PURPOSE</small><p>Connect financial knowledge with real business decisions and value creation.</p></div><div><small>CURRENT FOCUS</small><p>Strengthening accounting, finance, and analytical problem-solving skills.</p></div><div><small>NEXT MILESTONE</small><p>Apply concepts through worked examples and small case studies.</p></div></div><div class="project-tags"><span>Accounting</span><span>Finance</span><span>Business</span></div></div></article>
+<article class="project"><div class="project-topline"><span class="project-number">04</span><span class="project-status status-planned"><i></i> IN PROGRESS</span></div><div class="project-art project-art-writing" aria-hidden="true"><div class="writing-mark"><span>THOUGHTS</span><b>“</b><span>UNDER EXAMINATION</span></div><span class="project-art-label">ESSAYS & NOTES</span></div><div class="project-copy"><small>WRITING · PHILOSOPHY · HUMAN BEHAVIOUR</small><h2>Notes on ideas.</h2><p>Collecting reflections on philosophy, critical thinking, technology, and the patterns behind human behaviour.</p><div class="project-details"><div><small>PURPOSE</small><p>Turn questions and reflections into clear, carefully reasoned writing.</p></div><div><small>CURRENT FOCUS</small><p>Collecting ideas around philosophy, evidence, and human behaviour.</p></div><div><small>NEXT MILESTONE</small><p>Develop selected notes into structured essays for the journal.</p></div></div><div class="project-tags"><span>Philosophy</span><span>Critical thinking</span><span>Writing</span></div></div></article>
 </div><div class="projects-outro"><span class="projects-outro-mark">S.</span><p>Not every exploration needs to become a product.<br><em>Every serious attempt should teach me something.</em></p></div>
 </section>
 <section class="page" id="contact"><div class="eyebrow">04 · Contact</div><h1>Find me online.</h1><p class="page-lead" data-edit="contact">Connect with me on the platforms below. I keep public links here so you can reach the right profile without hunting through the internet.</p><div class="socials" aria-label="Social media links">
@@ -663,6 +679,42 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
   const finish=()=>{if(intro.classList.contains('is-leaving'))return;try{sessionStorage.setItem('sid-cinematic-seen','1')}catch(e){}intro.classList.add('is-leaving');window.setTimeout(()=>intro.remove(),900)};
   intro.querySelector('button').addEventListener('click',finish);
   window.setTimeout(finish,2900);
+})();
+</script>
+
+
+<script>
+(()=> {
+  const reader=document.getElementById('article-reader');
+  if(!reader)return;
+  const progress=document.createElement('div');
+  progress.className='article-reading-progress';
+  progress.setAttribute('role','progressbar');
+  progress.setAttribute('aria-label','Article reading progress');
+  progress.setAttribute('aria-valuemin','0');
+  progress.setAttribute('aria-valuemax','100');
+  const fill=document.createElement('span');
+  progress.appendChild(fill);
+  const title=reader.querySelector('#reader-title');
+  if(title)reader.insertBefore(progress,title);
+  let frame=0;
+  const update=()=>{
+    frame=0;
+    if(reader.hidden){progress.hidden=true;return}
+    progress.hidden=false;
+    const rect=reader.getBoundingClientRect();
+    const total=reader.offsetHeight-window.innerHeight;
+    const travelled=Math.max(0,Math.min(total,-rect.top));
+    const percent=total>0?Math.round(travelled/total*100):100;
+    fill.style.width=percent+'%';
+    progress.setAttribute('aria-valuenow',String(percent));
+  };
+  const requestUpdate=()=>{if(!frame)frame=requestAnimationFrame(update)};
+  window.addEventListener('scroll',requestUpdate,{passive:true});
+  window.addEventListener('resize',requestUpdate);
+  const observer=new MutationObserver(requestUpdate);
+  observer.observe(reader,{attributes:true,attributeFilter:['hidden']});
+  update();
 })();
 </script>
 
