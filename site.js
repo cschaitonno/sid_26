@@ -60,14 +60,16 @@ if (ready) {
     if(host) {
       const {data:posts,error}=await supabase.from('site_posts').select('title,body,created_at').eq('published',true).order('created_at',{ascending:false});
       if(!error && posts?.length) {
-        host.replaceChildren();
-        for(const post of posts) {
-          const article=document.createElement('article'); article.className='journalbox'; article.style.marginTop='14px';
+        const allHost=document.getElementById('all-posts');
+        const renderPost=(post)=>{
+          const article=document.createElement('article'); article.className='journalbox';
           const heading=document.createElement('h3'); heading.textContent=post.title;
-          const date=document.createElement('time'); date.textContent=new Date(post.created_at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}); date.style.color='var(--accent)';
+          const date=document.createElement('time'); date.textContent=new Date(post.created_at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
           const body=document.createElement('p'); body.textContent=post.body;
-          article.append(heading,date,body); host.append(article);
-        }
+          article.append(heading,date,body); return article;
+        };
+        host.replaceChildren(...posts.slice(0,3).map(renderPost));
+        if(allHost) allHost.replaceChildren(...posts.map(renderPost));
       }
     }
   } catch(error) { console.error('Could not load shared website content:',error); }
