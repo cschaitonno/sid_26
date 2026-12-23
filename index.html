@@ -551,6 +551,38 @@ footer{margin-top:20px;padding:30px 0 22px;background:linear-gradient(180deg,tra
 @media(max-width:640px){.footer-main{grid-template-columns:1fr;gap:38px}.footer-connect{gap:16px}.site-footer .foot{flex-direction:column;gap:8px}.footer-closer{margin-top:42px}}
 @media(prefers-reduced-motion:reduce){.footer-orbit{animation:none}}
 
+
+/* Moderated visitor guestbook */
+.guestbook-page{max-width:1000px}
+.guestbook-layout{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);gap:clamp(22px,4vw,46px);align-items:start;margin-top:34px}
+.guestbook-form{position:relative;padding:clamp(18px,3vw,26px);border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:0 14px 35px color-mix(in srgb,var(--ink) 5%,transparent)}
+.guestbook-form-heading{display:flex;align-items:center;gap:13px;margin-bottom:23px}
+.guestbook-monogram{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:var(--soft);color:var(--accent-dark);font:italic 1.65rem Georgia,serif}
+.guestbook-form-heading strong,.guestbook-form-heading small{display:block}
+.guestbook-form-heading strong{font-size:.94rem}
+.guestbook-form-heading small{margin-top:3px;color:var(--muted);font-size:.73rem;line-height:1.5}
+.guestbook-form>label{display:block;margin:15px 0 6px;font-size:.77rem;font-weight:750}
+.guestbook-form input,.guestbook-form textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:11px 12px;font:inherit;font-size:.88rem;outline:none;resize:vertical}
+.guestbook-form input:focus,.guestbook-form textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 13%,transparent)}
+.guestbook-form-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:13px}
+.guestbook-form-bottom>span,.guestbook-status{font-size:.72rem;color:var(--muted)}
+.guestbook-status{min-height:1.4em;margin:10px 0 0}
+.guestbook-trap{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.guestbook-wall{min-width:0}
+.guestbook-wall-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:17px}
+.guestbook-wall-head h2{margin:5px 0 0;font-size:clamp(1.25rem,2.6vw,1.7rem);letter-spacing:-.045em}
+.guestbook-count{flex:none;color:var(--muted);font-size:.73rem}
+.guestbook-entries{display:grid;gap:11px}
+.guestbook-entry{padding:17px 19px;border:1px solid var(--line);border-radius:12px;background:var(--paper);animation:guestbookReveal .45s ease both}
+.guestbook-entry-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.guestbook-entry-name{font-size:.86rem;font-weight:800}
+.guestbook-entry time{color:var(--muted);font-size:.68rem}
+.guestbook-entry p{margin:9px 0 0;color:var(--muted);font-size:.88rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.guestbook-empty{padding:28px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center;font-size:.86rem}
+@keyframes guestbookReveal{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.guestbook-layout{grid-template-columns:1fr}.guestbook-wall-head{align-items:center}}
+@media(prefers-reduced-motion:reduce){.guestbook-entry{animation:none}}
+
 </style>
 <style>
 /* Journal engagement */
@@ -622,7 +654,7 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 </style>
 </head>
 <body data-view="home">
-<header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="contact">Contact</button></nav><div class="top-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle dark or light mode">☾</button></div></div></header>
+<header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="contact">Contact</button><button data-view-link="guestbook">Guestbook</button></nav><div class="top-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle dark or light mode">☾</button></div></div></header>
 <main class="wrap">
 <section class="home active" id="home">
 <div class="hero"><div><div class="eyebrow"><span class="live-pulse"></span> Independent mind · Digital space</div><h1>Think beyond<br><span>the obvious.</span></h1><p class="intro" data-edit="intro">I'm learning to think clearly, build useful skills, and turn curiosity into work that matters. This is my corner of the internet: a record of questions, experiments, ideas, and progress.</p><p class="motto" data-edit="motto">“Hope for the best. Prepare for the worst.”</p><div class="actions"><button class="btn primary" data-view-link="about">A little about me</button><button class="btn secondary" data-view-link="projects">Explore my work</button></div></div><aside class="hero-art" aria-label="A visual note about learning and building"><span class="art-kicker">A MIND IN MOTION</span><div class="art-words"><span>THINK.</span><span>QUESTION.</span><span>BUILD.</span></div><span class="orbit-core" aria-hidden="true">S</span><span class="art-foot"><i class="art-dot"></i> Curiosity is the beginning</span></aside></div>
@@ -678,6 +710,27 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 <a class="social-link" id="social-facebook" href="https://www.facebook.com/sid.sh06" target="_blank" rel="noopener noreferrer" aria-label="Open Siddharth's Facebook profile"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.42-3.2H13.5V7.56c0-.93.26-1.56 1.6-1.56h1.7V3.14C16.5 3.05 15.48 3 14.3 3c-2.48 0-4.18 1.51-4.18 4.29V9.6H7.3v3.2h2.82V21h3.38Z"/></svg><span><strong>Facebook</strong><small>@sid.sh06</small></span></a>
 <a class="social-link" id="social-instagram" href="#contact" aria-disabled="true" aria-label="Instagram profile not configured"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg><span><strong>Instagram</strong><small>Username not added yet</small></span></a>
 <a class="social-link" id="social-whatsapp" href="#contact" aria-disabled="true" aria-label="Open Siddharth's WhatsApp contact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.2 11.7a8.1 8.1 0 0 1-12 7.1L4 20l1.2-4a8.1 8.1 0 1 1 15-4.3Z"/><path d="M9 8.2c.3-.5.6-.5.9-.5h.4c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.2.1.3.3.3.5 0 .5-.2 1.1-.6 1.4-.5.5-1.2.7-2 .5-1.1-.2-2.4-.9-3.6-2-1.2-1.1-2-2.4-2.3-3.5-.2-.8 0-1.5.7-2.2Z"/></svg><span><strong>WhatsApp</strong><small>@sid_sh6</small></span></a></div><p class="social-note">Social links can be updated from Admin Studio.</p></section>
+<section class="page guestbook-page" id="guestbook">
+  <div class="eyebrow">05 · Guestbook</div>
+  <h1>Leave a thought.</h1>
+  <p class="page-lead">A small space for visitors to leave a note, share an idea, or simply say hello. Messages appear here after review.</p>
+  <div class="guestbook-layout">
+    <form id="guestbook-form" class="guestbook-form">
+      <div class="guestbook-form-heading"><span class="guestbook-monogram">S.</span><div><strong>Write in the guestbook</strong><small>Your message will be reviewed before it becomes public.</small></div></div>
+      <label for="guestbook-name">Your name</label>
+      <input id="guestbook-name" name="display_name" maxlength="40" autocomplete="name" placeholder="What should I call you?" required>
+      <label for="guestbook-message">Your message</label>
+      <textarea id="guestbook-message" name="message" maxlength="500" rows="5" placeholder="Leave a thoughtful note..." required></textarea>
+      <div class="guestbook-form-bottom"><span>Up to 500 characters</span><button class="btn primary" type="submit">Send for review ↗</button></div>
+      <p id="guestbook-status" class="guestbook-status" role="status" aria-live="polite"></p>
+      <div class="guestbook-trap" aria-hidden="true"><label for="guestbook-company">Company</label><input id="guestbook-company" name="company" tabindex="-1" autocomplete="off"></div>
+    </form>
+    <div class="guestbook-wall">
+      <div class="guestbook-wall-head"><div><span class="eyebrow">VISITOR NOTES</span><h2>Kind words & conversations.</h2></div><span id="guestbook-count" class="guestbook-count">0 notes</span></div>
+      <div id="guestbook-entries" class="guestbook-entries" aria-live="polite"><p class="guestbook-empty">Loading visitor notes…</p></div>
+    </div>
+  </div>
+</section>
 </main><footer class="site-footer">
   <div class="wrap footer-main">
     <div class="footer-identity">
@@ -707,7 +760,7 @@ let savedTheme='light';try{savedTheme=localStorage.getItem('sid-theme')||'light'
 themeButton.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 document.querySelectorAll('.page').forEach(page=>{const back=document.createElement('button');back.className='back-button';back.type='button';back.innerHTML='<span aria-hidden="true">←</span> Back';back.addEventListener('click',()=>showView('home'));page.prepend(back);});
 const menu=document.getElementById('menu'),nav=document.getElementById('navlinks');
-function showView(view){const valid=['home','about','thoughts','projects','contact'];if(!valid.includes(view))view='home';document.body.dataset.view=view;document.querySelectorAll('.home,.page').forEach(el=>el.classList.toggle('active',el.id===view));document.querySelectorAll('[data-view-link]').forEach(el=>{if(el.tagName==='BUTTON'&&el.closest('nav')){if(el.dataset.viewLink===view)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')}});nav.classList.remove('open');menu.setAttribute('aria-expanded','false');history.replaceState(null,'','#'+view);window.scrollTo({top:0,behavior:'smooth'});}
+function showView(view){const valid=['home','about','thoughts','projects','contact','guestbook'];if(!valid.includes(view))view='home';document.body.dataset.view=view;document.querySelectorAll('.home,.page').forEach(el=>el.classList.toggle('active',el.id===view));document.querySelectorAll('[data-view-link]').forEach(el=>{if(el.tagName==='BUTTON'&&el.closest('nav')){if(el.dataset.viewLink===view)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')}});nav.classList.remove('open');menu.setAttribute('aria-expanded','false');history.replaceState(null,'','#'+view);window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('[data-view-link]').forEach(el=>el.addEventListener('click',()=>showView(el.dataset.viewLink)));
 menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
 const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initial);
