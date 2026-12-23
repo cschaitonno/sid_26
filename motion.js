@@ -274,3 +274,88 @@
   timer=window.setTimeout(tick,450);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);}else if(!reduced){timer=window.setTimeout(tick,300);}});
 })();
+
+
+
+/* Circular motion and fine orbital geometry for the living background. */
+(() => {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const style = document.createElement('style');
+  style.textContent = `
+    .site-particles span {
+      left:var(--x);top:var(--y);
+      animation:particleOrbit var(--duration) linear var(--delay) infinite;
+      transform-origin:center;
+      will-change:transform;
+    }
+    @keyframes particleOrbit {
+      from { transform:rotate(0deg) translateX(var(--orbit-radius)) scale(.82); }
+      50% { opacity:calc(var(--opacity)*1.35); }
+      to { transform:rotate(360deg) translateX(var(--orbit-radius)) scale(1); }
+    }
+    .site-orbit-ornaments {
+      position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+      opacity:.72;contain:strict;
+    }
+    .orbit-system {
+      position:absolute;width:clamp(130px,22vw,280px);aspect-ratio:1;
+      border:1px solid color-mix(in srgb,var(--accent) 10%,transparent);
+      border-radius:50%;display:grid;place-items:center;
+      animation:orbitBreath 9s ease-in-out infinite alternate;
+    }
+    .orbit-system:before,.orbit-system:after {
+      content:"";position:absolute;border:1px solid color-mix(in srgb,var(--gold) 12%,transparent);
+      border-radius:50%;inset:12%;
+    }
+    .orbit-system:after { inset:28%;border-color:color-mix(in srgb,var(--accent) 12%,transparent); }
+    .orbit-system .orbit-track {
+      position:absolute;inset:-1px;border-radius:50%;
+      animation:orbitSpin var(--spin,34s) linear infinite;
+    }
+    .orbit-system .orbit-track:before,.orbit-system .orbit-track:after {
+      content:"";position:absolute;width:7px;height:7px;border-radius:50%;
+      top:50%;left:-3px;transform:translateY(-50%);
+      background:var(--gold);box-shadow:0 0 13px color-mix(in srgb,var(--gold) 55%,transparent);
+    }
+    .orbit-system .orbit-track:after {
+      width:4px;height:4px;left:auto;right:-2px;background:var(--accent);
+      box-shadow:0 0 12px color-mix(in srgb,var(--accent) 60%,transparent);
+    }
+    .orbit-system .orbit-core {
+      width:13%;aspect-ratio:1;border-radius:50%;
+      background:radial-gradient(circle at 35% 35%,color-mix(in srgb,var(--gold) 55%,var(--accent)),color-mix(in srgb,var(--accent) 24%,transparent));
+      box-shadow:0 0 30px color-mix(in srgb,var(--accent) 18%,transparent);
+    }
+    .orbit-system.orbit-one{right:-5vw;top:17vh;--spin:42s}
+    .orbit-system.orbit-two{left:-8vw;top:58vh;width:clamp(115px,17vw,210px);--spin:52s;animation-delay:-3s}
+    .orbit-system.orbit-three{right:24vw;bottom:-15vw;width:clamp(100px,14vw,180px);--spin:61s;animation-delay:-5s;opacity:.62}
+    @keyframes orbitSpin{to{transform:rotate(360deg)}}
+    @keyframes orbitBreath{from{scale:.94;opacity:.55}to{scale:1.04;opacity:.9}}
+    @media(max-width:600px){
+      .orbit-system.orbit-one{right:-22vw;top:20vh}
+      .orbit-system.orbit-two{left:-23vw;top:66vh}
+      .orbit-system.orbit-three{right:10vw;bottom:-24vw}
+      .site-orbit-ornaments{opacity:.52}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .site-particles span,.orbit-system,.orbit-system .orbit-track{animation:none!important}
+      .orbit-system .orbit-track{transform:rotate(35deg)}
+    }
+  `;
+  document.head.append(style);
+
+  const particles = document.querySelectorAll('.site-particles span');
+  particles.forEach(dot => {
+    dot.style.setProperty('--orbit-radius',(12 + Math.random()*42)+'px');
+  });
+
+  const ornaments = document.createElement('div');
+  ornaments.className = 'site-orbit-ornaments';
+  ornaments.setAttribute('aria-hidden','true');
+  ornaments.innerHTML = `
+    <div class="orbit-system orbit-one"><span class="orbit-track"></span><span class="orbit-core"></span></div>
+    <div class="orbit-system orbit-two"><span class="orbit-track"></span><span class="orbit-core"></span></div>
+    <div class="orbit-system orbit-three"><span class="orbit-track"></span><span class="orbit-core"></span></div>
+  `;
+  document.body.append(ornaments);
+})();
