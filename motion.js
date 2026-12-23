@@ -136,5 +136,57 @@
     @media(max-width:760px){.quick-top{width:41px;height:41px;right:15px;bottom:15px;border-radius:12px}}
     @media(prefers-reduced-motion:reduce){.quick-top,.home .hero-art{transition:none!important}.quick-top:hover{transform:none}}
   `;
+
   document.head.append(chromeStyle);
+
+  /* Signature atmosphere: a restrained S monogram intro and richer ambient motion. */
+  const signatureStyle = document.createElement('style');
+  signatureStyle.textContent = `
+    .site-ambient{inset:-18vh -12vw auto auto;width:min(70vw,820px);opacity:.52;filter:blur(26px);background:radial-gradient(ellipse at 35% 42%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 62%),radial-gradient(ellipse at 70% 68%,color-mix(in srgb,var(--gold) 8%,transparent),transparent 58%);animation:ambientDrift 26s ease-in-out infinite alternate}
+    .site-ambient:before,.site-ambient:after{content:"";position:absolute;display:block;border-radius:50%;pointer-events:none}
+    .site-ambient:before{width:42%;aspect-ratio:1;right:8%;top:58vh;background:radial-gradient(circle,color-mix(in srgb,var(--gold) 8%,transparent),transparent 68%);animation:ambientDrift 32s ease-in-out infinite alternate-reverse}
+    .site-ambient:after{width:30%;aspect-ratio:1;left:-22vw;top:85vh;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 10%,transparent),transparent 68%);animation:ambientDrift 29s ease-in-out infinite alternate}
+    @keyframes signatureIn{0%{opacity:0;transform:translateY(10px) scale(.94);filter:blur(5px)}100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+    @keyframes signatureSpin{to{transform:rotate(360deg)}}
+    @keyframes signatureSweep{0%{transform:translateX(-130%);opacity:0}35%{opacity:.8}100%{transform:translateX(130%);opacity:0}}
+    @keyframes signatureOut{to{opacity:0;visibility:hidden}}
+    .signature-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--bg);color:var(--ink);transition:opacity .55s ease,visibility .55s ease}
+    .signature-loader.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+    .signature-loader-inner{display:grid;justify-items:center;gap:19px;animation:signatureIn .7s cubic-bezier(.2,.7,.2,1) both}
+    .signature-mark{position:relative;width:86px;height:86px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 50%,var(--gold));border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 10%,var(--paper)),var(--paper));box-shadow:0 0 0 9px color-mix(in srgb,var(--accent) 5%,transparent),0 14px 45px color-mix(in srgb,var(--accent) 13%,transparent);overflow:hidden}
+    .signature-mark:before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--gold) 52%,transparent);border-radius:50%;animation:signatureSpin 12s linear infinite}
+    .signature-mark:after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 18%,transparent),transparent);animation:signatureSweep 2.2s ease-in-out infinite}
+    .signature-mark span{position:relative;z-index:1;font:italic 3.6rem/.9 Georgia,serif;color:var(--accent-dark)}
+    .signature-wordmark{font-size:.68rem;font-weight:800;letter-spacing:.28em;text-indent:.28em}
+    .signature-caption{margin-top:-13px;color:var(--muted);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase}
+    .hero .eyebrow,.hero h1,.hero .intro,.hero .motto,.hero .actions,.hero-art{animation:signatureIn .85s cubic-bezier(.2,.7,.2,1) both}
+    .hero .eyebrow{animation-delay:.12s}.hero h1{animation-delay:.2s}.hero .intro{animation-delay:.3s}.hero .motto{animation-delay:.38s}.hero .actions{animation-delay:.46s}.hero-art{animation-delay:.24s}
+    .hero h1{will-change:transform,opacity}
+    @media(max-width:760px){.site-ambient{width:110vw;opacity:.42}.signature-mark{width:76px;height:76px}.signature-mark span{font-size:3.2rem}}
+    @media(prefers-reduced-motion:reduce){.site-ambient,.site-ambient:before,.site-ambient:after,.signature-mark:before,.signature-mark:after{animation:none!important}.signature-loader-inner,.hero .eyebrow,.hero h1,.hero .intro,.hero .motto,.hero .actions,.hero-art{animation:none!important;opacity:1!important;filter:none!important;transform:none!important}.signature-loader{transition:opacity .18s ease,visibility .18s ease}}
+  `;
+  document.head.append(signatureStyle);
+
+  const loader = document.createElement('div');
+  loader.className = 'signature-loader';
+  loader.setAttribute('role','status');
+  loader.setAttribute('aria-label','Loading Siddharth’s website');
+  loader.innerHTML = '<div class="signature-loader-inner"><div class="signature-mark" aria-hidden="true"><span>S</span></div><div class="signature-wordmark">SIDDHARTH</div><div class="signature-caption">Think beyond the obvious</div></div>';
+  document.body.prepend(loader);
+  document.body.style.overflow = 'hidden';
+  let loaderFinished = false;
+  const finishLoader = () => {
+    if (loaderFinished) return;
+    loaderFinished = true;
+    const elapsed = performance.now() - loaderStarted;
+    window.setTimeout(() => {
+      loader.classList.add('is-leaving');
+      document.body.style.overflow = '';
+      window.setTimeout(() => loader.remove(), reduced ? 220 : 620);
+    }, Math.max(0, 820 - elapsed));
+  };
+  const loaderStarted = performance.now();
+  if (document.readyState === 'complete') requestAnimationFrame(finishLoader);
+  else window.addEventListener('load',finishLoader,{once:true});
+  window.setTimeout(finishLoader,2200);
 })();
