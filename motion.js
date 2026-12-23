@@ -235,3 +235,41 @@
   }
   document.body.append(layer);
 })();
+
+
+/* Animated identity line beneath the homepage headline. */
+(() => {
+  const hero = document.querySelector('#home .hero > div:first-child');
+  const heading = hero?.querySelector('h1');
+  if (!hero || !heading || hero.querySelector('.hero-type-line')) return;
+  const line = document.createElement('p');
+  line.className = 'hero-type-line';
+  line.setAttribute('aria-label','A thinker, a lifelong learner, an independent mind, a builder of ideas');
+  line.innerHTML = '<span class="hero-type-prefix">A mind that is </span><span class="hero-type-word"></span><span class="hero-type-cursor" aria-hidden="true"></span>';
+  heading.insertAdjacentElement('afterend',line);
+  const word = line.querySelector('.hero-type-word');
+  const phrases = ['curious.','always learning.','independent.','building ideas.'];
+  const style = document.createElement('style');
+  style.textContent = `
+    .hero-type-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:.28em;min-height:1.8em;margin:12px 0 17px;color:var(--muted);font:italic clamp(1.05rem,2vw,1.35rem)/1.45 Georgia,serif;letter-spacing:-.015em}
+    .hero-type-word{color:var(--accent-dark);font-weight:600;min-width:1ch}
+    .hero-type-cursor{display:inline-block;width:2px;height:1.05em;margin-left:1px;vertical-align:-.12em;background:var(--gold);animation:typeBlink .85s steps(2,start) infinite}
+    @keyframes typeBlink{to{visibility:hidden}}
+    @media(max-width:760px){.hero-type-line{margin:9px 0 13px;font-size:1.08rem;min-height:1.6em}}
+    @media(prefers-reduced-motion:reduce){.hero-type-cursor{animation:none;opacity:0}}
+  `;
+  document.head.append(style);
+  if (reduced) { word.textContent=phrases[0]; return; }
+  let phraseIndex=0, charIndex=0, deleting=false, timer=0;
+  const tick=()=>{
+    const phrase=phrases[phraseIndex];
+    charIndex += deleting ? -1 : 1;
+    word.textContent=phrase.slice(0,charIndex);
+    let delay=deleting?42:78;
+    if(!deleting && charIndex===phrase.length){deleting=true;delay=1550;}
+    else if(deleting && charIndex===0){deleting=false;phraseIndex=(phraseIndex+1)%phrases.length;delay=330;}
+    timer=window.setTimeout(tick,delay);
+  };
+  timer=window.setTimeout(tick,450);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);}else if(!reduced){timer=window.setTimeout(tick,300);}});
+})();
