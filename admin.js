@@ -79,7 +79,7 @@ function renderPosts() {
     const edit = document.createElement('button'); edit.className = 'btn alt'; edit.type = 'button'; edit.textContent = 'Edit';
     edit.onclick = () => {
       $('postId').value = post.id; $('postTitle').value = post.title;
-      $('postBody').value = post.body; $('postCategory').value = post.category || 'Reflection'; $('postPublished').checked = post.published;
+      $('postBody').value = post.body; $('postImage').value = post.image_url || ''; $('postCategory').value = post.category || 'Reflection'; $('postPublished').checked = post.published;
       $('cancelPost').classList.remove('hidden');
     };
     const del = document.createElement('button'); del.className = 'btn delete'; del.type = 'button'; del.textContent = 'Delete';
@@ -143,7 +143,7 @@ $('profileForm').addEventListener('submit',async e=>{
 $('journalForm').addEventListener('submit',async e=>{
   e.preventDefault(); if(!supabase) return;
   const id=$('postId').value;
-  const payload={title:$('postTitle').value.trim(),body:$('postBody').value.trim(),category:$('postCategory').value,published:$('postPublished').checked};
+  const payload={title:$('postTitle').value.trim(),body:$('postBody').value.trim(),category:$('postCategory').value,published:$('postPublished').checked,image_url:$('postImage').value.trim() || null};
   const result=id
     ? await supabase.from('site_posts').update(payload).eq('id',id)
     : await supabase.from('site_posts').insert(payload);
