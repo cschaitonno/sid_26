@@ -51,7 +51,9 @@ function renderFields(content) {
     const wrap = document.createElement('div'); wrap.className = 'field';
     const lab = document.createElement('label'); lab.htmlFor = 'f_' + key; lab.textContent = label;
     const input = document.createElement(type === 'textarea' ? 'textarea' : 'input');
-    input.id = 'f_' + key; input.value = content?.[key] || '';\n    if (key === 'socialWhatsapp') input.placeholder = '+8801XXXXXXXXX or https://wa.me/8801XXXXXXXXX';\n    if (key === 'socialInstagram') input.placeholder = '@username or Instagram profile URL';
+    input.id = 'f_' + key; input.value = content?.[key] || '';
+    if (key === 'socialWhatsapp') input.placeholder = '+8801XXXXXXXXX or https://wa.me/8801XXXXXXXXX';
+    if (key === 'socialInstagram') input.placeholder = '@username or Instagram profile URL';
     wrap.append(lab,input); host.append(wrap);
   }
 }
