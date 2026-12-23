@@ -359,3 +359,18 @@
   `;
   document.body.append(ornaments);
 })();
+
+
+
+/* Reading comfort: distinct paragraphs, calm measure, and consistent rhythm. */
+(() => {
+  const style = document.createElement('style');
+  style.textContent = `
+    .article-body{max-width:66ch;font-size:clamp(1rem,1.12vw,1.08rem);line-height:1.9;text-wrap:pretty}
+    .article-body p{margin:0;white-space:pre-wrap}
+    .article-body p+p{margin-top:1.35em}
+    .article-reader .article-meta{gap:12px 15px}
+    @media(max-width:600px){.article-body{font-size:1rem;line-height:1.82}.article-body p+p{margin-top:1.2em}}
+  `;
+  document.head.append(style);
+})();
