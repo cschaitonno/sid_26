@@ -422,27 +422,57 @@ if (ready) {
 
     function openArticle(postId) {
       const post = journalPosts.find(item => String(item.id) === String(postId));
-      if (!post || !reader || !listView) return;
-      document.getElementById('reader-category').textContent = post.category || 'Reflection';
-      document.getElementById('reader-date').textContent = formatDate(post.created_at);
-      document.getElementById('reader-time').textContent = readingMinutes(post.body) + ' min read';
+      if (!post || !reader || !listView) {
+        console.warn('Journal article could not be opened:', postId);
+        return;
+      }
 
-      document.getElementById('reader-title').textContent = post.title;
-      const readerImage = document.getElementById('reader-image');
-      if (readerImage) { readerImage.hidden = !post.image_url; if (post.image_url) readerImage.src = post.image_url; else readerImage.removeAttribute('src'); }
-      const articleBody = document.getElementById('reader-body');
-      renderArticleBody(articleBody, post.body);
+      // Populate the reader before revealing it, so visitors never see an empty panel.
+      byId('reader-category').textContent = post.category || 'Reflection';
+      byId('reader-date').textContent = formatDate(post.created_at);
+      byId('reader-time').textContent = readingMinutes(post.body) + ' min read';
+      byId('reader-title').textContent = post.title;
+
+      const readerImage = byId('reader-image');
+      if (readerImage) {
+        readerImage.hidden = !post.image_url;
+        if (post.image_url) readerImage.src = post.image_url;
+        else readerImage.removeAttribute('src');
+      }
+
+      renderArticleBody(byId('reader-body'), post.body);
       byId('comment-name').value = '';
       byId('comment-body').value = '';
       byId('comment-status').textContent = '';
       activePostId = String(post.id);
-      (async()=>{
-        await supabase.rpc('record_site_post_view',{p_post_id:post.id,p_visitor_key:visitorKey});
-        await refreshEngagement(post);
-      })();
+
       listView.hidden = true;
       reader.hidden = false;
-      showView('thoughts');
+
+      // Use the explicit window reference: this also works when the reader is
+      // opened from a featured card on the home page and the view must change.
+      if (typeof window.showView === 'function') {
+        window.showView('thoughts');
+      } else {
+        document.body.dataset.view = 'thoughts';
+        document.querySelectorAll('.home,.page').forEach(el => {
+          el.classList.toggle('active', el.id === 'thoughts');
+        });
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
+      // Engagement features must never prevent the article itself from opening.
+      (async () => {
+        try {
+          await supabase.rpc('record_site_post_view', {
+            p_post_id: post.id,
+            p_visitor_key: visitorKey
+          });
+          await refreshEngagement(post);
+        } catch (error) {
+          console.error('Could not refresh article engagement:', error);
+        }
+      })();
     }
     // Expose the same journal reader to constellation discoveries.
     window.openJournalArticle = openArticle;
@@ -453,13 +483,13 @@ if (ready) {
       listView.hidden = false;
     }
 
-    if (homeHost) homeHost.addEventListener('click', event => {
-      const card = event.target.closest('[data-post-id]');
-      if (card) openArticle(card.dataset.postId);
-    });
-    if (allHost) allHost.addEventListener('click', event => {
-      const card = event.target.closest('[data-post-id]');
-      if (card) openArticle(card.dataset.postId);
+    // One delegated listener covers both the home-page previews and full journal.
+    // This keeps the Read Article action working even when cards are re-rendered.
+    document.addEventListener('click', event => {
+      const card = event.target.closest('.thought-card[data-post-id]');
+      if (!card || !card.closest('#live-posts, #all-posts')) return;
+      event.preventDefault();
+      openArticle(card.dataset.postId);
     });
     if (searchInput) searchInput.addEventListener('input', renderJournal);
     if (categorySelect) categorySelect.addEventListener('change', renderJournal);
