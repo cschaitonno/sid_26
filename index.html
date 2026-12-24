@@ -646,37 +646,6 @@ body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
 @media(prefers-reduced-motion:reduce){.constellation-links button{transition:none}}
 
 
-/* Narcissus film — scene 01: the first encounter */
-.narcissus-film{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(270px,.78fr);margin:28px 0 36px;border:1px solid #596456;border-radius:7px 19px 7px 19px;overflow:hidden;background:#101711;box-shadow:0 28px 75px #0003}
-.narcissus-stage{position:relative;min-height:490px;overflow:hidden;isolation:isolate;background:#17231c;color:#fff}
-.narcissus-stage:before{content:"";position:absolute;inset:-12%;z-index:-2;background:radial-gradient(ellipse at 51% 29%,#e9c996a8 0%,#b1a17b55 17%,transparent 43%),linear-gradient(180deg,#a69b7a 0%,#53614d 38%,#1d3026 72%,#101a16 100%);animation:nf-atmosphere 18s ease-in-out infinite alternate}
-.narcissus-stage:after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,#07100c99,transparent 19%,transparent 81%,#07100c88),linear-gradient(0deg,#08110edb,transparent 31%,#17231c18 70%,#0b151344);box-shadow:inset 0 0 100px #07100c77}
-.narcissus-scene-art{position:absolute;inset:0;width:100%;height:100%;transform:scale(1.03);animation:nf-camera 25s cubic-bezier(.45,0,.25,1) infinite alternate}
-.narcissus-figure{transform-box:fill-box;transform-origin:50% 100%;animation:nf-approach 13s cubic-bezier(.35,.02,.25,1) both,nf-breath 4.5s ease-in-out 13s infinite}
-.narcissus-leaves{animation:nf-leaves 11s ease-in-out infinite alternate;transform-origin:top center}
-.narcissus-water{animation:nf-water 5.5s ease-in-out infinite alternate;transform-origin:center}
-.narcissus-mist{animation:nf-mist 19s ease-in-out infinite alternate}
-.narcissus-rays{animation:nf-rays 14s ease-in-out infinite alternate;transform-origin:50% 0}
-.narcissus-reflection{opacity:.17;filter:blur(2px);transform-origin:center}
-.narcissus-scene-caption{position:absolute;z-index:5;left:clamp(17px,3vw,28px);bottom:19px;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:#e6ddc8c9}
-.narcissus-scene-caption b{color:#d6b982;font-weight:700;margin-right:9px}
-.narcissus-reading{padding:clamp(23px,3vw,37px);display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at 90% 10%,#b79a5d16,transparent 45%),linear-gradient(150deg,#202d25,#111a15);color:#f4f0e5;border-left:1px solid #b69b6826}
-.narcissus-reading-label{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:#c7ad7d;font-weight:800}
-.narcissus-reading p{font-family:Georgia,serif;font-size:clamp(1.03rem,1.4vw,1.19rem);line-height:1.9;color:#eee9dd;margin:22px 0 0}
-.narcissus-reading-rule{width:44px;height:1px;background:#b99b6a;margin-top:26px}
-@keyframes nf-atmosphere{to{transform:scale(1.08);filter:brightness(1.13) saturate(1.08)}}
-@keyframes nf-camera{from{transform:scale(1.03) translate3d(0,0,0)}to{transform:scale(1.17) translate3d(-1.6%,1.2%,0)}}
-@keyframes nf-approach{0%{transform:translate(175px,5px) scale(.88)}8%{transform:translate(162px,4px) scale(.89)}42%{transform:translate(38px,0) scale(.98)}53%{transform:translate(0,0) scale(1)}63%{transform:translate(-2px,4px) scale(1) rotate(0)}75%,100%{transform:translate(-3px,12px) scale(1) rotate(-7deg)}}
-@keyframes nf-breath{0%,100%{transform:translate(-3px,12px) rotate(-7deg)}50%{transform:translate(-3px,10px) rotate(-7deg)}}
-@keyframes nf-leaves{to{transform:rotate(1.2deg) translateX(5px)}}
-@keyframes nf-water{to{opacity:.72;transform:translateX(11px) scaleY(1.07)}}
-@keyframes nf-mist{from{opacity:.14;transform:translateX(-2%)}to{opacity:.42;transform:translateX(3%)}}
-@keyframes nf-rays{from{opacity:.12;transform:translateX(-2%) scaleX(.96)}to{opacity:.32;transform:translateX(2%) scaleX(1.04)}}
-@media(max-width:760px){.narcissus-film{grid-template-columns:1fr}.narcissus-stage{min-height:390px}.narcissus-reading{padding:25px 23px;border-left:0;border-top:1px solid #b69b6826}.narcissus-reading p{font-size:1.04rem}}
-@media(max-width:420px){.narcissus-stage{min-height:330px}}
-@media(prefers-reduced-motion:reduce){.narcissus-stage:before,.narcissus-scene-art,.narcissus-figure,.narcissus-leaves,.narcissus-water,.narcissus-mist,.narcissus-rays{animation:none!important}.narcissus-figure{transform:translate(-3px,12px) rotate(-7deg)}}
-
-
 /* Mobile header and hero collision fixes */
 .admin-mobile-link{display:none}
 @media(max-width:760px){
