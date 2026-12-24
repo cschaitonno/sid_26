@@ -928,33 +928,7 @@ body.universe-open{overflow:hidden}
     <button class="star-panel-action" type="button" data-star-action></button>
   </div>
 
-  <section class="idea-universe" id="idea-universe" role="dialog" aria-modal="true" aria-labelledby="universe-title" hidden>
-    <div class="universe-shell">
-      <header class="universe-head">
-        <div><span class="universe-kicker">SIDDHARTH · A MAP OF CURIOSITY</span><h2 id="universe-title">An universe of ideas.</h2><p>Explore the thoughts, questions and projects connected to this space.</p></div>
-        <button type="button" class="universe-close" data-close-universe aria-label="Close universe">×</button>
-      </header>
-      <div class="universe-toolbar">
-        <div class="universe-filters" id="universe-filters" aria-label="Filter ideas"><button type="button" class="is-active" data-universe-filter="all">All ideas</button></div>
-        <span class="universe-count" id="universe-count">Gathering ideas…</span>
-      </div>
-      <div class="universe-layout">
-        <div class="universe-map-wrap">
-          <div class="universe-map" id="universe-map" aria-label="Interactive map of published ideas">
-            <svg class="universe-lines" id="universe-lines" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true"></svg>
-            <div class="universe-map-hint">SELECT A STAR TO OPEN ITS IDEA</div>
-          </div>
-          <div class="universe-legend"><span><i class="legend-mint"></i> Reflections</span><span><i class="legend-gold"></i> Projects & explorations</span><span class="universe-gesture">Drag-free · Tap to explore</span></div>
-        </div>
-        <aside class="universe-aside">
-          <span class="universe-aside-kicker">RECENTLY ADDED</span>
-          <div id="universe-recent" class="universe-recent"><p class="universe-empty">The stars are waiting for published ideas.</p></div>
-          <div class="universe-note"><span class="universe-note-dot"></span><p>Every published thought adds another point to this growing map.</p></div>
-        </aside>
-      </div>
-      <footer class="universe-foot"><span>THINK · CONNECT · DISCOVER</span><button type="button" data-close-universe>Return to the constellation ↗</button></footer>
-    </div>
-  </section>
+
 <div class="hero"><div><div class="eyebrow"><span class="live-pulse"></span> Independent mind · Digital space</div><h1>Think beyond<br><span>the obvious.</span></h1><p class="intro" data-edit="intro">I'm learning to think clearly, build useful skills, and turn curiosity into work that matters. This is my corner of the internet: a record of questions, experiments, ideas, and progress.</p><p class="motto" data-edit="motto">“Hope for the best. Prepare for the worst.”</p><div class="actions"><button class="btn primary" data-view-link="about">A little about me</button><button class="btn secondary" data-view-link="projects">Explore my work</button></div></div><aside class="hero-art" aria-label="A visual note about learning and building"><span class="art-kicker">A MIND IN MOTION</span><div class="art-words"><span>THINK.</span><span>QUESTION.</span><span>BUILD.</span></div><span class="orbit-core" aria-hidden="true">S</span><span class="art-foot"><i class="art-dot"></i> Curiosity is the beginning</span></aside></div>
 <section class="home-block journal-home"><div class="editorial-heading"><div><div class="eyebrow">01 / FIELD NOTES</div><h2>Thoughts in progress.</h2><p>Some thoughts deserve more than a passing scroll.</p></div><button class="quiet-link" data-view-link="thoughts">Explore the journal <span aria-hidden="true">↗</span></button></div><div id="live-posts" class="post-grid"><article class="journalbox"><span class="eyebrow">A living notebook</span><h3>Notes from the process</h3><p>Published reflections and project updates will appear here.</p></article></div></section>
 <section class="home-block explore-home"><div class="editorial-heading"><div><div class="eyebrow">02 / EXPLORE</div><h2>Explore the thinking.</h2><p>Four doors into the ideas, work and person behind this website.</p></div></div><div class="home-links">
@@ -1039,7 +1013,35 @@ body.universe-open{overflow:hidden}
     </div>
   </div>
 </section>
-</main><footer class="site-footer">
+</main>
+  <section class="idea-universe" id="idea-universe" role="dialog" aria-modal="true" aria-labelledby="universe-title" hidden>
+    <div class="universe-shell">
+      <header class="universe-head">
+        <div><span class="universe-kicker">SIDDHARTH · A MAP OF CURIOSITY</span><h2 id="universe-title">An universe of ideas.</h2><p>Explore the thoughts, questions and projects connected to this space.</p></div>
+        <button type="button" class="universe-close" data-close-universe aria-label="Close universe">×</button>
+      </header>
+      <div class="universe-toolbar">
+        <div class="universe-filters" id="universe-filters" aria-label="Filter ideas"><button type="button" class="is-active" data-universe-filter="all">All ideas</button></div>
+        <span class="universe-count" id="universe-count">Gathering ideas…</span>
+      </div>
+      <div class="universe-layout">
+        <div class="universe-map-wrap">
+          <div class="universe-map" id="universe-map" aria-label="Interactive map of published ideas">
+            <svg class="universe-lines" id="universe-lines" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="universe-map-hint">SELECT A STAR TO OPEN ITS IDEA</div>
+          </div>
+          <div class="universe-legend"><span><i class="legend-mint"></i> Reflections</span><span><i class="legend-gold"></i> Projects & explorations</span><span class="universe-gesture">Drag-free · Tap to explore</span></div>
+        </div>
+        <aside class="universe-aside">
+          <span class="universe-aside-kicker">RECENTLY ADDED</span>
+          <div id="universe-recent" class="universe-recent"><p class="universe-empty">The stars are waiting for published ideas.</p></div>
+          <div class="universe-note"><span class="universe-note-dot"></span><p>Every published thought adds another point to this growing map.</p></div>
+        </aside>
+      </div>
+      <footer class="universe-foot"><span>THINK · CONNECT · DISCOVER</span><button type="button" data-close-universe>Return to the constellation ↗</button></footer>
+    </div>
+  </section>
+<footer class="site-footer">
   <div class="wrap footer-main">
     <div class="footer-identity">
       <a class="footer-brand" href="#home" data-view-link="home" aria-label="Siddharth, back to home">SIDDHARTH<span>.</span></a>
