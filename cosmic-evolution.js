@@ -8,14 +8,14 @@
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.className = 'cosmic-evolution-background';
-  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;contain:strict;opacity:.76;';
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;contain:strict;opacity:.94;';
   document.body.prepend(canvas);
 
   const style = document.createElement('style');
   style.textContent = `
     body>header,body>main,body>footer{position:relative;z-index:1}
     body>header{z-index:21}
-    @media(max-width:760px){.cosmic-evolution-background{opacity:.64}}
+    @media(max-width:760px){.cosmic-evolution-background{opacity:.82}}
     @media(prefers-reduced-motion:reduce){.cosmic-evolution-background{opacity:.34}}
   `;
   document.head.append(style);
@@ -85,14 +85,14 @@
     const x=S.w*.5,y=S.h*.49, max=Math.hypot(S.w,S.h)*.7;
     const radius=2+max*ease(0,.16,p);
     const fade=1-ease(.18,.27,p);
-    glow(x,y,Math.max(85,radius*.72),C.gold,.19*fade);
+    glow(x,y,Math.max(85,radius*.72),C.gold,.29*fade);
     for(let i=0;i<5;i++){
       const r=radius*(.2+i*.19);
       ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
-      ctx.strokeStyle=`rgba(190,208,215,${.17*fade})`;
+      ctx.strokeStyle=`rgba(190,208,215,${.27*fade})`;
       ctx.lineWidth=1;ctx.stroke();
     }
-    glow(x,y,25+95*(1-ease(0,.2,p)),C.pale,.72*fade);
+    glow(x,y,25+95*(1-ease(0,.2,p)),C.pale,.88*fade);
   }
 
   function stagePlasma(p,time) {
@@ -100,13 +100,13 @@
     if(!amount)return;
     const cx=S.w*.5,cy=S.h*.49;
     const spread=Math.min(S.w,S.h)*(.08+.42*ease(.11,.29,p));
-    glow(cx,cy,spread*1.8,C.violet,.13*amount);
+    glow(cx,cy,spread*1.8,C.violet,.25*amount);
     for(let i=0;i<S.particles.length;i++){
       const q=S.particles[i],a=q.angle+time*q.speed*.24;
       const rr=spread*(.16+((i*37)%101)/101);
       const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.72;
       const col=q.kind===0?C.gold:q.kind===1?C.violet:q.kind===2?C.cyan:C.blue;
-      glow(x,y,q.r*7,col,amount*.14);
+      glow(x,y,q.r*7,col,amount*.27);
       ctx.beginPath();ctx.arc(x,y,q.r,0,Math.PI*2);
       ctx.fillStyle=col.replace('ALPHA',String(amount*.8));ctx.fill();
       if(i%13===0){
@@ -159,10 +159,10 @@
     if(!amount)return;
     const cx=S.w*.5,cy=S.h*.5;
     const drift=Math.sin(time*.08)*18;
-    glow(cx-S.w*.2+drift,cy,Math.min(S.w,S.h)*.42,C.blue,amount*.12);
-    glow(cx+S.w*.19-drift,cy-S.h*.12,Math.min(S.w,S.h)*.38,C.violet,amount*.1);
+    glow(cx-S.w*.2+drift,cy,Math.min(S.w,S.h)*.42,C.blue,amount*.24);
+    glow(cx+S.w*.19-drift,cy-S.h*.12,Math.min(S.w,S.h)*.38,C.violet,amount*.2);
     /* Gravity gathers diffuse hydrogen-helium gas into filaments and knots. */
-    ctx.save();ctx.globalAlpha=amount*.3;ctx.lineWidth=1;
+    ctx.save();ctx.globalAlpha=amount*.48;ctx.lineWidth=1;
     for(let i=0;i<7;i++){
       const x=S.w*(.12+i*.12)+drift*(i%2?1:-1);
       ctx.beginPath();ctx.moveTo(x-S.w*.08,S.h*(.22+i*.035));
@@ -185,9 +185,9 @@
     ];
     centers.forEach(([x,y,k],i)=>{
       const pulse=.84+.16*Math.sin(time*.6+i*1.8);
-      glow(x,y,105*k,C.gold,amount*.12);
-      glow(x,y,38*k,C.pale,amount*.28*pulse);
-      glow(x,y,12*k,C.pale,amount*.48*pulse);
+      glow(x,y,105*k,C.gold,amount*.25);
+      glow(x,y,38*k,C.pale,amount*.72*pulse);
+      glow(x,y,12*k,C.pale,amount*.72*pulse);
       ctx.beginPath();ctx.arc(x,y,2.2*k,0,Math.PI*2);
       ctx.fillStyle=`rgba(255,242,215,${amount*.95})`;ctx.fill();
     });
@@ -204,15 +204,15 @@
       if(local<=0)return;
       const ring=12+local*95;
       const fade=(1-local)*amount;
-      glow(x,y,ring*2.8,C.gold,fade*.16);
+      glow(x,y,ring*2.8,C.gold,fade*.3);
       ctx.beginPath();ctx.arc(x,y,ring,0,Math.PI*2);
-      ctx.strokeStyle=`rgba(226,192,151,${fade*.42})`;ctx.lineWidth=1.2;ctx.stroke();
+      ctx.strokeStyle=`rgba(226,192,151,${fade*.68})`;ctx.lineWidth=1.2;ctx.stroke();
       glow(x,y,12,C.pale,fade*.7);
       for(let j=0;j<22;j++){
         const a=j*Math.PI*2/22+i;
         const rr=ring*(.5+.5*((j*13)%11)/11);
         ctx.beginPath();ctx.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr,1,0,Math.PI*2);
-        ctx.fillStyle=`rgba(202,177,158,${fade*.5})`;ctx.fill();
+        ctx.fillStyle=`rgba(202,177,158,${fade*.72})`;ctx.fill();
       }
     });
     glow(S.w*.5,S.h*.5,Math.min(S.w,S.h)*.55,C.gold,amount*.045);
@@ -223,7 +223,7 @@
     if(!amount)return;
     const cx=S.w*.52,cy=S.h*.49,r=Math.min(S.w,S.h)*.3;
     const rotation=settled?-.12:time*.035;
-    glow(cx,cy,r*2.1,C.gold,amount*.12);
+    glow(cx,cy,r*2.1,C.gold,amount*.25);
     ctx.save();ctx.translate(cx,cy);ctx.rotate(rotation);ctx.scale(1,.34);
     const disk=ctx.createRadialGradient(0,0,3,0,0,r);
     disk.addColorStop(0,'rgba(255,230,185,.66)');
@@ -234,7 +234,7 @@
     ctx.fillStyle=disk;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
     for(let i=0;i<5;i++){
       ctx.beginPath();ctx.ellipse(0,0,r*(.34+i*.13),r*(.34+i*.13),0,0,Math.PI*2);
-      ctx.strokeStyle=`rgba(202,183,157,${amount*(.17-i*.022)})`;ctx.lineWidth=1;ctx.stroke();
+      ctx.strokeStyle=`rgba(202,183,157,${amount*(.26-i*.025)})`;ctx.lineWidth=1;ctx.stroke();
     }
     /* Dust grains orbit and collide, building progressively larger planetesimals. */
     for(let i=0;i<S.dust.length;i++){
@@ -242,7 +242,7 @@
       const rr=r*(.18+d.radius*.78);
       const x=Math.cos(a)*rr,y=Math.sin(a)*rr;
       ctx.beginPath();ctx.arc(x,y,d.size*(.6+amount*.5),0,Math.PI*2);
-      ctx.fillStyle=i%8===0?`rgba(234,197,151,${amount*.72})`:`rgba(169,190,196,${amount*.34})`;ctx.fill();
+      ctx.fillStyle=i%8===0?`rgba(234,197,151,${amount*.72})`:`rgba(169,190,196,${amount*.5})`;ctx.fill();
     }
     ctx.restore();
     glow(cx,cy,55,C.gold,amount*.45);
@@ -276,13 +276,13 @@
     if(!S.visible){S.raf=0;return;}
     if(!S.reduced&&now-S.last<34){S.raf=requestAnimationFrame(render);return;}
     const moving=!S.reduced;
-    const elapsed=moving?(now-S.started)/1000:220;
-    const duration=220;
+    const elapsed=moving?(now-S.started)/1000:90;
+    const duration=90;
     const p=clamp(elapsed/duration);
     S.last=now;
     ctx.clearRect(0,0,S.w,S.h);
 
-    const bgAlpha=S.dark?.105:.06;
+    const bgAlpha=S.dark?.20:.13;
     glow(S.w*.5,S.h*.5,Math.max(S.w,S.h)*.72,C.blue,bgAlpha);
     drawStars(elapsed,moving);
 
