@@ -43,6 +43,13 @@
     if (el.dataset.motionBound) return;
     el.dataset.motionBound = '1';
     el.setAttribute('data-motion-reveal','');
+    // Journal cards are inserted into pages that may still be display:none.
+    // Reveal them immediately so IntersectionObserver cannot leave a post
+    // permanently transparent after navigation on mobile browsers.
+    if (el.matches('.thought-card')) {
+      el.classList.add('is-visible');
+      return;
+    }
     if (observer) observer.observe(el); else el.classList.add('is-visible');
   });
   reveal();
