@@ -1,35 +1,4 @@
-let createClient = null;
-async function importWithTimeout(url, timeoutMs = 9000) {
-  let timeoutId;
-  try {
-    return await Promise.race([
-      import(url),
-      new Promise((_, reject) => {
-        timeoutId = setTimeout(() => reject(new Error('Connection library timed out')), timeoutMs);
-      })
-    ]);
-  } finally {
-    clearTimeout(timeoutId);
-  }
-}
-try {
-  ({ createClient } = await importWithTimeout('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
-} catch (primaryImportError) {
-  try {
-    ({ createClient } = await importWithTimeout('https://esm.sh/@supabase/supabase-js@2'));
-  } catch (fallbackImportError) {
-    console.error('Could not load the journal connection library:', primaryImportError, fallbackImportError);
-    for (const id of ['all-posts', 'live-posts']) {
-      const host = document.getElementById(id);
-      if (!host) continue;
-      const message = document.createElement('div');
-      message.className = 'journal-empty';
-      message.textContent = 'The journal connection is taking too long. Please reload when your connection is stable.';
-      host.replaceChildren(message);
-    }
-  }
-}
-import { renderImmersiveArticle } from './immersive-reading.js';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 const cfg = window.SITE_CONFIG || {};
 const ready = cfg.supabaseUrl && cfg.supabaseAnonKey &&
   !cfg.supabaseUrl.includes('PASTE_') && !cfg.supabaseAnonKey.includes('PASTE_');
@@ -104,7 +73,7 @@ function applySocialLink(link, platform, raw, footer = false) {
   }
 }
 
-if (ready && createClient) {
+if (ready) {
   const supabase = createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
   const guestbookForm = document.getElementById('guestbook-form');
   const guestbookStatus = document.getElementById('guestbook-status');
@@ -161,30 +130,23 @@ if (ready && createClient) {
     if(guestbookStatus)guestbookStatus.textContent='Thank you. Your note is awaiting approval before it appears publicly.';
   });
   try {
-    // These secondary sections must never block the journal from loading.
-    void loadGuestbook().catch(error => console.warn('Guestbook unavailable:', error));
-    void (async () => {
-      try {
-        const {data:profile,error:profileError}=await supabase.from('site_profile').select('content').eq('id',1).single();
-        if (!profileError && profile?.content) {
-          document.querySelectorAll('[data-edit]').forEach(el=>{
-            const value=profile.content[el.dataset.edit];
-            if(typeof value==='string') el.textContent=value;
-          });
-        }
-        for (const [key,id,platform] of [
-          ['socialFacebook','social-facebook','facebook'],
-          ['socialInstagram','social-instagram','instagram'],
-          ['socialWhatsapp','social-whatsapp','whatsapp']
-        ]) {
-          const raw = profile?.content?.[key] || '';
-          applySocialLink(document.getElementById(id), platform, raw);
-          applySocialLink(document.getElementById('footer-' + platform), platform, raw, true);
-        }
-      } catch (error) {
-        console.warn('Profile details are temporarily unavailable:', error);
-      }
-    })();
+    await loadGuestbook();
+    const {data:profile,error:profileError}=await supabase.from('site_profile').select('content').eq('id',1).single();
+    if (!profileError && profile?.content) {
+      document.querySelectorAll('[data-edit]').forEach(el=>{
+        const value=profile.content[el.dataset.edit];
+        if(typeof value==='string') el.textContent=value;
+      });
+    }
+    for (const [key,id,platform] of [
+      ['socialFacebook','social-facebook','facebook'],
+      ['socialInstagram','social-instagram','instagram'],
+      ['socialWhatsapp','social-whatsapp','whatsapp']
+    ]) {
+      const raw = profile?.content?.[key] || '';
+      applySocialLink(document.getElementById(id), platform, raw);
+      applySocialLink(document.getElementById('footer-' + platform), platform, raw, true);
+    }
     const homeHost = document.getElementById('live-posts');
     const allHost = document.getElementById('all-posts');
     const searchInput = document.getElementById('thought-search');
@@ -193,13 +155,6 @@ if (ready && createClient) {
     const listView = document.getElementById('thoughts-list-view');
     const reader = document.getElementById('article-reader');
     let journalPosts = [];
-    const journalCacheKey = 'sid26_published_journal_v1';
-    try {
-      const cached = JSON.parse(localStorage.getItem(journalCacheKey) || 'null');
-      if (Array.isArray(cached)) journalPosts = cached.filter(post =>
-        post && post.id != null && typeof post.title === 'string' && typeof post.body === 'string'
-      );
-    } catch {}
     const visitorKey = (() => {
       const key = 'sid26_journal_visitor';
       let value = '';
@@ -327,20 +282,145 @@ if (ready && createClient) {
       allHost.append(...filtered.map(makePostCard));
     }
 
-    function renderHomeJournal() {
-      if (!homeHost) return;
-      homeHost.replaceChildren();
-      if (journalPosts.length) homeHost.append(...journalPosts.slice(0,3).map(makePostCard));
-      else {
-        const empty = document.createElement('article'); empty.className = 'journalbox';
-        const heading = document.createElement('h3'); heading.textContent = 'A living notebook';
-        const body = document.createElement('p'); body.textContent = 'Published reflections and project updates will appear here.';
-        empty.append(heading, body); homeHost.append(empty);
-      }
-    }
+    let paragraphRevealObserver = null;
 
-    function renderArticleBody(host, rawBody, post) {
-      renderImmersiveArticle(host, rawBody, post);
+    function renderArticleBody(host, rawBody) {
+      const source = String(rawBody || '').replace(/\r\n?/g, '\n').trim();
+      host.replaceChildren();
+      paragraphRevealObserver?.disconnect();
+      paragraphRevealObserver = null;
+      if (!source) return;
+
+      if (!document.getElementById('progressive-reading-styles')) {
+        const style = document.createElement('style');
+        style.id = 'progressive-reading-styles';
+        style.textContent = `
+          .article-body {
+            counter-reset: reading-card;
+            white-space: normal;
+          }
+          .article-body .article-paragraph-card {
+            counter-increment: reading-card;
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            margin: 0 0 clamp(22px, 4.5vw, 34px);
+            padding: clamp(23px, 4.5vw, 38px) clamp(21px, 4.5vw, 38px);
+            border: 1px solid rgba(145, 166, 205, .22);
+            border-radius: 21px;
+            background:
+              radial-gradient(ellipse at 8% 0%, rgba(125, 151, 210, .105), transparent 56%),
+              linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+            box-shadow:
+              0 18px 48px rgba(0,0,0,.13),
+              inset 0 1px 0 rgba(255,255,255,.055);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            opacity: 0;
+            transform: translate3d(0, 34px, 0) scale(.982);
+            filter: blur(3px);
+            transition:
+              opacity 820ms ease,
+              transform 900ms cubic-bezier(.18,.72,.22,1),
+              filter 820ms ease,
+              border-color 820ms ease,
+              box-shadow 820ms ease;
+            will-change: opacity, transform, filter;
+          }
+          .article-body .article-paragraph-card::before {
+            content: "THOUGHT  /  " counter(reading-card, decimal-leading-zero);
+            display: block;
+            margin: 0 0 17px;
+            color: var(--muted, #9aa6bd);
+            font: 600 .65rem/1.2 system-ui, sans-serif;
+            letter-spacing: .19em;
+            opacity: .78;
+          }
+          .article-body .article-paragraph-card::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: 190px;
+            height: 190px;
+            top: -125px;
+            right: -75px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(143,169,226,.15), transparent 70%);
+            pointer-events: none;
+          }
+          .article-body .article-paragraph-card p {
+            margin: 0;
+            color: inherit;
+            line-height: inherit;
+            white-space: pre-wrap;
+          }
+          .article-body .article-paragraph-card:first-child p::first-letter {
+            font-family: Georgia, serif;
+            font-size: 1.22em;
+          }
+          .article-body .article-paragraph-card.is-visible {
+            opacity: 1;
+            transform: translate3d(0,0,0) scale(1);
+            filter: blur(0);
+            border-color: rgba(145, 166, 205, .32);
+            box-shadow:
+              0 22px 58px rgba(0,0,0,.17),
+              inset 0 1px 0 rgba(255,255,255,.075);
+            will-change: auto;
+          }
+          @media (max-width: 600px) {
+            .article-body .article-paragraph-card {
+              border-radius: 17px;
+              padding: 22px 19px 24px;
+              margin-bottom: 21px;
+            }
+            .article-body .article-paragraph-card::before {
+              margin-bottom: 13px;
+              font-size: .6rem;
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .article-body .article-paragraph-card {
+              opacity: 1;
+              transform: none;
+              filter: none;
+              transition: none;
+              will-change: auto;
+            }
+          }
+        `;
+        document.head.append(style);
+      }
+
+      const paragraphs = source.split(/\n[ \t]*\n+/).map(part => part.trim()).filter(Boolean);
+      const supportsReveal = 'IntersectionObserver' in window &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (supportsReveal) {
+        paragraphRevealObserver = new IntersectionObserver(entries => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('is-visible');
+            paragraphRevealObserver?.unobserve(entry.target);
+          }
+        }, {
+          root: null,
+          rootMargin: '0px 0px -14% 0px',
+          threshold: 0.08
+        });
+      }
+
+      for (const paragraph of paragraphs) {
+        const card = document.createElement('section');
+        card.className = 'article-paragraph-card';
+        const element = document.createElement('p');
+        element.className = 'article-paragraph';
+        element.textContent = paragraph;
+        card.append(element);
+        host.append(card);
+        if (paragraphRevealObserver) paragraphRevealObserver.observe(card);
+        else card.classList.add('is-visible');
+      }
     }
 
     function openArticle(postId) {
@@ -354,7 +434,7 @@ if (ready && createClient) {
       const readerImage = document.getElementById('reader-image');
       if (readerImage) { readerImage.hidden = !post.image_url; if (post.image_url) readerImage.src = post.image_url; else readerImage.removeAttribute('src'); }
       const articleBody = document.getElementById('reader-body');
-      renderArticleBody(articleBody, post.body, post);
+      renderArticleBody(articleBody, post.body);
       byId('comment-name').value = '';
       byId('comment-body').value = '';
       byId('comment-status').textContent = '';
@@ -388,89 +468,25 @@ if (ready && createClient) {
     if (categorySelect) categorySelect.addEventListener('change', renderJournal);
     document.getElementById('back-to-thoughts')?.addEventListener('click', closeArticle);
 
-    const showJournalError = () => {
-      if (journalPosts.length) {
-        renderJournal();
-        renderHomeJournal();
-        const note = document.createElement('p');
-        note.className = 'journal-sync-note';
-        note.style.cssText = 'grid-column:1/-1;margin:8px 2px;color:var(--muted);font-size:.76rem;text-align:center';
-        note.setAttribute('role', 'status');
-        note.textContent = 'Showing the saved journal. Live updates are temporarily unavailable.';
-        allHost?.append(note);
-        return;
-      }
-      const message = document.createElement('div');
-      message.className = 'journal-empty';
-      message.setAttribute('role', 'status');
-      message.textContent = 'The journal could not connect just now. Please check your connection and reload this page.';
-      if (allHost) allHost.replaceChildren(message);
-      if (homeHost) homeHost.replaceChildren(message.cloneNode(true));
-    };
-
-    // Show the last successful copy immediately, then refresh it from the database.
-    if (journalPosts.length) {
-      renderJournal();
-      renderHomeJournal();
+    const {data:posts,error:postsError}=await supabase.from('site_posts')
+      .select('id,title,body,category,created_at,image_url')
+      .eq('published',true).order('created_at',{ascending:false});
+    if (!postsError) {
+      journalPosts = posts || [];
       window.dispatchEvent(new CustomEvent('sid:journal-ready',{detail:{posts:journalPosts}}));
-    } else if (allHost) {
-      const loading = document.createElement('div');
-      loading.className = 'journal-empty';
-      loading.textContent = 'Loading the journal…';
-      allHost.replaceChildren(loading);
-    }
-
-    try {
-      let postsResult = null;
-      let lastPostsError = null;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 12000);
-        try {
-          postsResult = await supabase.from('site_posts')
-            .select('id,title,body,category,created_at,image_url')
-            .eq('published',true).order('created_at',{ascending:false})
-            .abortSignal(controller.signal);
-          if (postsResult.error) throw postsResult.error;
-          lastPostsError = null;
-          break;
-        } catch (error) {
-          lastPostsError = error;
-          if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 700));
-        } finally {
-          clearTimeout(timeout);
+      renderJournal();
+      if (homeHost) {
+        homeHost.replaceChildren();
+        if (journalPosts.length) homeHost.append(...journalPosts.slice(0,3).map(makePostCard));
+        else {
+          const empty = document.createElement('article'); empty.className = 'journalbox';
+          const heading = document.createElement('h3'); heading.textContent = 'A living notebook';
+          const body = document.createElement('p'); body.textContent = 'Published reflections and project updates will appear here.';
+          empty.append(heading, body); homeHost.append(empty);
         }
       }
-      if (lastPostsError) throw lastPostsError;
-      journalPosts = postsResult?.data || [];
-      try { localStorage.setItem(journalCacheKey, JSON.stringify(journalPosts)); } catch {}
-      window.dispatchEvent(new CustomEvent('sid:journal-ready',{detail:{posts:journalPosts}}));
-      renderJournal();
-      renderHomeJournal();
-    } catch (error) {
-      console.error('Could not refresh journal posts:', error);
-      showJournalError();
     }
-  } catch(error) {
-    console.error('Could not initialize shared website content:',error);
-    const host = document.getElementById('all-posts');
-    if (host) {
-      const message = document.createElement('div');
-      message.className = 'journal-empty';
-      message.setAttribute('role', 'status');
-      message.textContent = 'The journal is temporarily unavailable. Please reload the page in a moment.';
-      host.replaceChildren(message);
-    }
-  }
-} else if (!ready) {
-  for (const id of ['all-posts', 'live-posts']) {
-    const host = document.getElementById(id);
-    if (!host) continue;
-    const message = document.createElement('div');
-    message.className = 'journal-empty';
-    message.textContent = 'The journal is not configured yet. Please check the site connection settings.';
-    host.replaceChildren(message);
-  }
+  } catch(error) { console.error('Could not load shared website content:',error); }
 }
 
 import './motion.js';
