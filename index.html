@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#17251e">
 <meta name="description" content="Siddharth's personal website: ideas, learning, projects and notes.">
 <title>Siddharth | Personal website</title>
-<script>(()=>{let theme="dark";try{theme=localStorage.getItem("sid-theme-v2")||"dark"}catch(e){}document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;})();</script>
+<script>(()=>{const theme="dark";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;try{localStorage.setItem("sid-theme-v2",theme)}catch(e){}})();</script>
 <style>
 :root{color-scheme:light;--bg:#f2efe6;--paper:#fbfaf5;--ink:#17231f;--muted:#68756e;--line:#dedfd5;--accent:#477b68;--accent-dark:#2d5b49;--soft:#e7eee8;--gold:#b9945c;--max:1120px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit}button{font:inherit}.wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
@@ -990,10 +990,11 @@ body.universe-open{overflow:hidden}
  .universe-foot{padding-top:15px;font-size:.52rem;letter-spacing:.1em}
 }
 @media(prefers-reduced-motion:reduce){.universe-node{transition:none}}
+.site-notification{display:inline-flex;align-items:center;gap:9px;min-width:0;max-width:245px;min-height:39px;padding:0 13px;border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));border-radius:11px;background:var(--paper);color:var(--ink);cursor:pointer;font:650 .75rem/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.01em;transition:background .2s,border-color .2s,transform .2s}.site-notification:hover{transform:translateY(-2px);background:var(--soft);border-color:var(--accent)}.notification-dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 16%,transparent)}.notification-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.notification-arrow{flex:none;color:var(--accent-dark)}.site-notification:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 38%,transparent);outline-offset:3px}:root[data-theme="dark"] .site-notification{background:var(--paper);color:var(--ink)}@media(max-width:760px){.site-notification{max-width:155px;min-height:35px;padding:0 9px;gap:7px;font-size:.68rem}}@media(max-width:390px){.site-notification{max-width:125px;font-size:.64rem;padding:0 7px;gap:6px}}
 </style>
 </head>
 <body data-view="home">
-<header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="guestbook">Guestbook</button><a class="admin-mobile-link" href="admin.html">Admin Studio ↗</a></nav><div class="top-actions"><a class="admin-link" href="admin.html">Admin Studio ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle dark or light mode">☾</button></div></div></header>
+<header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="guestbook">Guestbook</button><a class="admin-mobile-link" href="admin.html">Admin Studio ↗</a></nav><div class="top-actions"><a class="admin-link" href="admin.html">Admin Studio ↗</a><button class="site-notification" id="site-notification" type="button" aria-label="Latest website updates"><span class="notification-dot" aria-hidden="true"></span><span class="notification-label">Latest updates</span><span class="notification-arrow" aria-hidden="true">↗</span></button></div></div></header>
 <main class="wrap">
 <section class="home active" id="home">
 <div class="constellation-layer" aria-label="Interactive constellation representing sections of this website">
@@ -1333,10 +1334,23 @@ body.universe-open{overflow:hidden}
 <script src="supabase-config.js"></script><script src="living-background.js?v=20261224-atmosphere-fix"></script><script type="module" src="site.js?v=20261224-guestbook-replies-1"></script>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
-const themeButton=document.getElementById('theme-toggle');
-function setTheme(theme){document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;themeButton.textContent=theme==='dark'?'☀':'☾';themeButton.setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode');try{localStorage.setItem('sid-theme-v2',theme)}catch(e){}}
-let savedTheme='dark';try{savedTheme=localStorage.getItem('sid-theme-v2')||'dark'}catch(e){}setTheme(savedTheme);
-themeButton.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+const theme="dark";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;try{localStorage.setItem('sid-theme-v2',theme)}catch(e){}
+const notification=document.getElementById('site-notification');
+const notificationLabel=notification?.querySelector('.notification-label');
+let latestPostId=null;
+notification?.addEventListener('click',()=>{
+  if(latestPostId&&typeof window.openJournalArticle==='function')window.openJournalArticle(latestPostId);
+  else showView('thoughts');
+});
+window.addEventListener('sid:journal-ready',event=>{
+  const posts=Array.isArray(event.detail?.posts)?event.detail.posts:[];
+  const latest=posts[0];
+  latestPostId=latest?latest.id:null;
+  if(!notificationLabel||!notification)return;
+  notificationLabel.textContent=latest?`New · ${latest.title}`:'New writing soon';
+  notification.setAttribute('aria-label',latest?`Read latest article: ${latest.title}`:'Visit the journal for future updates');
+  notification.title=latest?`Latest article: ${latest.title}`:'New writing and project updates will appear here';
+});
 document.querySelectorAll('.page').forEach(page=>{const back=document.createElement('button');back.className='back-button';back.type='button';back.innerHTML='<span aria-hidden="true">←</span> Back';back.addEventListener('click',()=>showView('home'));page.prepend(back);});
 const menu=document.getElementById('menu'),nav=document.getElementById('navlinks');
 function showView(view){const valid=['home','about','thoughts','projects','contact','guestbook'];if(!valid.includes(view))view='home';document.body.dataset.view=view;document.querySelectorAll('.home,.page').forEach(el=>el.classList.toggle('active',el.id===view));document.querySelectorAll('[data-view-link]').forEach(el=>{if(el.tagName==='BUTTON'&&el.closest('nav')){if(el.dataset.viewLink===view)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')}});nav.classList.remove('open');menu.setAttribute('aria-expanded','false');history.replaceState(null,'','#'+view);window.scrollTo({top:0,behavior:'smooth'});}
