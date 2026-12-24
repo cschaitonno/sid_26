@@ -622,6 +622,30 @@ body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
 }
 @media(prefers-reduced-motion:reduce){body.focus-reading header,body.focus-reading .site-footer{transition:none}}
 
+
+/* Interactive constellation: a quiet map of the ideas behind this site */
+#home{position:relative;isolation:isolate;overflow:hidden}
+.constellation-layer{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.92}
+#constellation-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:auto;cursor:crosshair}
+.constellation-caption{position:absolute;top:22px;right:2px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.58rem;font-weight:800;letter-spacing:.17em;opacity:.75}
+.constellation-caption-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.constellation-links{position:absolute;right:2px;top:54px;display:flex;flex-direction:column;align-items:flex-end;gap:9px;pointer-events:auto}
+.constellation-links button{display:inline-flex;align-items:center;gap:8px;padding:4px 0;border:0;background:transparent;color:var(--muted);font:700 .67rem/1.2 inherit;letter-spacing:.04em;cursor:pointer;opacity:.72;transition:color .2s ease,opacity .2s ease,transform .2s ease}
+.constellation-links button:hover,.constellation-links button:focus-visible{color:var(--accent);opacity:1;transform:translateX(-4px)}
+.constellation-links button i{width:5px;height:5px;border:1px solid var(--accent);border-radius:50%;box-shadow:0 0 8px color-mix(in srgb,var(--accent) 45%,transparent)}
+#home>.hero,#home>.home-block,#home>.closing-note{position:relative;z-index:1;pointer-events:none}
+#home>.hero button,#home>.hero a,#home>.home-block button,#home>.home-block a,#home>.closing-note a{pointer-events:auto}
+#home>.hero .hero-art{background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(3px)}
+#home>.hero>div{position:relative}
+#home>.hero h1{text-shadow:0 2px 20px color-mix(in srgb,var(--bg) 65%,transparent)}
+@media(max-width:760px){
+ .constellation-caption{top:12px;right:0;font-size:.52rem}
+ .constellation-links{top:39px;right:0;gap:6px}
+ .constellation-links button{font-size:.61rem}
+ #constellation-canvas{opacity:.72}
+}
+@media(prefers-reduced-motion:reduce){.constellation-links button{transition:none}}
+
 </style>
 <style>
 /* Journal engagement */
@@ -696,6 +720,16 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 <header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="contact">Contact</button><button data-view-link="guestbook">Guestbook</button></nav><div class="top-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle dark or light mode">☾</button></div></div></header>
 <main class="wrap">
 <section class="home active" id="home">
+<div class="constellation-layer" aria-label="Interactive constellation representing sections of this website">
+  <canvas id="constellation-canvas" aria-hidden="true"></canvas>
+  <div class="constellation-caption" aria-hidden="true"><span class="constellation-caption-dot"></span> A MAP OF CURIOSITY</div>
+  <nav class="constellation-links" aria-label="Explore the constellation">
+    <button type="button" data-constellation-view="about"><i></i> About</button>
+    <button type="button" data-constellation-view="thoughts"><i></i> Ideas</button>
+    <button type="button" data-constellation-view="projects"><i></i> Projects</button>
+    <button type="button" data-constellation-view="guestbook"><i></i> Guestbook</button>
+  </nav>
+</div>
 <div class="hero"><div><div class="eyebrow"><span class="live-pulse"></span> Independent mind · Digital space</div><h1>Think beyond<br><span>the obvious.</span></h1><p class="intro" data-edit="intro">I'm learning to think clearly, build useful skills, and turn curiosity into work that matters. This is my corner of the internet: a record of questions, experiments, ideas, and progress.</p><p class="motto" data-edit="motto">“Hope for the best. Prepare for the worst.”</p><div class="actions"><button class="btn primary" data-view-link="about">A little about me</button><button class="btn secondary" data-view-link="projects">Explore my work</button></div></div><aside class="hero-art" aria-label="A visual note about learning and building"><span class="art-kicker">A MIND IN MOTION</span><div class="art-words"><span>THINK.</span><span>QUESTION.</span><span>BUILD.</span></div><span class="orbit-core" aria-hidden="true">S</span><span class="art-foot"><i class="art-dot"></i> Curiosity is the beginning</span></aside></div>
 <section class="home-block journal-home"><div class="editorial-heading"><div><div class="eyebrow">01 / FIELD NOTES</div><h2>Thoughts in progress.</h2><p>Some thoughts deserve more than a passing scroll.</p></div><button class="quiet-link" data-view-link="thoughts">Explore the journal <span aria-hidden="true">↗</span></button></div><div id="live-posts" class="post-grid"><article class="journalbox"><span class="eyebrow">A living notebook</span><h3>Notes from the process</h3><p>Published reflections and project updates will appear here.</p></article></div></section>
 <section class="home-block explore-home"><div class="editorial-heading"><div><div class="eyebrow">02 / EXPLORE</div><h2>Explore the thinking.</h2><p>Four doors into the ideas, work and person behind this website.</p></div></div><div class="home-links">
@@ -948,6 +982,78 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
     else applyFontSize();
   });
   observer.observe(reader,{attributes:true,attributeFilter:['hidden']});
+})();
+</script>
+
+
+<script>
+/* Lightweight interactive star field. Pointer movement bends nearby stars and links;
+   the named constellation points open their matching site sections. */
+(()=>{
+ const home=document.getElementById('home'),canvas=document.getElementById('constellation-canvas');
+ if(!home||!canvas)return;
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let width=0,height=0,dpr=1,stars=[],raf=0,last=0,visible=true;
+ const pointer={x:-1000,y:-1000,active:false};
+ const points=[
+  {x:.12,y:.18,label:'ABOUT',view:'about'},
+  {x:.79,y:.20,label:'IDEAS',view:'thoughts'},
+  {x:.91,y:.49,label:'PROJECTS',view:'projects'},
+  {x:.68,y:.77,label:'GUESTBOOK',view:'guestbook'},
+  {x:.25,y:.68,label:'HOME',view:'home'}
+ ];
+ let seed=23;
+ const random=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+ function resize(){
+  const rect=home.getBoundingClientRect();width=rect.width;height=home.scrollHeight;dpr=Math.min(window.devicePixelRatio||1,1.6);
+  canvas.width=Math.max(1,Math.floor(width*dpr));canvas.height=Math.max(1,Math.floor(height*dpr));
+  canvas.style.width=width+'px';canvas.style.height=height+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
+  const count=Math.min(115,Math.max(42,Math.round(width*height/14500)));
+  stars=Array.from({length:count},(_,i)=>({x:random()*width,y:random()*height,r:.55+random()*1.35,a:.18+random()*.55,phase:random()*6.28,speed:.25+random()*.7,anchor:i%9===0}));
+  draw(performance.now());
+ }
+ function draw(now){
+  if(!visible)return;
+  const dt=Math.min(40,now-last||16);last=now;ctx.clearRect(0,0,width,height);
+  const positions=stars.map(s=>{
+   let x=s.x,y=s.y;
+   if(pointer.active&&!reduced){const dx=x-pointer.x,dy=y-pointer.y,d=Math.hypot(dx,dy)||1;if(d<145){const force=(145-d)/145*.13;x+=dx/d*force*45;y+=dy/d*force*45}}
+   return{x,y,s};
+  });
+  const max=width<600?112:145;
+  for(let i=0;i<positions.length;i++)for(let j=i+1;j<positions.length;j++){
+   const a=positions[i],b=positions[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+   if(d<max){const alpha=(1-d/max)*.12;ctx.strokeStyle='rgba(105,151,128,'+alpha+')';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+  }
+  points.forEach((p,i)=>{
+   const x=p.x*width,y=p.y*height,near=pointer.active?Math.hypot(pointer.x-x,pointer.y-y):999;
+   const pulse=reduced?0:Math.sin(now*.001+i*1.7)*.8;
+   ctx.beginPath();ctx.arc(x,y,2.1+Math.max(0,pulse),0,Math.PI*2);ctx.fillStyle='rgba(185,148,92,.95)';ctx.shadowColor='rgba(185,148,92,.75)';ctx.shadowBlur=near<34?20:9;ctx.fill();ctx.shadowBlur=0;
+   ctx.beginPath();ctx.arc(x,y,near<34?17:10,0,Math.PI*2);ctx.strokeStyle='rgba(185,148,92,'+(near<34?.38:.13)+')';ctx.lineWidth=1;ctx.stroke();
+   if(near<34){ctx.font='700 9px system-ui';ctx.fillStyle='rgba(185,148,92,.95)';ctx.fillText(p.label,x+12,y-11)}
+  });
+  positions.forEach(({x,y,s})=>{
+   const twinkle=reduced?1:.72+.28*Math.sin(now*.001*s.speed+s.phase);
+   const dx=pointer.active?x-pointer.x:999,dy=pointer.active?y-pointer.y:999,near=Math.hypot(dx,dy);
+   const radius=s.r+(near<90?.8*(1-near/90):0);
+   ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fillStyle='rgba(128,166,145,'+(s.a*twinkle)+')';ctx.shadowColor='rgba(105,151,128,.45)';ctx.shadowBlur=near<90?9:3;ctx.fill();ctx.shadowBlur=0;
+  });
+  if(!reduced)raf=requestAnimationFrame(draw);
+ }
+ function setPointer(e){const rect=canvas.getBoundingClientRect();pointer.x=e.clientX-rect.left;pointer.y=e.clientY-rect.top;pointer.active=true;if(reduced)draw(performance.now())}
+ canvas.addEventListener('pointermove',setPointer,{passive:true});
+ canvas.addEventListener('pointerleave',()=>{pointer.active=false;if(reduced)draw(performance.now())});
+ canvas.addEventListener('click',e=>{
+  const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+  const hit=points.find(p=>Math.hypot(x-p.x*width,y-p.y*height)<23);
+  if(hit&&typeof window.showView==='function')window.showView(hit.view);
+ });
+ document.querySelectorAll('[data-constellation-view]').forEach(button=>button.addEventListener('click',()=>window.showView?.(button.dataset.constellationView)));
+ const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible){if(reduced)draw(performance.now());else if(!raf)raf=requestAnimationFrame(draw)}else{cancelAnimationFrame(raf);raf=0}});
+ observer.observe(home);
+ if('ResizeObserver'in window)new ResizeObserver(resize).observe(home);else window.addEventListener('resize',resize,{passive:true});
+ resize();
 })();
 </script>
 
