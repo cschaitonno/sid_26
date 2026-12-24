@@ -441,6 +441,10 @@ if (ready) {
       }
 
       renderArticleBody(byId('reader-body'), post.body);
+      // The motion layer initially observes this reader while it is hidden.
+      // Reveal it synchronously here instead of waiting for an observer callback
+      // that may not fire reliably after a hidden-to-visible transition on mobile.
+      reader.classList.add('is-visible');
       byId('comment-name').value = '';
       byId('comment-body').value = '';
       byId('comment-status').textContent = '';
