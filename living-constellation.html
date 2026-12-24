@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070812">
+<meta name="description" content="An immersive, living abstract constellation by Siddharth.">
+<title>Living Constellation · Siddharth</title>
+<style>
+:root{color-scheme:dark;--ink:#f0eef8;--muted:#aaa8bf;--gold:#d7b77c}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#070812}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);overscroll-behavior:none;touch-action:pan-x pan-y}
+#universe{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ambient{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 52%,transparent 20%,rgba(3,4,14,.16) 72%,rgba(3,4,14,.72) 130%);mix-blend-mode:multiply}
+.topline{position:fixed;z-index:3;top:max(22px,env(safe-area-inset-top));left:max(22px,env(safe-area-inset-left));right:max(22px,env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.brand{font-size:10px;letter-spacing:.25em;font-weight:750;color:#d8d4e8;text-decoration:none;pointer-events:auto;opacity:.78}
+.exit{pointer-events:auto;display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(226,220,245,.2);border-radius:999px;padding:10px 15px;color:#e8e4f1;background:rgba(12,13,28,.24);backdrop-filter:blur(14px);font:600 10px/1 inherit;letter-spacing:.12em;text-decoration:none;transition:background .3s,border-color .3s}
+.exit:hover,.exit:focus-visible{background:rgba(255,255,255,.1);border-color:rgba(226,220,245,.5);outline:none}
+.centerpiece{position:fixed;z-index:2;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;padding:20px;opacity:0;animation:arrive 2.2s 3.6s cubic-bezier(.2,.7,.2,1) forwards}
+.centerpiece-inner{transform:translateY(12px);animation:lift 2s 3.7s cubic-bezier(.2,.7,.2,1) forwards}
+.kicker{display:block;color:rgba(213,196,230,.58);font-size:9px;letter-spacing:.42em;font-weight:650;text-transform:uppercase;margin-bottom:19px}
+.title{margin:0;font-weight:350;font-size:clamp(2.2rem,8vw,5.8rem);line-height:1.04;letter-spacing:-.065em;color:#f0eaf8;text-shadow:0 0 45px rgba(174,145,220,.22)}
+.title span{background:linear-gradient(100deg,#d9c5ed,#f1d9b5 48%,#a9c8d9);background-clip:text;-webkit-background-clip:text;color:transparent}
+.subtitle{margin:19px 0 0;color:rgba(220,215,235,.55);font-size:10px;letter-spacing:.22em;text-transform:uppercase}
+.hint{position:fixed;z-index:2;bottom:max(26px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(220,215,235,.42);font-size:9px;letter-spacing:.2em;text-transform:uppercase;pointer-events:none;opacity:0;animation:arrive 1.4s 6.2s ease forwards}
+@keyframes arrive{to{opacity:1}}
+@keyframes lift{to{transform:translateY(0)}}
+@media(max-width:600px){.topline{top:max(17px,env(safe-area-inset-top));left:max(17px,env(safe-area-inset-left));right:max(17px,env(safe-area-inset-right))}.exit{padding:9px 12px;font-size:9px}.kicker{font-size:8px;letter-spacing:.32em}.subtitle{font-size:8px;letter-spacing:.16em}.hint{font-size:8px;letter-spacing:.14em;bottom:max(20px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.centerpiece,.centerpiece-inner,.hint{animation:none;opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="universe" aria-label="An abstract interactive universe of drifting light and connected particles"></canvas>
+<div class="ambient" aria-hidden="true"></div>
+<div class="topline"><a class="brand" href="index.html" aria-label="Return to Siddharth's website">SIDDHARTH.</a><a class="exit" href="index.html"><span aria-hidden="true">↗</span> LEAVE THE UNIVERSE</a></div>
+<div class="centerpiece" aria-hidden="true"><div class="centerpiece-inner"><span class="kicker">A living constellation</span><h1 class="title">A universe<br><span>in motion.</span></h1><p class="subtitle">Touch the space. Change its rhythm.</p></div></div>
+<div class="hint" aria-hidden="true">Move · Touch · Explore</div>
+<script>
+(()=> {
+ const canvas=document.getElementById('universe'),ctx=canvas.getContext('2d',{alpha:false});
+ if(!ctx)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const coarse=matchMedia('(pointer: coarse)').matches;
+ let w=0,h=0,dpr=1,particles=[],raf=0,last=0,elapsed=0,visible=true,started=performance.now();
+ const pointer={x:-9999,y:-9999,active:false,down:false};
+ const ripples=[];
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ function resize(){
+  w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,coarse?1.35:1.8);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const count=Math.min(coarse?175:340,Math.max(coarse?95:150,Math.round(w*h/(coarse?3900:2600))));
+  particles=Array.from({length:count},(_,i)=>{
+   const angle=rand(0,Math.PI*2),radius=Math.pow(Math.random(),.72)*Math.min(w,h)*.72;
+   return{x:w/2+Math.cos(angle)*radius,y:h/2+Math.sin(angle)*radius,
+    ox:rand(-1,1),oy:rand(-1,1),vx:rand(-.12,.12),vy:rand(-.12,.12),
+    size:rand(.45,1.8),phase:rand(0,Math.PI*2),speed:rand(.15,.7),
+    hue:rand(0,1),birth:rand(0,1.8),seed:i};
+  });
+  if(!raf)raf=requestAnimationFrame(draw);
+ }
+ function addRipple(x,y){
+  ripples.push({x,y,r:2,life:1,force:1});
+  if(ripples.length>7)ripples.shift();
+ }
+ function position(e){
+  const r=canvas.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;pointer.active=true;
+  if(e.type==='pointerdown'){pointer.down=true;addRipple(pointer.x,pointer.y)}
+ }
+ canvas.addEventListener('pointermove',position,{passive:true});
+ canvas.addEventListener('pointerdown',position,{passive:true});
+ function release(){pointer.down=false}
+ addEventListener('pointerup',release,{passive:true});
+ canvas.addEventListener('pointerleave',()=>{pointer.active=false;pointer.down=false},{passive:true});
+ function draw(now){
+  raf=0;if(!visible)return;
+  const dt=Math.min(32,now-(last||now));last=now;elapsed=(now-started)/1000;
+  const intro=Math.min(1,elapsed/5.8),ease=1-Math.pow(1-intro,3);
+  ctx.fillStyle='rgba(7,8,18,.25)';ctx.fillRect(0,0,w,h);
+  const cx=w*.5,cy=h*.51;
+  const wash=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)*.78);
+  const hue=(elapsed*2.2)%360;
+  wash.addColorStop(0,'hsla('+(255+hue*.035)+',42%,19%,'+(.12*ease)+')');
+  wash.addColorStop(.48,'rgba(32,26,63,.055)');wash.addColorStop(1,'rgba(7,8,18,0)');
+  ctx.fillStyle=wash;ctx.fillRect(0,0,w,h);
+  const pts=[];
+  for(const p of particles){
+   const born=Math.max(0,Math.min(1,(elapsed-p.birth)/2.7));
+   const breathe=reduce?0:Math.sin(now*.00022*p.speed+p.phase)*.34;
+   const swirl=reduce?0:elapsed*.035*(p.hue>.5?1:-1);
+   const dx=p.x-cx,dy=p.y-cy,dist=Math.hypot(dx,dy)||1;
+   const pull=pointer.active?Math.max(0,1-Math.hypot(p.x-pointer.x,p.y-pointer.y)/(coarse?155:205)):0;
+   const targetX= p.x + Math.cos(swirl+p.phase)*(.22+breathe)*dt + (cx-p.x)*.00008*dt;
+   const targetY= p.y + Math.sin(swirl+p.phase)*(.22+breathe)*dt + (cy-p.y)*.00008*dt;
+   p.vx+=(targetX-p.x)*.0025;p.vy+=(targetY-p.y)*.0025;
+   if(pull){const force=(pointer.down?1.8:-.8)*pull;p.vx+=(pointer.x-p.x)/dist*force;p.vy+=(pointer.y-p.y)/dist*force}
+   for(const ripple of ripples){const rx=p.x-ripple.x,ry=p.y-ripple.y,rd=Math.hypot(rx,ry)||1,band=Math.abs(rd-ripple.r);if(band<22)p.vx+=(rx/rd)*ripple.force*(1-band/22)*.55,p.vy+=(ry/rd)*ripple.force*(1-band/22)*.55}
+   p.vx*=.986;p.vy*=.986;p.x+=p.vx*dt*.06;p.y+=p.vy*dt*.06;
+   if(p.x<-35)p.x=w+35;if(p.x>w+35)p.x=-35;if(p.y<-35)p.y=h+35;if(p.y>h+35)p.y=-35;
+   const alpha=born*(.22+.38*(.5+.5*Math.sin(now*.001*p.speed+p.phase)));
+   const radius=p.size*(.7+ease*.3);
+   pts.push({x:p.x,y:p.y,p,alpha});
+  }
+  for(const ripple of ripples){ripple.r+=dt*.12;ripple.life-=dt*.00042;ripple.force*=.992}
+  while(ripples.length&&ripples[0].life<=0)ripples.shift();
+  const max=coarse?92:128;
+  for(let i=0;i<pts.length;i++){
+   const a=pts[i];
+   for(let j=i+1;j<pts.length;j++){
+    const b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(d<max){
+     const alpha=(1-d/max)*.105*ease*Math.min(a.alpha+.25,b.alpha+.25);
+     ctx.strokeStyle='rgba(167,157,216,'+alpha+')';ctx.lineWidth=.55;
+     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    }
+   }
+  }
+  for(const {x,y,p,alpha} of pts){
+   const glow=ctx.createRadialGradient(x,y,0,x,y,Math.max(7,p.size*7));
+   const tint=p.hue<.33?'190,174,235':p.hue<.66?'153,195,218':'231,190,160';
+   glow.addColorStop(0,'rgba('+tint+','+(alpha*.95)+')');glow.addColorStop(1,'rgba('+tint+',0)');
+   ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,Math.max(7,p.size*7),0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='rgba(235,230,250,'+(alpha*.82)+')';ctx.beginPath();ctx.arc(x,y,p.size,0,Math.PI*2);ctx.fill();
+  }
+  if(!reduce)raf=requestAnimationFrame(draw);
+ }
+ document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible&&!reduce&&!raf){last=0;raf=requestAnimationFrame(draw)}else if(!visible){cancelAnimationFrame(raf);raf=0}});
+ if('ResizeObserver'in window)new ResizeObserver(resize).observe(document.documentElement);else addEventListener('resize',resize,{passive:true});
+ resize();
+})();
+</script>
+</body>
+</html>
