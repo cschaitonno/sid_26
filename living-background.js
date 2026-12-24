@@ -105,9 +105,9 @@
       if(r.a<.012)s.ripples.splice(i,1);}
     s.raf=requestAnimationFrame(frame);
   }
-  function start(){if(!s.raf&&s.visible){s.last=0;s.raf=requestAnimationFrame(frame);}}
+  function start(){if(!s.raf&&s.visible&&!s.reduce){s.last=0;s.raf=requestAnimationFrame(frame);}}
   function stop(){if(s.raf)cancelAnimationFrame(s.raf);s.raf=0;}
-  function refresh(){s.touch=coarse.matches;s.reduce=reduced.matches;theme();resize();start();}
+  function refresh(){s.touch=coarse.matches;s.reduce=reduced.matches;theme();resize();if(s.reduce)stop();else start();}
   theme();resize();start();
   addEventListener('resize',resize,{passive:true});
   document.addEventListener('visibilitychange',()=>{s.visible=!document.hidden;s.visible?start():stop();});
