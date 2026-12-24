@@ -89,12 +89,12 @@ body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-ser
    const born=Math.max(0,Math.min(1,(elapsed-p.birth)/2.7));
    const breathe=reduce?0:Math.sin(now*.00022*p.speed+p.phase)*.34;
    const swirl=reduce?0:elapsed*.035*(p.hue>.5?1:-1);
-   const dx=p.x-cx,dy=p.y-cy,dist=Math.hypot(dx,dy)||1;
+   const dx=p.x-cx,dy=p.y-cy,dist=Math.hypot(dx,dy)||1,pd=Math.hypot(pointer.x-p.x,pointer.y-p.y)||1;
    const pull=pointer.active?Math.max(0,1-Math.hypot(p.x-pointer.x,p.y-pointer.y)/(coarse?155:205)):0;
    const targetX= p.x + Math.cos(swirl+p.phase)*(.22+breathe)*dt + (cx-p.x)*.00008*dt;
    const targetY= p.y + Math.sin(swirl+p.phase)*(.22+breathe)*dt + (cy-p.y)*.00008*dt;
    p.vx+=(targetX-p.x)*.0025;p.vy+=(targetY-p.y)*.0025;
-   if(pull){const force=(pointer.down?1.8:-.8)*pull;p.vx+=(pointer.x-p.x)/dist*force;p.vy+=(pointer.y-p.y)/dist*force}
+   if(pull){const force=(pointer.down?1.8:-.8)*pull;p.vx+=(pointer.x-p.x)/pd*force;p.vy+=(pointer.y-p.y)/pd*force}
    for(const ripple of ripples){const rx=p.x-ripple.x,ry=p.y-ripple.y,rd=Math.hypot(rx,ry)||1,band=Math.abs(rd-ripple.r);if(band<22)p.vx+=(rx/rd)*ripple.force*(1-band/22)*.55,p.vy+=(ry/rd)*ripple.force*(1-band/22)*.55}
    p.vx*=.986;p.vy*=.986;p.x+=p.vx*dt*.06;p.y+=p.vy*dt*.06;
    if(p.x<-35)p.x=w+35;if(p.x>w+35)p.x=-35;if(p.y<-35)p.y=h+35;if(p.y>h+35)p.y=-35;
