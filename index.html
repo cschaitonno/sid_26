@@ -899,6 +899,10 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 
 .universe-foot{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:20px 0 4px;color:var(--muted);font-size:.6rem;font-weight:800;letter-spacing:.15em}
 .universe-foot button{border:0;background:transparent;color:var(--accent);font-family:inherit;font-size:.7rem;font-weight:700;cursor:pointer}
+.universe-foot .universe-cinematic-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;border:1px solid color-mix(in srgb,var(--accent) 52%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--ink);font-size:.68rem;font-weight:800;letter-spacing:.04em;text-decoration:none;transition:transform .2s,border-color .2s,background .2s}
+.universe-foot .universe-cinematic-link:hover{transform:translateY(-2px);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.universe-foot-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
+
 body.universe-open{overflow:hidden}
 @media(max-width:760px){
  .idea-universe{padding:17px 14px 22px}
@@ -920,6 +924,10 @@ body.universe-open{overflow:hidden}
  .universe-note{margin-top:14px}
  .universe-gesture{margin-left:0}
  .universe-foot{padding-top:15px;font-size:.52rem;letter-spacing:.1em}
+ .universe-foot{flex-wrap:wrap}
+ .universe-foot-actions{justify-content:flex-start;gap:10px}
+ .universe-foot .universe-cinematic-link{font-size:.62rem;padding:9px 12px}
+
 }
 @media(prefers-reduced-motion:reduce){.universe-node{transition:none}}
 </style>
@@ -1068,7 +1076,7 @@ body.universe-open{overflow:hidden}
           <div class="universe-note"><span class="universe-note-dot"></span><p id="universe-note-copy">Connections are built from the subjects and language of your actual writing.</p></div>
         </aside>
       </div>
-      <footer class="universe-foot"><span>THINK · CONNECT · DISCOVER</span><button type="button" data-close-universe>Return to the constellation ↗</button></footer>
+      <footer class="universe-foot"><span>THINK · CONNECT · DISCOVER</span><div class="universe-foot-actions"><a class="universe-cinematic-link" href="universe.html">Enter the cinematic universe ↗</a><button type="button" data-close-universe>Return to the constellation ↗</button></div></footer>
     </div>
   </section>
 <footer class="site-footer">
