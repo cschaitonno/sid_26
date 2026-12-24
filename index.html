@@ -777,31 +777,6 @@ body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
 .site-footer .footer-socials .footer-social-card[aria-disabled=true]{opacity:.55;cursor:default;pointer-events:none}
 @media(max-width:640px){.site-footer .footer-socials{gap:8px}.site-footer .footer-socials .footer-social-card{min-width:min(100%,145px);flex:1;padding:8px}.footer-social-mark{width:27px;height:27px}}
 
-
-/* Private owner inbox on the public page */
-.owner-entry{border:0;background:transparent;color:var(--muted);font:700 .72rem/1 Inter,system-ui,sans-serif;padding:8px 5px;cursor:pointer}
-.owner-entry:hover{color:var(--accent-dark)}
-.owner-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:#050b08c9;backdrop-filter:blur(12px)}
-.owner-overlay[hidden]{display:none}
-.owner-panel{width:min(100%,560px);max-height:min(82vh,760px);overflow:auto;padding:24px;border:1px solid var(--line);border-radius:9px 22px 9px 22px;background:var(--paper);color:var(--ink);box-shadow:0 28px 90px #0008}
-.owner-panel h2{font:600 2rem/1.1 Georgia,serif;margin:0 0 8px}
-.owner-panel p{color:var(--muted);font-size:.88rem}
-.owner-form{display:flex;gap:9px;margin:18px 0}
-.owner-form input{min-width:0;flex:1;padding:12px 13px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
-.owner-form button,.owner-toolbar button,.owner-item button{border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#102019;padding:10px 14px;font-weight:750;cursor:pointer}
-.owner-close{float:right;border:0;background:transparent;color:var(--muted);font-size:1.35rem;cursor:pointer}
-.owner-status{min-height:1.4em;color:var(--muted);font-size:.8rem}
-.owner-inbox{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
-.owner-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:var(--muted);font-size:.8rem}
-.owner-toolbar button,.owner-item button{padding:7px 10px;font-size:.72rem}
-.owner-item{display:flex;align-items:flex-start;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
-.owner-item.unread:before{content:"";width:7px;height:7px;flex:none;margin-top:7px;border-radius:50%;background:var(--gold)}
-.owner-item-copy{flex:1;min-width:0}
-.owner-item strong{display:block;font-size:.88rem}
-.owner-item p{margin:4px 0;font-size:.82rem;white-space:pre-wrap;overflow-wrap:anywhere}
-.owner-item time{font-size:.7rem;color:var(--muted)}
-@media(max-width:760px){.owner-entry{padding:7px 2px}.owner-panel{padding:19px}.owner-form{flex-direction:column}.owner-form button{width:100%}}
-
 </style>
 <style>
 /* Journal engagement */
@@ -1019,7 +994,7 @@ body.universe-open{overflow:hidden}
 </style>
 </head>
 <body data-view="home">
-<header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="guestbook">Guestbook</button><a class="admin-mobile-link" href="admin.html">Admin Studio ↗</a></nav><div class="top-actions"><button class="owner-entry" id="ownerEntry" type="button">Who?</button><a class="admin-link" href="admin.html">Admin Studio ↗</a><button class="site-notification" id="site-notification" type="button" aria-label="Latest website updates"><span class="notification-dot" aria-hidden="true"></span><span class="notification-label">Latest updates</span><span class="notification-arrow" aria-hidden="true">↗</span></button></div></div></header>
+<header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="guestbook">Guestbook</button><a class="admin-mobile-link" href="admin.html">Admin Studio ↗</a></nav><div class="top-actions"><a class="admin-link" href="admin.html">Admin Studio ↗</a><button class="site-notification" id="site-notification" type="button" aria-label="Latest website updates"><span class="notification-dot" aria-hidden="true"></span><span class="notification-label">Latest updates</span><span class="notification-arrow" aria-hidden="true">↗</span></button></div></div></header>
 <main class="wrap">
 <section class="home active" id="home">
 <div class="constellation-layer" aria-label="Interactive constellation representing sections of this website">
@@ -1742,81 +1717,4 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
 </script>
 <!-- Cinematic film launcher removed -->
 <script src="cosmic-evolution.js?v=20261224-restored"></script>
-
-<div class="owner-overlay" id="ownerOverlay" hidden>
-  <section class="owner-panel" role="dialog" aria-modal="true" aria-labelledby="ownerTitle">
-    <button class="owner-close" id="ownerClose" type="button" aria-label="Close">×</button>
-    <h2 id="ownerTitle">Who?</h2>
-    <p>Identify yourself to open the private website activity inbox.</p>
-    <form class="owner-form" id="ownerUnlockForm">
-      <input id="ownerAnswer" type="password" autocomplete="current-password" placeholder="Your answer" aria-label="Your answer" required>
-      <button id="ownerUnlockButton" type="submit">Enter</button>
-    </form>
-    <div class="owner-status" id="ownerStatus" role="status" aria-live="polite"></div>
-    <div class="owner-inbox" id="ownerInbox" hidden>
-      <div class="owner-toolbar"><span id="ownerUnread">Notifications</span><button id="ownerMarkAll" type="button">Mark all read</button></div>
-      <div id="ownerNotificationList"></div>
-    </div>
-  </section>
-</div>
-<script>
-(()=>{
-  const cfg=window.SITE_CONFIG||{};
-  const endpoint=(cfg.supabaseUrl||'').replace(/\/$/,'')+'/functions/v1/site-owner-notifications';
-  const overlay=document.getElementById('ownerOverlay');
-  const entry=document.getElementById('ownerEntry');
-  const form=document.getElementById('ownerUnlockForm');
-  const answer=document.getElementById('ownerAnswer');
-  const status=document.getElementById('ownerStatus');
-  const inbox=document.getElementById('ownerInbox');
-  const list=document.getElementById('ownerNotificationList');
-  const unreadLabel=document.getElementById('ownerUnread');
-  const key='sid-owner-access-v1';
-  let phrase=localStorage.getItem(key)||'';
-  let timer=null, rows=[];
-  function show(){overlay.hidden=false;if(!phrase)answer.focus();else refresh();}
-  function hide(){overlay.hidden=true;}
-  entry.addEventListener('click',show);
-  document.getElementById('ownerClose').addEventListener('click',hide);
-  overlay.addEventListener('click',e=>{if(e.target===overlay)hide()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)hide()});
-  async function request(action='list',id){
-    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.supabaseAnonKey},body:JSON.stringify({phrase,action,id})});
-    const result=await response.json().catch(()=>({error:'The notification service returned an unreadable response.'}));
-    if(!response.ok)throw new Error(result.error||'Access could not be verified.');
-    return result;
-  }
-  function render(){
-    list.replaceChildren();
-    const unread=rows.filter(x=>!x.read_at).length;
-    unreadLabel.textContent=unread+' unread · '+rows.length+' total';
-    if(!rows.length){const p=document.createElement('p');p.textContent='No website activity yet.';list.append(p);return;}
-    for(const item of rows){
-      const row=document.createElement('article');row.className='owner-item'+(item.read_at?'':' unread');
-      const copy=document.createElement('div');copy.className='owner-item-copy';
-      const title=document.createElement('strong');title.textContent=item.title;
-      const message=document.createElement('p');message.textContent=item.message;
-      const date=document.createElement('time');date.textContent=new Date(item.created_at).toLocaleString();
-      copy.append(title,message,date);row.append(copy);
-      if(!item.read_at){const button=document.createElement('button');button.type='button';button.textContent='Read';button.addEventListener('click',async()=>{try{await request('mark-read',item.id);await refresh()}catch(e){status.textContent=e.message}});row.append(button)}
-      list.append(row);
-    }
-  }
-  async function refresh(){
-    if(!phrase)return;
-    try{const result=await request();rows=result.notifications||[];inbox.hidden=false;status.textContent='Private inbox unlocked on this browser.';render()}
-    catch(e){status.textContent=e.message;inbox.hidden=true;if(e.message.includes('recognised')){phrase='';localStorage.removeItem(key)}}
-  }
-  form.addEventListener('submit',async e=>{
-    e.preventDefault();phrase=answer.value.trim();if(!phrase)return;
-    const button=document.getElementById('ownerUnlockButton');button.disabled=true;button.textContent='Checking…';
-    try{const result=await request();localStorage.setItem(key,phrase);rows=result.notifications||[];inbox.hidden=false;status.textContent='Access granted. This browser will remember you.';answer.value='';render();if(!timer)timer=setInterval(refresh,30000)}
-    catch(err){phrase='';status.textContent=err.message;inbox.hidden=true}
-    finally{button.disabled=false;button.textContent='Enter'}
-  });
-  document.getElementById('ownerMarkAll').addEventListener('click',async()=>{try{await request('mark-all-read');await refresh()}catch(e){status.textContent=e.message}});
-  if(phrase){show();timer=setInterval(refresh,30000)}
-})();
-</script>
-
 </body></html>
