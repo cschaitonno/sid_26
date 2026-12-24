@@ -180,6 +180,13 @@ if (ready && createClient) {
     const listView = document.getElementById('thoughts-list-view');
     const reader = document.getElementById('article-reader');
     let journalPosts = [];
+    const journalCacheKey = 'sid26_published_journal_v1';
+    try {
+      const cached = JSON.parse(localStorage.getItem(journalCacheKey) || 'null');
+      if (Array.isArray(cached)) journalPosts = cached.filter(post =>
+        post && post.id != null && typeof post.title === 'string' && typeof post.body === 'string'
+      );
+    } catch {}
     const visitorKey = (() => {
       const key = 'sid26_journal_visitor';
       let value = '';
@@ -307,6 +314,18 @@ if (ready && createClient) {
       allHost.append(...filtered.map(makePostCard));
     }
 
+    function renderHomeJournal() {
+      if (!homeHost) return;
+      homeHost.replaceChildren();
+      if (journalPosts.length) homeHost.append(...journalPosts.slice(0,3).map(makePostCard));
+      else {
+        const empty = document.createElement('article'); empty.className = 'journalbox';
+        const heading = document.createElement('h3'); heading.textContent = 'A living notebook';
+        const body = document.createElement('p'); body.textContent = 'Published reflections and project updates will appear here.';
+        empty.append(heading, body); homeHost.append(empty);
+      }
+    }
+
     function renderArticleBody(host, rawBody, post) {
       renderImmersiveArticle(host, rawBody, post);
     }
@@ -357,6 +376,17 @@ if (ready && createClient) {
     document.getElementById('back-to-thoughts')?.addEventListener('click', closeArticle);
 
     const showJournalError = () => {
+      if (journalPosts.length) {
+        renderJournal();
+        renderHomeJournal();
+        const note = document.createElement('p');
+        note.className = 'journal-sync-note';
+        note.style.cssText = 'grid-column:1/-1;margin:8px 2px;color:var(--muted);font-size:.76rem;text-align:center';
+        note.setAttribute('role', 'status');
+        note.textContent = 'Showing the saved journal. Live updates are temporarily unavailable.';
+        allHost?.append(note);
+        return;
+      }
       const message = document.createElement('div');
       message.className = 'journal-empty';
       message.setAttribute('role', 'status');
@@ -364,32 +394,48 @@ if (ready && createClient) {
       if (allHost) allHost.replaceChildren(message);
       if (homeHost) homeHost.replaceChildren(message.cloneNode(true));
     };
-    if (allHost) {
+
+    // Show the last successful copy immediately, then refresh it from the database.
+    if (journalPosts.length) {
+      renderJournal();
+      renderHomeJournal();
+      window.dispatchEvent(new CustomEvent('sid:journal-ready',{detail:{posts:journalPosts}}));
+    } else if (allHost) {
       const loading = document.createElement('div');
       loading.className = 'journal-empty';
       loading.textContent = 'Loading the journal…';
       allHost.replaceChildren(loading);
     }
+
     try {
-      const {data:posts,error:postsError}=await supabase.from('site_posts')
-        .select('id,title,body,category,created_at,image_url')
-        .eq('published',true).order('created_at',{ascending:false});
-      if (postsError) throw postsError;
-      journalPosts = posts || [];
-      window.dispatchEvent(new CustomEvent('sid:journal-ready',{detail:{posts:journalPosts}}));
-      renderJournal();
-      if (homeHost) {
-        homeHost.replaceChildren();
-        if (journalPosts.length) homeHost.append(...journalPosts.slice(0,3).map(makePostCard));
-        else {
-          const empty = document.createElement('article'); empty.className = 'journalbox';
-          const heading = document.createElement('h3'); heading.textContent = 'A living notebook';
-          const body = document.createElement('p'); body.textContent = 'Published reflections and project updates will appear here.';
-          empty.append(heading, body); homeHost.append(empty);
+      let postsResult = null;
+      let lastPostsError = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+        try {
+          postsResult = await supabase.from('site_posts')
+            .select('id,title,body,category,created_at,image_url')
+            .eq('published',true).order('created_at',{ascending:false})
+            .abortSignal(controller.signal);
+          if (postsResult.error) throw postsResult.error;
+          lastPostsError = null;
+          break;
+        } catch (error) {
+          lastPostsError = error;
+          if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 700));
+        } finally {
+          clearTimeout(timeout);
         }
       }
+      if (lastPostsError) throw lastPostsError;
+      journalPosts = postsResult?.data || [];
+      try { localStorage.setItem(journalCacheKey, JSON.stringify(journalPosts)); } catch {}
+      window.dispatchEvent(new CustomEvent('sid:journal-ready',{detail:{posts:journalPosts}}));
+      renderJournal();
+      renderHomeJournal();
     } catch (error) {
-      console.error('Could not load journal posts:', error);
+      console.error('Could not refresh journal posts:', error);
       showJournalError();
     }
   } catch(error) {
