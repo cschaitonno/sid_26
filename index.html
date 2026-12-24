@@ -858,6 +858,19 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 .universe-node-dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#9ac9ae;box-shadow:0 0 12px #9ac9ae}
 .universe-node[data-tone="gold"] .universe-node-dot{background:#d8b77b;box-shadow:0 0 12px #d8b77b}
 .universe-node-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){
+ .universe-map{min-height:760px}
+ .universe-node{max-width:172px;padding:7px 9px 7px 7px;font-size:.66rem;gap:7px}
+ .universe-node[data-kind="article"]{max-width:205px;border-width:1.5px}
+ .universe-node[data-kind="anchor"]{max-width:116px;font-size:.62rem}
+ .universe-map-hint{font-size:.52rem;left:12px;bottom:12px}
+}
+@media(max-width:380px){
+ .universe-node{max-width:148px;font-size:.62rem}
+ .universe-node[data-kind="article"]{max-width:184px}
+ .universe-node[data-kind="anchor"]{max-width:102px;font-size:.58rem}
+}
+
 .universe-map-hint{position:absolute;left:17px;bottom:15px;color:var(--muted);font-size:.55rem;font-weight:800;letter-spacing:.16em;opacity:.7}
 .universe-legend{display:flex;align-items:center;flex-wrap:wrap;gap:16px;padding:12px 4px;color:var(--muted);font-size:.65rem}
 .universe-legend span{display:flex;align-items:center;gap:6px}
@@ -1171,15 +1184,15 @@ body.universe-open{overflow:hidden}
   };
   anchors.forEach(anchor=>addNode(anchor.label,anchor.x,anchor.y,anchor.tone,'anchor',()=>{close();window.showView?.(anchor.view)},anchor.sub));
   const mobile=window.matchMedia('(max-width:760px)').matches;
-  const conceptPositions=mobile?[[50,18],[76,30],[76,50],[76,70],[50,82],[24,70],[24,30]]:[[50,18],[76,29],[84,50],[76,71],[50,82],[24,71],[16,50]];
+  const conceptPositions=mobile?[[50,18],[82,28],[82,40],[82,60],[50,78],[18,70],[18,28]]:[[50,18],[76,29],[84,50],[76,71],[50,82],[24,71],[16,50]];
   const conceptMap=new Map();
   conceptCounts.forEach((concept,index)=>{
    const [x,y]=conceptPositions[index%conceptPositions.length];conceptMap.set(concept.id,{...concept,x,y});
   });
-  const graphHeight=Math.max(450,300+visible.length*58);
+  const graphHeight=Math.max(mobile?760:450,(mobile?600:300)+visible.length*(mobile?76:58));
   map.style.height=graphHeight+'px';map.style.minHeight=graphHeight+'px';
   const articlePositions=visible.map((post,index)=>{
-   const spacing=58/graphHeight*100;
+   const spacing=(mobile?76:58)/graphHeight*100;
    return {x:50,y:50+(index-(visible.length-1)/2)*spacing};
   });
   // Concept-to-article links are grounded in matching language from each article.
