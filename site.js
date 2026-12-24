@@ -426,3 +426,5 @@ if (ready) {
     }
   } catch(error) { console.error('Could not load shared website content:',error); }
 }
+
+import './motion.js';
