@@ -72,7 +72,7 @@ h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.
  .intro{top:clamp(88px,12vh,112px);left:22px;right:22px;max-width:340px}
  h1{font-size:clamp(2.7rem,12vw,4rem);max-width:310px;margin:12px 0 8px}
  .intro p{font-size:.82rem;max-width:285px}
- .constellation{top:58%;width:94vw;height:min(48vh,420px);min-height:300px}
+ .constellation{top:62%;width:94vw;height:min(44vh,400px);min-height:280px}
  .core{width:82px}
  .core span{font-size:2.45rem}
  .star{padding:8px 10px 8px 8px;gap:7px;font-size:.62rem;max-width:43vw;white-space:normal;line-height:1.15}
@@ -144,12 +144,12 @@ for(const s of stars){s.x+=s.vx*(reduced?0:1);s.y+=s.vy*(reduced?0:1);if(s.x<0)s
 const px=pointer.x,py=pointer.y;if(px>-500){for(const s of stars){const dx=s.x-px,dy=s.y-py,dist=Math.hypot(dx,dy);if(dist<125){ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(s.x,s.y);ctx.strokeStyle='rgba(56,224,218,'+((1-dist/125)*.16)+')';ctx.lineWidth=.7;ctx.stroke();}}}
 if(trail.length>1){ctx.beginPath();ctx.moveTo(trail[0].x,trail[0].y);for(let i=1;i<trail.length;i++)ctx.lineTo(trail[i].x,trail[i].y);ctx.strokeStyle='rgba(67,238,225,.82)';ctx.lineWidth=2;ctx.shadowBlur=16;ctx.shadowColor='#35e7e5';ctx.stroke();ctx.shadowBlur=0;}
 pulse=pulse.filter(p=>time-p.t<1.1);for(const p of pulse){const k=(time-p.t)/1.1;ctx.beginPath();ctx.arc(p.x,p.y,8+k*65,0,Math.PI*2);ctx.strokeStyle='rgba(93,239,220,'+(1-k)*.6+')';ctx.lineWidth=1.4;ctx.stroke();}
-raf=requestAnimationFrame(draw);}
-function localPoint(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
-canvas.addEventListener('pointermove',e=>{pointer=Object.assign(pointer,localPoint(e));if(pointer.down){trail.push({x:pointer.x,y:pointer.y});if(trail.length>36)trail.shift();}});
-canvas.addEventListener('pointerdown',e=>{pointer=Object.assign(pointer,localPoint(e),{down:true});trail=[{x:pointer.x,y:pointer.y}];canvas.setPointerCapture?.(e.pointerId);});
-canvas.addEventListener('pointerup',e=>{pointer.down=false;const p=localPoint(e);if(trail.length<4)pulse.push({x:p.x,y:p.y,t:performance.now()*.001});setTimeout(()=>{trail=[];},850);});
-canvas.addEventListener('pointercancel',()=>{pointer.down=false;trail=[];});
+if(!reduced)raf=requestAnimationFrame(draw);}
+function localPoint(e){const r=stage.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+stage.addEventListener('pointermove',e=>{pointer=Object.assign(pointer,localPoint(e));if(pointer.down){trail.push({x:pointer.x,y:pointer.y});if(trail.length>36)trail.shift();}});
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.star'))return;pointer=Object.assign(pointer,localPoint(e),{down:true});trail=[{x:pointer.x,y:pointer.y}];stage.setPointerCapture?.(e.pointerId);});
+stage.addEventListener('pointerup',e=>{if(!pointer.down)return;pointer.down=false;const p=localPoint(e);if(trail.length<4)pulse.push({x:p.x,y:p.y,t:performance.now()*.001});setTimeout(()=>{trail=[];},850);});
+stage.addEventListener('pointercancel',()=>{pointer.down=false;trail=[];});
 stage.addEventListener('pointerleave',()=>{if(!pointer.down){pointer.x=-1000;pointer.y=-1000;}});
 const panel=document.getElementById('idea-panel'),title=document.getElementById('panel-title'),copy=document.getElementById('panel-copy'),meta=document.getElementById('panel-meta'),kicker=document.getElementById('panel-kicker');
 function select(id){const item=data[id];if(!item)return;selected=id;document.querySelectorAll('.star').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));title.textContent=item.title;copy.textContent=item.copy;meta.textContent=item.meta;kicker.textContent='A POINT OF CURIOSITY';panel.classList.add('open');panel.setAttribute('aria-hidden','false');}
