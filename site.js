@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { renderImmersiveArticle } from './immersive-reading.js';
 const cfg = window.SITE_CONFIG || {};
 const ready = cfg.supabaseUrl && cfg.supabaseAnonKey &&
   !cfg.supabaseUrl.includes('PASTE_') && !cfg.supabaseAnonKey.includes('PASTE_');
@@ -282,145 +283,8 @@ if (ready) {
       allHost.append(...filtered.map(makePostCard));
     }
 
-    let paragraphRevealObserver = null;
-
-    function renderArticleBody(host, rawBody) {
-      const source = String(rawBody || '').replace(/\r\n?/g, '\n').trim();
-      host.replaceChildren();
-      paragraphRevealObserver?.disconnect();
-      paragraphRevealObserver = null;
-      if (!source) return;
-
-      if (!document.getElementById('progressive-reading-styles')) {
-        const style = document.createElement('style');
-        style.id = 'progressive-reading-styles';
-        style.textContent = `
-          .article-body {
-            counter-reset: reading-card;
-            white-space: normal;
-          }
-          .article-body .article-paragraph-card {
-            counter-increment: reading-card;
-            position: relative;
-            isolation: isolate;
-            overflow: hidden;
-            margin: 0 0 clamp(22px, 4.5vw, 34px);
-            padding: clamp(23px, 4.5vw, 38px) clamp(21px, 4.5vw, 38px);
-            border: 1px solid rgba(145, 166, 205, .22);
-            border-radius: 21px;
-            background:
-              radial-gradient(ellipse at 8% 0%, rgba(125, 151, 210, .105), transparent 56%),
-              linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
-            box-shadow:
-              0 18px 48px rgba(0,0,0,.13),
-              inset 0 1px 0 rgba(255,255,255,.055);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            opacity: 0;
-            transform: translate3d(0, 34px, 0) scale(.982);
-            filter: blur(3px);
-            transition:
-              opacity 820ms ease,
-              transform 900ms cubic-bezier(.18,.72,.22,1),
-              filter 820ms ease,
-              border-color 820ms ease,
-              box-shadow 820ms ease;
-            will-change: opacity, transform, filter;
-          }
-          .article-body .article-paragraph-card::before {
-            content: "THOUGHT  /  " counter(reading-card, decimal-leading-zero);
-            display: block;
-            margin: 0 0 17px;
-            color: var(--muted, #9aa6bd);
-            font: 600 .65rem/1.2 system-ui, sans-serif;
-            letter-spacing: .19em;
-            opacity: .78;
-          }
-          .article-body .article-paragraph-card::after {
-            content: "";
-            position: absolute;
-            z-index: -1;
-            width: 190px;
-            height: 190px;
-            top: -125px;
-            right: -75px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(143,169,226,.15), transparent 70%);
-            pointer-events: none;
-          }
-          .article-body .article-paragraph-card p {
-            margin: 0;
-            color: inherit;
-            line-height: inherit;
-            white-space: pre-wrap;
-          }
-          .article-body .article-paragraph-card:first-child p::first-letter {
-            font-family: Georgia, serif;
-            font-size: 1.22em;
-          }
-          .article-body .article-paragraph-card.is-visible {
-            opacity: 1;
-            transform: translate3d(0,0,0) scale(1);
-            filter: blur(0);
-            border-color: rgba(145, 166, 205, .32);
-            box-shadow:
-              0 22px 58px rgba(0,0,0,.17),
-              inset 0 1px 0 rgba(255,255,255,.075);
-            will-change: auto;
-          }
-          @media (max-width: 600px) {
-            .article-body .article-paragraph-card {
-              border-radius: 17px;
-              padding: 22px 19px 24px;
-              margin-bottom: 21px;
-            }
-            .article-body .article-paragraph-card::before {
-              margin-bottom: 13px;
-              font-size: .6rem;
-            }
-          }
-          @media (prefers-reduced-motion: reduce) {
-            .article-body .article-paragraph-card {
-              opacity: 1;
-              transform: none;
-              filter: none;
-              transition: none;
-              will-change: auto;
-            }
-          }
-        `;
-        document.head.append(style);
-      }
-
-      const paragraphs = source.split(/\n[ \t]*\n+/).map(part => part.trim()).filter(Boolean);
-      const supportsReveal = 'IntersectionObserver' in window &&
-        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (supportsReveal) {
-        paragraphRevealObserver = new IntersectionObserver(entries => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            entry.target.classList.add('is-visible');
-            paragraphRevealObserver?.unobserve(entry.target);
-          }
-        }, {
-          root: null,
-          rootMargin: '0px 0px -14% 0px',
-          threshold: 0.08
-        });
-      }
-
-      for (const paragraph of paragraphs) {
-        const card = document.createElement('section');
-        card.className = 'article-paragraph-card';
-        const element = document.createElement('p');
-        element.className = 'article-paragraph';
-        element.textContent = paragraph;
-        card.append(element);
-        host.append(card);
-        if (paragraphRevealObserver) paragraphRevealObserver.observe(card);
-        else card.classList.add('is-visible');
-      }
+    function renderArticleBody(host, rawBody, post) {
+      renderImmersiveArticle(host, rawBody, post);
     }
 
     function openArticle(postId) {
@@ -434,7 +298,7 @@ if (ready) {
       const readerImage = document.getElementById('reader-image');
       if (readerImage) { readerImage.hidden = !post.image_url; if (post.image_url) readerImage.src = post.image_url; else readerImage.removeAttribute('src'); }
       const articleBody = document.getElementById('reader-body');
-      renderArticleBody(articleBody, post.body);
+      renderArticleBody(articleBody, post.body, post);
       byId('comment-name').value = '';
       byId('comment-body').value = '';
       byId('comment-status').textContent = '';
