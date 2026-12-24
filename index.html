@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#17251e">
 <meta name="description" content="Siddharth's personal website: ideas, learning, projects and notes.">
 <title>Siddharth | Personal website</title>
+<script>(()=>{let theme="dark";try{theme=localStorage.getItem("sid-theme-v2")||"dark"}catch(e){}document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;})();</script>
 <style>
 :root{color-scheme:light;--bg:#f2efe6;--paper:#fbfaf5;--ink:#17231f;--muted:#68756e;--line:#dedfd5;--accent:#477b68;--accent-dark:#2d5b49;--soft:#e7eee8;--gold:#b9945c;--max:1120px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit}button{font:inherit}.wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
@@ -1333,8 +1334,8 @@ body.universe-open{overflow:hidden}
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const themeButton=document.getElementById('theme-toggle');
-function setTheme(theme){document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;themeButton.textContent=theme==='dark'?'☀':'☾';themeButton.setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode');try{localStorage.setItem('sid-theme',theme)}catch(e){}}
-let savedTheme='light';try{savedTheme=localStorage.getItem('sid-theme')||'light'}catch(e){}setTheme(savedTheme);
+function setTheme(theme){document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;themeButton.textContent=theme==='dark'?'☀':'☾';themeButton.setAttribute('aria-label',theme==='dark'?'Switch to light mode':'Switch to dark mode');try{localStorage.setItem('sid-theme-v2',theme)}catch(e){}}
+let savedTheme='dark';try{savedTheme=localStorage.getItem('sid-theme-v2')||'dark'}catch(e){}setTheme(savedTheme);
 themeButton.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 document.querySelectorAll('.page').forEach(page=>{const back=document.createElement('button');back.className='back-button';back.type='button';back.innerHTML='<span aria-hidden="true">←</span> Back';back.addEventListener('click',()=>showView('home'));page.prepend(back);});
 const menu=document.getElementById('menu'),nav=document.getElementById('navlinks');
