@@ -373,7 +373,7 @@ if (ready) {
       const articleBody = document.getElementById('reader-body');
       const filmPost = post.title === 'The Perfect Reflection: Narcissus in the Age of AI';
       const bodyForReader = filmPost
-        ? String(post.body || '').replace(/^\\s*We know the story of Narcissus\\.[\\s\\S]*?Her punishment arrived silently\\.\\s*/i, '')
+        ? String(post.body || '').replace(/^\s*We know the story of Narcissus\.[\s\S]*?Her punishment arrived silently\.\s*/i, '')
         : post.body;
       renderArticleBody(articleBody, bodyForReader);
       byId('comment-name').value = '';
