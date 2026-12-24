@@ -1,4 +1,21 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+let createClient = null;
+try {
+  ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
+} catch (primaryImportError) {
+  try {
+    ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2'));
+  } catch (fallbackImportError) {
+    console.error('Could not load the journal connection library:', primaryImportError, fallbackImportError);
+    for (const id of ['all-posts', 'live-posts']) {
+      const host = document.getElementById(id);
+      if (!host) continue;
+      const message = document.createElement('div');
+      message.className = 'journal-empty';
+      message.textContent = 'The journal is temporarily unavailable. Please reload the page in a moment.';
+      host.replaceChildren(message);
+    }
+  }
+}
 import { renderImmersiveArticle } from './immersive-reading.js';
 const cfg = window.SITE_CONFIG || {};
 const ready = cfg.supabaseUrl && cfg.supabaseAnonKey &&
@@ -74,7 +91,7 @@ function applySocialLink(link, platform, raw, footer = false) {
   }
 }
 
-if (ready) {
+if (ready && createClient) {
   const supabase = createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
   const guestbookForm = document.getElementById('guestbook-form');
   const guestbookStatus = document.getElementById('guestbook-status');
