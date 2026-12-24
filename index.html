@@ -626,7 +626,7 @@ body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
 
 
 /* Interactive constellation: a quiet map of the ideas behind this site */
-#home{position:relative;isolation:isolate;overflow:hidden}
+#home{position:relative;isolation:isolate;overflow:hidden};touch-action:pan-y
 .constellation-layer{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.92}
 #constellation-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .constellation-caption{position:absolute;top:22px;right:2px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.58rem;font-weight:800;letter-spacing:.17em;opacity:.75}
@@ -899,10 +899,6 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 
 .universe-foot{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:20px 0 4px;color:var(--muted);font-size:.6rem;font-weight:800;letter-spacing:.15em}
 .universe-foot button{border:0;background:transparent;color:var(--accent);font-family:inherit;font-size:.7rem;font-weight:700;cursor:pointer}
-.universe-foot .universe-cinematic-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;border:1px solid color-mix(in srgb,var(--accent) 52%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--ink);font-size:.68rem;font-weight:800;letter-spacing:.04em;text-decoration:none;transition:transform .2s,border-color .2s,background .2s}
-.universe-foot .universe-cinematic-link:hover{transform:translateY(-2px);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent)}
-.universe-foot-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}
-
 body.universe-open{overflow:hidden}
 @media(max-width:760px){
  .idea-universe{padding:17px 14px 22px}
@@ -924,10 +920,6 @@ body.universe-open{overflow:hidden}
  .universe-note{margin-top:14px}
  .universe-gesture{margin-left:0}
  .universe-foot{padding-top:15px;font-size:.52rem;letter-spacing:.1em}
- .universe-foot{flex-wrap:wrap}
- .universe-foot-actions{justify-content:flex-start;gap:10px}
- .universe-foot .universe-cinematic-link{font-size:.62rem;padding:9px 12px}
-
 }
 @media(prefers-reduced-motion:reduce){.universe-node{transition:none}}
 </style>
@@ -1076,7 +1068,7 @@ body.universe-open{overflow:hidden}
           <div class="universe-note"><span class="universe-note-dot"></span><p id="universe-note-copy">Connections are built from the subjects and language of your actual writing.</p></div>
         </aside>
       </div>
-      <footer class="universe-foot"><span>THINK · CONNECT · DISCOVER</span><div class="universe-foot-actions"><a class="universe-cinematic-link" href="universe.html">Enter the cinematic universe ↗</a><button type="button" data-close-universe>Return to the constellation ↗</button></div></footer>
+      <footer class="universe-foot"><span>THINK · CONNECT · DISCOVER</span><button type="button" data-close-universe>Return to the constellation ↗</button></footer>
     </div>
   </section>
 <footer class="site-footer">
@@ -1444,7 +1436,7 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
  ];
  let width=0,height=0,dpr=1,stars=[],raf=0,last=0,visible=true,selected=null,ripple=null;
  const pointer={x:-1000,y:-1000,active:false,down:false};
- let pressStart=null;
+ let pressStart=null,drawnLine=[],lineReleasedAt=0;
  let seed=20261224;
  const random=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1554,6 +1546,21 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
    ctx.fillStyle='rgba(143,181,157,'+(s.a*twinkle)+')';
    ctx.shadowColor='rgba(105,151,128,.4)';ctx.shadowBlur=near<90?8:2;ctx.fill();ctx.shadowBlur=0;
   });
+  if(drawnLine.length>1){
+   const fade=lineReleasedAt?clamp(1-(now-lineReleasedAt)/2100,0,1):1;
+   if(fade>0){
+    ctx.save();ctx.globalAlpha=fade;
+    ctx.beginPath();ctx.moveTo(drawnLine[0].x,drawnLine[0].y);
+    for(let i=1;i<drawnLine.length;i++)ctx.lineTo(drawnLine[i].x,drawnLine[i].y);
+    ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.strokeStyle='rgba(62,231,213,.24)';ctx.lineWidth=9;ctx.shadowColor='rgba(62,231,213,.9)';ctx.shadowBlur=22;ctx.stroke();
+    ctx.strokeStyle='rgba(100,247,226,.94)';ctx.lineWidth=2.1;ctx.shadowBlur=12;ctx.stroke();
+    const end=drawnLine[drawnLine.length-1];
+    ctx.beginPath();ctx.arc(end.x,end.y,3.1,0,Math.PI*2);
+    ctx.fillStyle='rgba(211,255,242,.98)';ctx.shadowBlur=18;ctx.fill();
+    ctx.restore();
+   }else{drawnLine=[];lineReleasedAt=0;}
+  }
   if(ripple&&motion){
    const age=(now-ripple.start)/850;
    if(age<1){
@@ -1569,22 +1576,43 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
  }
  home.addEventListener('pointermove',e=>{
   const p=localPoint(e);pointer.x=p.x;pointer.y=p.y;pointer.active=true;
+  if(pointer.down){
+   const lastPoint=drawnLine[drawnLine.length-1];
+   if(!lastPoint||Math.hypot(p.x-lastPoint.x,p.y-lastPoint.y)>2){
+    drawnLine.push(p);
+    if(drawnLine.length>180)drawnLine.shift();
+   }
+  }
  },{passive:true});
  home.addEventListener('pointerdown',e=>{
+  if(e.target.closest('a,button,input,textarea,select'))return;
   const p=localPoint(e);pointer.x=p.x;pointer.y=p.y;pointer.active=true;pointer.down=true;pressStart=p;
+  drawnLine=[p];lineReleasedAt=0;
+  try{home.setPointerCapture(e.pointerId)}catch(err){}
  },{passive:true});
  home.addEventListener('pointerup',e=>{
+  if(!pointer.down)return;
   pointer.down=false;
   const p=localPoint(e);
   const moved=pressStart?Math.hypot(p.x-pressStart.x,p.y-pressStart.y):999;
   pressStart=null;
-  if(moved>14||e.target.closest('a,button,input,textarea,select'))return;
+  if(moved>14){
+   lineReleasedAt=performance.now();
+   if(!motion)draw(performance.now());
+   return;
+  }
+  drawnLine=[];lineReleasedAt=0;
+  if(e.target.closest('a,button,input,textarea,select'))return;
   const hit=destinations.find(n=>{const q=nodePosition(n);return Math.hypot(p.x-q.x,p.y-q.y)<30});
   if(hit){openNode(hit);ripple={...p,start:performance.now()}}
   else{hidePanel();ripple={...p,start:performance.now()}}
   if(!motion)draw(performance.now());
  });
- home.addEventListener('pointerleave',()=>{pointer.active=false;pointer.down=false},{passive:true});
+ home.addEventListener('pointercancel',()=>{
+  pointer.down=false;pressStart=null;
+  if(drawnLine.length>1)lineReleasedAt=performance.now();else drawnLine=[];
+ },{passive:true});
+ home.addEventListener('pointerleave',()=>{pointer.active=false;if(!pointer.down)pointer.down=false},{passive:true});
  document.querySelectorAll('[data-constellation-view]').forEach(button=>{
   button.addEventListener('click',()=>window.showView?.(button.dataset.constellationView));
  });
