@@ -183,6 +183,103 @@ async function moderateGuestbook(id,nextStatus) {
   await loadGuestbookAdminData();
   status('guestbookAdminStatus',nextStatus==='approved'?'Message approved and now visible on the public website.':'Message moved to rejected submissions.');
 }
+
+let siteNotifications = [];
+let notificationChannel = null;
+function renderNotifications() {
+  const host=$('notificationList');
+  if(!host)return;
+  host.replaceChildren();
+  const unread=siteNotifications.filter(item=>!item.read_at).length;
+  const count=$('notificationUnreadCount');
+  if(count)count.textContent=unread+' unread';
+  const navCount=$('notificationNavCount');
+  if(navCount){navCount.textContent=String(unread);navCount.hidden=unread===0;}
+  if(!siteNotifications.length){
+    const empty=document.createElement('p');empty.className='notification-empty';
+    empty.textContent='You are all caught up. New website activity will appear here.';
+    host.append(empty);return;
+  }
+  for(const item of siteNotifications){
+    const row=document.createElement('article');
+    row.className='notification-item'+(item.read_at?' is-read':'');
+    const dot=document.createElement('span');dot.className='notification-dot';dot.setAttribute('aria-hidden','true');
+    const copy=document.createElement('div');copy.className='notification-copy';
+    const title=document.createElement('strong');title.textContent=item.title;
+    const message=document.createElement('p');message.textContent=item.message;
+    const date=document.createElement('time');date.dateTime=item.created_at;
+    date.textContent=new Date(item.created_at).toLocaleString();
+    copy.append(title,message,date);
+    row.append(dot,copy);
+    if(!item.read_at){
+      const button=document.createElement('button');button.type='button';button.className='btn alt';button.textContent='Mark read';
+      button.addEventListener('click',()=>markNotificationRead(item.id));
+      row.append(button);
+    }
+    host.append(row);
+  }
+}
+async function loadNotifications() {
+  const {data,error}=await supabase.from('site_notifications')
+    .select('id,event_type,title,message,metadata,created_at,read_at')
+    .order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  siteNotifications=data||[];
+  renderNotifications();
+}
+async function markNotificationRead(id) {
+  const {error}=await supabase.from('site_notifications').update({read_at:new Date().toISOString()}).eq('id',id);
+  if(error)return status('browserNotificationStatus','Could not update notification: '+error.message,true);
+  const item=siteNotifications.find(row=>row.id===id);
+  if(item)item.read_at=new Date().toISOString();
+  renderNotifications();
+}
+async function markAllNotificationsRead() {
+  const {error}=await supabase.from('site_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);
+  if(error)return status('browserNotificationStatus','Could not mark notifications as read: '+error.message,true);
+  siteNotifications=siteNotifications.map(item=>item.read_at?item:{...item,read_at:new Date().toISOString()});
+  renderNotifications();
+}
+function subscribeToNotifications() {
+  if(notificationChannel)supabase.removeChannel(notificationChannel);
+  notificationChannel=supabase.channel('site-owner-activity')
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'site_notifications'},payload=>{
+      const item=payload.new;
+      if(!item?.id||siteNotifications.some(row=>row.id===item.id))return;
+      siteNotifications.unshift(item);
+      siteNotifications=siteNotifications.slice(0,100);
+      renderNotifications();
+      if('Notification' in window && Notification.permission==='granted' && document.hidden){
+        try{
+          const alert=new Notification(item.title,{body:item.message,tag:'site-'+item.id});
+          alert.onclick=()=>{window.focus();alert.close();};
+        }catch(error){console.warn('Browser notification could not be shown:',error);}
+      }
+    })
+    .subscribe(state=>{
+      if(state==='CHANNEL_ERROR'||state==='TIMED_OUT'){
+        status('browserNotificationStatus','Live updates are temporarily disconnected. Your saved notifications will still appear when you reload.',true);
+      }
+    });
+}
+$('markAllNotificationsRead')?.addEventListener('click',markAllNotificationsRead);
+$('enableBrowserNotifications')?.addEventListener('click',async()=>{
+  const label=$('browserNotificationStatus');
+  if(!('Notification' in window)){
+    if(label)label.textContent='This browser does not support desktop notifications.';
+    return;
+  }
+  if(Notification.permission==='denied'){
+    if(label)label.textContent='Browser alerts are blocked. Change this site’s notification permission in your browser settings.';
+    return;
+  }
+  const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(label)label.textContent=permission==='granted'
+    ?'Browser alerts are enabled. You will be notified when this dashboard is open in the background.'
+    :'Permission was not granted. Your dashboard inbox will still save new activity.';
+  $('enableBrowserNotifications').textContent=permission==='granted'?'Browser alerts enabled':'Enable browser alerts';
+});
+
 async function loadEditor() {
   const { data: profile, error: profileError } = await supabase.from('site_profile').select('content').eq('id',1).single();
   if (profileError) throw profileError;
@@ -191,6 +288,8 @@ async function loadEditor() {
   renderFields(profile.content || {});
   posts = rows || []; renderPosts();
   await loadGuestbookAdminData();
+  await loadNotifications();
+  subscribeToNotifications();
   $('loginPanel').classList.add('hidden'); $('editor').classList.remove('hidden');
 }
 async function verifySession() {
@@ -220,7 +319,7 @@ if (!configured) {
   });
   verifySession();
 }
-$('logout').addEventListener('click',async()=>{if(supabase) await supabase.auth.signOut();lock();});
+$('logout').addEventListener('click',async()=>{if(notificationChannel){await supabase.removeChannel(notificationChannel);notificationChannel=null;}if(supabase) await supabase.auth.signOut();lock();});
 $('profileForm').addEventListener('submit',async e=>{
   e.preventDefault(); if(!supabase) return;
   const content={}; for(const [key] of fields) content[key]=$('f_'+key).value.trim();
