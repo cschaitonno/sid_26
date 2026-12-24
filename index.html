@@ -838,6 +838,26 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
   }
 }
 </style>
+
+<style>
+/* Living constellation: discovery panel, depth cues and touch feedback. */
+.constellation-discovery{position:absolute;z-index:5;top:clamp(105px,18%,190px);left:50%;width:min(310px,calc(100% - 42px));padding:20px 20px 17px;transform:translate(-50%,10px);border:1px solid color-mix(in srgb,var(--accent) 38%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--bg) 88%,#14271d);color:var(--text);box-shadow:0 18px 55px #0004;backdrop-filter:blur(18px);opacity:0;transition:opacity .22s ease,transform .22s ease;pointer-events:auto}
+.constellation-discovery[hidden]{display:none}
+.constellation-discovery.is-visible{opacity:1;transform:translate(-50%,0)}
+.star-close{position:absolute;right:10px;top:8px;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);font-size:21px;line-height:1;cursor:pointer}
+.star-panel-kicker{display:block;margin:0 34px 10px 0;color:var(--accent);font-size:.58rem;font-weight:800;letter-spacing:.16em}
+.constellation-discovery strong{display:block;margin:0 24px 7px 0;font-family:Georgia,serif;font-size:1.35rem;font-weight:500;line-height:1.2}
+.constellation-discovery p{margin:0 0 15px;color:var(--muted);font-size:.83rem;line-height:1.6}
+.star-panel-action{padding:9px 13px;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--text);font:700 .72rem inherit;cursor:pointer}
+.star-panel-action:focus-visible,.star-close:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#constellation-canvas{touch-action:pan-y}
+@media(max-width:760px){
+ .constellation-discovery{top:105px;width:min(300px,calc(100% - 36px));padding:17px 17px 15px}
+ .constellation-discovery strong{font-size:1.2rem}
+ .constellation-discovery p{font-size:.79rem}
+}
+@media(prefers-reduced-motion:reduce){.constellation-discovery{transition:none}}
+</style>
 </head>
 <body data-view="home">
 <header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="contact">Contact</button><button data-view-link="guestbook">Guestbook</button><a class="admin-mobile-link" href="admin.html">Admin Studio ↗</a></nav><div class="top-actions"><a class="admin-link" href="admin.html">Admin Studio ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle dark or light mode">☾</button></div></div></header>
@@ -858,6 +878,14 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
     <button type="button" data-constellation-view="projects"><i></i> Projects</button>
     <button type="button" data-constellation-view="guestbook"><i></i> Guestbook</button>
   </nav>
+
+  <div class="constellation-discovery" id="constellation-discovery" role="dialog" aria-live="polite" aria-label="Constellation discovery" hidden>
+    <button class="star-close" type="button" data-star-close aria-label="Close discovery">×</button>
+    <span class="star-panel-kicker">A POINT OF CURIOSITY</span>
+    <strong data-star-title></strong>
+    <p data-star-description></p>
+    <button class="star-panel-action" type="button" data-star-action></button>
+  </div>
 </div>
 <div class="hero"><div><div class="eyebrow"><span class="live-pulse"></span> Independent mind · Digital space</div><h1>Think beyond<br><span>the obvious.</span></h1><p class="intro" data-edit="intro">I'm learning to think clearly, build useful skills, and turn curiosity into work that matters. This is my corner of the internet: a record of questions, experiments, ideas, and progress.</p><p class="motto" data-edit="motto">“Hope for the best. Prepare for the worst.”</p><div class="actions"><button class="btn primary" data-view-link="about">A little about me</button><button class="btn secondary" data-view-link="projects">Explore my work</button></div></div><aside class="hero-art" aria-label="A visual note about learning and building"><span class="art-kicker">A MIND IN MOTION</span><div class="art-words"><span>THINK.</span><span>QUESTION.</span><span>BUILD.</span></div><span class="orbit-core" aria-hidden="true">S</span><span class="art-foot"><i class="art-dot"></i> Curiosity is the beginning</span></aside></div>
 <section class="home-block journal-home"><div class="editorial-heading"><div><div class="eyebrow">01 / FIELD NOTES</div><h2>Thoughts in progress.</h2><p>Some thoughts deserve more than a passing scroll.</p></div><button class="quiet-link" data-view-link="thoughts">Explore the journal <span aria-hidden="true">↗</span></button></div><div id="live-posts" class="post-grid"><article class="journalbox"><span class="eyebrow">A living notebook</span><h3>Notes from the process</h3><p>Published reflections and project updates will appear here.</p></article></div></section>
@@ -1117,73 +1145,182 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
 
 
 <script>
-/* Lightweight interactive star field. Pointer movement bends nearby stars and links;
-   the named constellation points open their matching site sections. */
+/* Living Constellation — responsive, touch-aware, content-linked star map. */
 (()=>{
- const home=document.getElementById('home'),canvas=document.getElementById('constellation-canvas');
- if(!home||!canvas)return;
- const ctx=canvas.getContext('2d');if(!ctx)return;
- const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- let width=0,height=0,dpr=1,stars=[],raf=0,last=0,visible=true;
- const pointer={x:-1000,y:-1000,active:false};
- const points=[
-  {x:.12,y:.18,label:'ABOUT',view:'about'},
-  {x:.79,y:.20,label:'IDEAS',view:'thoughts'},
-  {x:.91,y:.49,label:'PROJECTS',view:'projects'},
-  {x:.68,y:.77,label:'GUESTBOOK',view:'guestbook'},
-  {x:.25,y:.68,label:'HOME',view:'home'}
+ const home=document.getElementById('home');
+ const canvas=document.getElementById('constellation-canvas');
+ const layer=home?.querySelector('.constellation-layer');
+ if(!home||!canvas||!layer)return;
+ const ctx=canvas.getContext('2d',{alpha:true});
+ if(!ctx)return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const lowPower=matchMedia('(max-width:760px)').matches||navigator.connection?.saveData;
+ const motion=!reduced;
+ const panel=document.getElementById('constellation-discovery');
+ const panelTitle=panel?.querySelector('[data-star-title]');
+ const panelText=panel?.querySelector('[data-star-description]');
+ const panelAction=panel?.querySelector('[data-star-action]');
+ const closePanel=panel?.querySelector('[data-star-close]');
+ const destinations=[
+  {id:'thinking',x:.17,y:.18,label:'THINKING',view:'thoughts',title:'A space for thinking',description:'Questions, reflections, philosophy and ideas that deserve a closer look.',action:'Explore the journal',color:'mint'},
+  {id:'learning',x:.78,y:.34,label:'LEARNING',view:'about',title:'A space for learning',description:'The subjects, skills and experiences shaping an independent mind.',action:'Discover the person',color:'gold'},
+  {id:'building',x:.77,y:.68,label:'BUILDING',view:'projects',title:'A space for building',description:'Experiments, projects and things taking shape through curiosity and practice.',action:'Explore the projects',color:'mint'},
+  {id:'exploring',x:.20,y:.82,label:'EXPLORING',view:'guestbook',title:'A space for exploring',description:'Leave a thought, share a perspective, and become part of this growing space.',action:'Visit the guestbook',color:'gold'}
  ];
- let seed=23;
+ let width=0,height=0,dpr=1,stars=[],raf=0,last=0,visible=true,selected=null,ripple=null;
+ const pointer={x:-1000,y:-1000,active:false,down:false};
+ let seed=20261224;
  const random=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ const makeStars=()=>{
+  const count=clamp(Math.round(width*height/(lowPower?26000:16500)),34,lowPower?78:145);
+  stars=Array.from({length:count},(_,i)=>({
+   x:random()*width,y:random()*height,
+   vx:(random()-.5)*(lowPower?.035:.075),vy:(random()-.5)*(lowPower?.035:.075),
+   r:.45+random()*1.15,a:.16+random()*.48,phase:random()*6.28,
+   speed:.25+random()*.65,depth:.25+random()*.9,
+   anchor:i%11===0
+  }));
+ };
  function resize(){
-  const rect=home.getBoundingClientRect();width=rect.width;height=home.scrollHeight;dpr=Math.min(window.devicePixelRatio||1,1.6);
-  canvas.width=Math.max(1,Math.floor(width*dpr));canvas.height=Math.max(1,Math.floor(height*dpr));
-  canvas.style.width=width+'px';canvas.style.height=height+'px';ctx.setTransform(dpr,0,0,dpr,0,0);
-  const count=Math.min(115,Math.max(42,Math.round(width*height/14500)));
-  stars=Array.from({length:count},(_,i)=>({x:random()*width,y:random()*height,r:.55+random()*1.35,a:.18+random()*.55,phase:random()*6.28,speed:.25+random()*.7,anchor:i%9===0}));
-  draw(performance.now());
+  const rect=home.getBoundingClientRect();
+  width=rect.width;height=Math.max(home.scrollHeight,rect.height);
+  dpr=Math.min(devicePixelRatio||1,lowPower?1.15:1.6);
+  canvas.width=Math.max(1,Math.floor(width*dpr));
+  canvas.height=Math.max(1,Math.floor(height*dpr));
+  canvas.style.width=width+'px';canvas.style.height=height+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  makeStars();draw(performance.now());
+ }
+ const nodePosition=n=>({x:n.x*width,y:n.y*height});
+ function openNode(node){
+  selected=node;
+  if(panel){
+   panelTitle.textContent=node.title;
+   panelText.textContent=node.description;
+   panelAction.textContent=node.action+' ↗';
+   panel.hidden=false;
+   panel.dataset.view=node.view;
+   panel.classList.remove('is-visible');
+   requestAnimationFrame(()=>panel.classList.add('is-visible'));
+  }else if(typeof window.showView==='function')window.showView(node.view);
+ }
+ function hidePanel(){
+  if(!panel)return;
+  panel.classList.remove('is-visible');
+  setTimeout(()=>{if(!panel.classList.contains('is-visible'))panel.hidden=true},220);
+  selected=null;
  }
  function draw(now){
   if(!visible)return;
-  const dt=Math.min(40,now-last||16);last=now;ctx.clearRect(0,0,width,height);
+  const dt=Math.min(34,now-last||16);last=now;
+  ctx.clearRect(0,0,width,height);
+  const drift=motion?dt/16:0;
+  stars.forEach(s=>{
+   if(motion){
+    s.x+=s.vx*drift*s.depth;s.y+=s.vy*drift*s.depth;
+    if(s.x<0)s.x=width;if(s.x>width)s.x=0;
+    if(s.y<0)s.y=height;if(s.y>height)s.y=0;
+   }
+  });
   const positions=stars.map(s=>{
    let x=s.x,y=s.y;
-   if(pointer.active&&!reduced){const dx=x-pointer.x,dy=y-pointer.y,d=Math.hypot(dx,dy)||1;if(d<145){const force=(145-d)/145*.13;x+=dx/d*force*45;y+=dy/d*force*45}}
+   if(pointer.active&&motion){
+    const dx=x-pointer.x,dy=y-pointer.y,d=Math.hypot(dx,dy)||1;
+    if(d<150){const force=(150-d)/150*.17*s.depth;x+=dx/d*force*52;y+=dy/d*force*52}
+   }
    return{x,y,s};
   });
-  const max=width<600?112:145;
+  // Soft connections between nearby stars.
+  const max=lowPower?104:142;
   for(let i=0;i<positions.length;i++)for(let j=i+1;j<positions.length;j++){
    const a=positions[i],b=positions[j],d=Math.hypot(a.x-b.x,a.y-b.y);
-   if(d<max){const alpha=(1-d/max)*.12;ctx.strokeStyle='rgba(105,151,128,'+alpha+')';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+   if(d<max){
+    const alpha=(1-d/max)*.105;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+    ctx.strokeStyle='rgba(119,164,139,'+alpha+')';ctx.lineWidth=.65;ctx.stroke();
+   }
   }
-  points.forEach((p,i)=>{
-   const x=p.x*width,y=p.y*height,near=pointer.active?Math.hypot(pointer.x-x,pointer.y-y):999;
-   const pulse=reduced?0:Math.sin(now*.001+i*1.7)*.8;
-   ctx.beginPath();ctx.arc(x,y,2.1+Math.max(0,pulse),0,Math.PI*2);ctx.fillStyle='rgba(185,148,92,.95)';ctx.shadowColor='rgba(185,148,92,.75)';ctx.shadowBlur=near<34?20:9;ctx.fill();ctx.shadowBlur=0;
-   ctx.beginPath();ctx.arc(x,y,near<34?17:10,0,Math.PI*2);ctx.strokeStyle='rgba(185,148,92,'+(near<34?.38:.13)+')';ctx.lineWidth=1;ctx.stroke();
-   if(near<34){ctx.font='700 9px system-ui';ctx.fillStyle='rgba(185,148,92,.95)';ctx.fillText(p.label,x+12,y-11)}
+  // Each subject is a small system with its own satellites.
+  destinations.forEach((node,index)=>{
+   const p=nodePosition(node),phase=now*.00022+index*1.7;
+   const pulse=motion?Math.sin(phase)*1.5:0;
+   const satellites=lowPower?3:5;
+   for(let k=0;k<satellites;k++){
+    const angle=phase*.32+k*Math.PI*2/satellites;
+    const radius=(lowPower?18:25)+Math.sin(phase+k)*2;
+    const sx=p.x+Math.cos(angle)*radius,sy=p.y+Math.sin(angle)*radius*.62;
+    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(sx,sy);
+    ctx.strokeStyle='rgba(143,178,151,.16)';ctx.lineWidth=.7;ctx.stroke();
+    ctx.beginPath();ctx.arc(sx,sy,k%2?1.1:1.6,0,Math.PI*2);
+    ctx.fillStyle='rgba(172,196,174,.66)';ctx.fill();
+   }
+   const near=pointer.active?Math.hypot(pointer.x-p.x,pointer.y-p.y):999;
+   const active=selected?.id===node.id;
+   const radius=(active?5.2:3.1)+Math.max(0,pulse)+(near<58?1.8:0);
+   const gold=node.color==='gold';
+   const core=gold?'rgba(218,183,120,.98)':'rgba(151,205,176,.98)';
+   ctx.beginPath();ctx.arc(p.x,p.y,radius,0,Math.PI*2);
+   ctx.fillStyle=core;ctx.shadowColor=gold?'rgba(218,183,120,.8)':'rgba(151,205,176,.8)';
+   ctx.shadowBlur=active||near<58?22:11;ctx.fill();ctx.shadowBlur=0;
+   ctx.beginPath();ctx.arc(p.x,p.y,active||near<58?23:15,0,Math.PI*2);
+   ctx.strokeStyle=gold?'rgba(218,183,120,'+(active?.42:.17)+')':'rgba(151,205,176,'+(active?.42:.17)+')';
+   ctx.lineWidth=1;ctx.stroke();
+   ctx.font='700 9px system-ui';ctx.letterSpacing='1.5px';
+   ctx.fillStyle=active||near<58?'rgba(224,225,211,.96)':'rgba(177,194,180,.55)';
+   ctx.fillText(node.label,p.x+17,p.y-13);
   });
   positions.forEach(({x,y,s})=>{
-   const twinkle=reduced?1:.72+.28*Math.sin(now*.001*s.speed+s.phase);
-   const dx=pointer.active?x-pointer.x:999,dy=pointer.active?y-pointer.y:999,near=Math.hypot(dx,dy);
-   const radius=s.r+(near<90?.8*(1-near/90):0);
-   ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fillStyle='rgba(128,166,145,'+(s.a*twinkle)+')';ctx.shadowColor='rgba(105,151,128,.45)';ctx.shadowBlur=near<90?9:3;ctx.fill();ctx.shadowBlur=0;
+   const twinkle=motion?.7+.3*Math.sin(now*.001*s.speed+s.phase):1;
+   const near=pointer.active?Math.hypot(x-pointer.x,y-pointer.y):999;
+   const radius=s.r+(near<90?.75*(1-near/90):0);
+   ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);
+   ctx.fillStyle='rgba(143,181,157,'+(s.a*twinkle)+')';
+   ctx.shadowColor='rgba(105,151,128,.4)';ctx.shadowBlur=near<90?8:2;ctx.fill();ctx.shadowBlur=0;
   });
-  if(!reduced)raf=requestAnimationFrame(draw);
+  if(ripple&&motion){
+   const age=(now-ripple.start)/850;
+   if(age<1){
+    ctx.beginPath();ctx.arc(ripple.x,ripple.y,age*92,0,Math.PI*2);
+    ctx.strokeStyle='rgba(183,205,174,'+(1-age)*.38+')';ctx.lineWidth=1.2;ctx.stroke();
+   }else ripple=null;
+  }
+  if(motion)raf=requestAnimationFrame(draw);
  }
- function setPointer(e){const rect=canvas.getBoundingClientRect();pointer.x=e.clientX-rect.left;pointer.y=e.clientY-rect.top;pointer.active=true;if(reduced)draw(performance.now())}
- home.addEventListener('pointermove',setPointer,{passive:true});
- home.addEventListener('pointerleave',()=>{pointer.active=false;if(reduced)draw(performance.now())});
- home.addEventListener('click',e=>{
+ function localPoint(e){
+  const rect=canvas.getBoundingClientRect();
+  return{x:e.clientX-rect.left,y:e.clientY-rect.top};
+ }
+ home.addEventListener('pointermove',e=>{
+  const p=localPoint(e);pointer.x=p.x;pointer.y=p.y;pointer.active=true;
+ },{passive:true});
+ home.addEventListener('pointerdown',e=>{
+  const p=localPoint(e);pointer.x=p.x;pointer.y=p.y;pointer.active=true;pointer.down=true;
+ },{passive:true});
+ home.addEventListener('pointerup',e=>{
+  pointer.down=false;
   if(e.target.closest('a,button,input,textarea,select'))return;
-  const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
-  const hit=points.find(p=>Math.hypot(x-p.x*width,y-p.y*height)<23);
-  if(hit&&typeof window.showView==='function')window.showView(hit.view);
+  const p=localPoint(e);
+  const hit=destinations.find(n=>{const q=nodePosition(n);return Math.hypot(p.x-q.x,p.y-q.y)<30});
+  if(hit){openNode(hit);ripple={...p,start:performance.now()}}
+  else{hidePanel();ripple={...p,start:performance.now()}}
+  if(!motion)draw(performance.now());
  });
- document.querySelectorAll('[data-constellation-view]').forEach(button=>button.addEventListener('click',()=>window.showView?.(button.dataset.constellationView)));
- const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible){if(reduced)draw(performance.now());else if(!raf)raf=requestAnimationFrame(draw)}else{cancelAnimationFrame(raf);raf=0}});
+ home.addEventListener('pointerleave',()=>{pointer.active=false;pointer.down=false},{passive:true});
+ document.querySelectorAll('[data-constellation-view]').forEach(button=>{
+  button.addEventListener('click',()=>window.showView?.(button.dataset.constellationView));
+ });
+ panelAction?.addEventListener('click',()=>{const view=panel?.dataset.view;if(view)window.showView?.(view)});
+ closePanel?.addEventListener('click',hidePanel);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePanel()});
+ const observer=new IntersectionObserver(entries=>{
+  visible=entries[0].isIntersecting;
+  if(visible){if(motion&&!raf)raf=requestAnimationFrame(draw);else if(!motion)draw(performance.now())}
+  else{cancelAnimationFrame(raf);raf=0}
+ });
  observer.observe(home);
- if('ResizeObserver'in window)new ResizeObserver(resize).observe(home);else window.addEventListener('resize',resize,{passive:true});
+ if('ResizeObserver'in window)new ResizeObserver(resize).observe(home);
+ else addEventListener('resize',resize,{passive:true});
  resize();
 })();
 </script>
