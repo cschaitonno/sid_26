@@ -842,7 +842,7 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 .universe-close{flex:0 0 44px;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:color-mix(in srgb,var(--paper) 50%,transparent);color:var(--ink);font-size:27px;cursor:pointer}
 .universe-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
 .universe-filters{display:flex;flex-wrap:wrap;gap:7px}
-.universe-filters button{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:600 .72rem inherit;cursor:pointer}
+.universe-filters button{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-family:inherit;font-size:.72rem;font-weight:600;cursor:pointer}
 .universe-filters button.is-active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--ink)}
 .universe-count{flex-shrink:0;color:var(--muted);font-size:.7rem}
 .universe-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;flex:1;min-height:450px}
@@ -872,7 +872,7 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 .universe-note-dot{flex:0 0 7px;width:7px;height:7px;margin-top:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
 .universe-note p{margin:0;color:var(--muted);font-size:.72rem;line-height:1.6}
 .universe-foot{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:20px 0 4px;color:var(--muted);font-size:.6rem;font-weight:800;letter-spacing:.15em}
-.universe-foot button{border:0;background:transparent;color:var(--accent);font:700 .7rem inherit;cursor:pointer}
+.universe-foot button{border:0;background:transparent;color:var(--accent);font-family:inherit;font-size:.7rem;font-weight:700;cursor:pointer}
 body.universe-open{overflow:hidden}
 @media(max-width:760px){
  .idea-universe{padding:17px 14px 22px}
@@ -1118,8 +1118,8 @@ body.universe-open{overflow:hidden}
    });
    for(let j=1;j<groupPositions.length;j++){
     const a=groupPositions[j-1],b=groupPositions[j],line=document.createElementNS(ns,'line');
-    line.setAttribute('x1',a[0]*10);line.setAttribute('y1',b[1]*10);
-    line.setAttribute('x2',b[0]*10);line.setAttribute('y2',b[1]*10);
+    line.setAttribute('x1',a[0]*10);line.setAttribute('y1',a[1]*5.6);
+    line.setAttribute('x2',b[0]*10);line.setAttribute('y2',b[1]*5.6);
     lines.append(line);
    }
    items.forEach(({post},j)=>{
