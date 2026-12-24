@@ -1170,6 +1170,7 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
  ];
  let width=0,height=0,dpr=1,stars=[],raf=0,last=0,visible=true,selected=null,ripple=null;
  const pointer={x:-1000,y:-1000,active:false,down:false};
+ let pressStart=null;
  let seed=20261224;
  const random=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1296,12 +1297,14 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
   const p=localPoint(e);pointer.x=p.x;pointer.y=p.y;pointer.active=true;
  },{passive:true});
  home.addEventListener('pointerdown',e=>{
-  const p=localPoint(e);pointer.x=p.x;pointer.y=p.y;pointer.active=true;pointer.down=true;
+  const p=localPoint(e);pointer.x=p.x;pointer.y=p.y;pointer.active=true;pointer.down=true;pressStart=p;
  },{passive:true});
  home.addEventListener('pointerup',e=>{
   pointer.down=false;
-  if(e.target.closest('a,button,input,textarea,select'))return;
   const p=localPoint(e);
+  const moved=pressStart?Math.hypot(p.x-pressStart.x,p.y-pressStart.y):999;
+  pressStart=null;
+  if(moved>14||e.target.closest('a,button,input,textarea,select'))return;
   const hit=destinations.find(n=>{const q=nodePosition(n);return Math.hypot(p.x-q.x,p.y-q.y)<30});
   if(hit){openNode(hit);ripple={...p,start:performance.now()}}
   else{hidePanel();ripple={...p,start:performance.now()}}
