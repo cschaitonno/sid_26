@@ -1,293 +1,324 @@
-/* Cosmic evolution: a quiet, continuously evolving scientific atmosphere.
-   This is an additive background layer. It does not alter page content or controls. */
+/* Scientific cosmic-evolution background for SIDDHARTH.
+   Additive canvas layer only: existing page content and interactions remain untouched. */
 (() => {
-  if (window.__sidCosmicEvolution) return;
-  window.__sidCosmicEvolution = true;
+  if (window.__sidCosmicEvolutionV2) return;
+  window.__sidCosmicEvolutionV2 = true;
 
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = document.createElement('canvas');
-  canvas.className = 'cosmic-evolution-background';
   canvas.setAttribute('aria-hidden', 'true');
-  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;contain:strict;opacity:.78;';
+  canvas.className = 'cosmic-evolution-background';
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;contain:strict;opacity:.76;';
   document.body.prepend(canvas);
 
-  const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
-  if (!ctx) { canvas.remove(); return; }
-
-  const rand = (a, b) => a + Math.random() * (b - a);
-  const state = {
-    width: 0, height: 0, dpr: 1, start: performance.now(), last: 0,
-    stars: [], dust: [], raf: 0, visible: !document.hidden,
-    reduced: reduced.matches, dark: false, pointer: { x: -1000, y: -1000, active: false }
-  };
-
-  const css = document.createElement('style');
-  css.textContent = `
+  const style = document.createElement('style');
+  style.textContent = `
     body>header,body>main,body>footer{position:relative;z-index:1}
     body>header{z-index:21}
-    .cosmic-evolution-background{opacity:.72}
-    :root[data-theme="dark"] .cosmic-evolution-background{opacity:.9}
-    @media(max-width:760px){.cosmic-evolution-background{opacity:.62}}
-    @media(prefers-reduced-motion:reduce){.cosmic-evolution-background{opacity:.35}}
+    @media(max-width:760px){.cosmic-evolution-background{opacity:.64}}
+    @media(prefers-reduced-motion:reduce){.cosmic-evolution-background{opacity:.34}}
   `;
-  document.head.append(css);
+  document.head.append(style);
 
-  function theme() {
-    state.dark = document.documentElement.dataset.theme === 'dark';
+  const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+  if (!ctx) { canvas.remove(); style.remove(); return; }
+
+  const rand = (a,b) => a + Math.random() * (b-a);
+  const clamp = v => Math.max(0,Math.min(1,v));
+  const ease = (a,b,x) => { const t=clamp((x-a)/(b-a)); return t*t*(3-2*t); };
+  const mix = (a,b,t) => a+(b-a)*t;
+  const S = {
+    w:0,h:0,dpr:1,started:performance.now(),last:0,raf:0,
+    visible:!document.hidden,reduced:reducedMotion.matches,dark:false,
+    stars:[],particles:[],dust:[],pointer:{x:-1000,y:-1000,active:false}
+  };
+
+  const C = {
+    blue:'rgba(112,151,190,ALPHA)',
+    cyan:'rgba(119,188,190,ALPHA)',
+    gold:'rgba(224,178,116,ALPHA)',
+    pale:'rgba(245,232,205,ALPHA)',
+    violet:'rgba(143,126,185,ALPHA)'
+  };
+
+  function glow(x,y,r,color,a) {
+    if (r<=0 || a<=0) return;
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,color.replace('ALPHA',String(a)));
+    g.addColorStop(.28,color.replace('ALPHA',String(a*.34)));
+    g.addColorStop(1,color.replace('ALPHA','0'));
+    ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);
   }
 
   function resize() {
-    state.width = innerWidth;
-    state.height = innerHeight;
-    const mobile = matchMedia('(max-width:760px)').matches;
-    const memory = Number(navigator.deviceMemory || 4);
-    const cores = Number(navigator.hardwareConcurrency || 4);
-    const lowPower = memory <= 2 || cores <= 4;
-    state.dpr = Math.min(devicePixelRatio || 1, lowPower ? 1 : mobile ? 1.25 : 1.5);
-    canvas.width = Math.round(state.width * state.dpr);
-    canvas.height = Math.round(state.height * state.dpr);
-    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
-
-    const count = state.reduced ? 46 : mobile ? (lowPower ? 38 : 58) : (lowPower ? 62 : 92);
-    state.stars = Array.from({ length: count }, () => ({
-      x: rand(0, state.width), y: rand(0, state.height),
-      radius: rand(.35, 1.35), alpha: rand(.12, .5),
-      phase: rand(0, Math.PI * 2), speed: rand(.15, .65),
-      warm: Math.random() < .16
+    S.w=innerWidth;S.h=innerHeight;
+    const mobile=matchMedia('(max-width:760px)').matches;
+    const weak=(navigator.deviceMemory||4)<=2||(navigator.hardwareConcurrency||4)<=4;
+    S.dpr=Math.min(devicePixelRatio||1,weak?1:mobile?1.2:1.5);
+    canvas.width=Math.round(S.w*S.dpr);canvas.height=Math.round(S.h*S.dpr);
+    ctx.setTransform(S.dpr,0,0,S.dpr,0,0);
+    S.stars=Array.from({length:mobile?65:105},()=>({
+      x:rand(0,S.w),y:rand(0,S.h),r:rand(.35,1.25),
+      a:rand(.12,.5),p:rand(0,7),warm:Math.random()<.16
     }));
-    const dustCount = mobile ? 36 : 64;
-    state.dust = Array.from({ length: dustCount }, () => ({
-      x: rand(0, state.width), y: rand(0, state.height),
-      radius: rand(.5, 1.8), drift: rand(.08, .32), phase: rand(0, 7)
+    S.particles=Array.from({length:mobile?95:165},(_,i)=>({
+      x:rand(0,S.w),y:rand(0,S.h),r:rand(.65,2.0),
+      angle:rand(0,Math.PI*2),speed:rand(.25,1.2),
+      kind:i%5,phase:rand(0,7)
+    }));
+    S.dust=Array.from({length:mobile?150:260},()=>({
+      angle:rand(0,Math.PI*2),radius:rand(.06,1),size:rand(.45,1.65),
+      speed:rand(.12,.55),phase:rand(0,7)
     }));
   }
 
-  function smooth(a, b, x) {
-    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
-    return t * t * (3 - 2 * t);
-  }
-
-  function glow(x, y, radius, color, alpha) {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    g.addColorStop(0, color.replace('ALPHA', alpha.toFixed(3)));
-    g.addColorStop(.38, color.replace('ALPHA', (alpha * .32).toFixed(3)));
-    g.addColorStop(1, color.replace('ALPHA', '0'));
-    ctx.fillStyle = g;
-    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-  }
-
-  const teal = 'rgba(102,166,157,ALPHA)';
-  const blue = 'rgba(105,129,183,ALPHA)';
-  const gold = 'rgba(220,171,104,ALPHA)';
-  const white = 'rgba(232,225,207,ALPHA)';
-
-  function drawStars(time, motion) {
-    for (const star of state.stars) {
-      const twinkle = motion ? .72 + .28 * Math.sin(time * star.speed + star.phase) : .82;
-      ctx.beginPath();
-      ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-      ctx.fillStyle = star.warm
-        ? `rgba(220,171,104,${star.alpha * twinkle})`
-        : `rgba(151,177,194,${star.alpha * twinkle})`;
+  function drawStars(time,moving=true) {
+    for(const s of S.stars) {
+      const pulse=moving?.76+.24*Math.sin(time*.55+s.p):.84;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=s.warm?`rgba(225,184,128,${s.a*pulse})`:`rgba(170,195,211,${s.a*pulse})`;
       ctx.fill();
     }
   }
 
-  function drawExpansion(p, time) {
-    const cx = state.width * .5, cy = state.height * .48;
-    const maxR = Math.hypot(state.width, state.height) * .72;
-    const radius = 2 + maxR * smooth(0, .18, p);
-    glow(cx, cy, Math.max(100, radius * .72), gold, .12 * (1 - smooth(.02, .22, p)));
-    for (let i = 0; i < 4; i++) {
-      const r = radius * (.32 + i * .22);
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(165,190,203,${.13 * (1 - smooth(.02, .23, p))})`;
-      ctx.lineWidth = 1 + i * .35;
-      ctx.stroke();
+  function stageExpansion(p,time) {
+    const x=S.w*.5,y=S.h*.49, max=Math.hypot(S.w,S.h)*.7;
+    const radius=2+max*ease(0,.16,p);
+    const fade=1-ease(.18,.27,p);
+    glow(x,y,Math.max(85,radius*.72),C.gold,.19*fade);
+    for(let i=0;i<5;i++){
+      const r=radius*(.2+i*.19);
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(190,208,215,${.17*fade})`;
+      ctx.lineWidth=1;ctx.stroke();
     }
-    const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, 35 + 70 * (1 - p));
-    core.addColorStop(0, 'rgba(255,238,205,.9)');
-    core.addColorStop(.16, 'rgba(255,194,126,.42)');
-    core.addColorStop(1, 'rgba(255,194,126,0)');
-    ctx.fillStyle = core;
-    ctx.fillRect(cx - 110, cy - 110, 220, 220);
+    glow(x,y,25+95*(1-ease(0,.2,p)),C.pale,.72*fade);
   }
 
-  function drawParticles(p, time, motion) {
-    const amount = smooth(.12, .34, p) * (1 - smooth(.34, .52, p));
-    const cx = state.width * .5, cy = state.height * .48;
-    for (let i = 0; i < state.dust.length; i++) {
-      const d = state.dust[i];
-      const angle = d.phase + (motion ? time * d.drift * .15 : 0);
-      const spread = 20 + (i / state.dust.length) * Math.min(state.width, state.height) * .62;
-      const x = cx + Math.cos(angle) * spread;
-      const y = cy + Math.sin(angle) * spread * .58;
-      ctx.beginPath();
-      ctx.arc(x, y, d.radius, 0, Math.PI * 2);
-      ctx.fillStyle = i % 7 === 0
-        ? `rgba(226,180,121,${amount * .62})`
-        : `rgba(167,190,205,${amount * .42})`;
-      ctx.fill();
+  function stagePlasma(p,time) {
+    const amount=ease(.105,.17,p)*(1-ease(.245,.31,p));
+    if(!amount)return;
+    const cx=S.w*.5,cy=S.h*.49;
+    const spread=Math.min(S.w,S.h)*(.08+.42*ease(.11,.29,p));
+    glow(cx,cy,spread*1.8,C.violet,.13*amount);
+    for(let i=0;i<S.particles.length;i++){
+      const q=S.particles[i],a=q.angle+time*q.speed*.24;
+      const rr=spread*(.16+((i*37)%101)/101);
+      const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr*.72;
+      const col=q.kind===0?C.gold:q.kind===1?C.violet:q.kind===2?C.cyan:C.blue;
+      glow(x,y,q.r*7,col,amount*.14);
+      ctx.beginPath();ctx.arc(x,y,q.r,0,Math.PI*2);
+      ctx.fillStyle=col.replace('ALPHA',String(amount*.8));ctx.fill();
+      if(i%13===0){
+        ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x+5,y);
+        ctx.strokeStyle=`rgba(206,216,220,${amount*.22})`;ctx.stroke();
+      }
     }
-    glow(cx - state.width * .18, cy + state.height * .12, Math.min(state.width, state.height) * .48, blue, amount * .12);
-    glow(cx + state.width * .2, cy - state.height * .12, Math.min(state.width, state.height) * .4, teal, amount * .1);
   }
 
-  function drawNebula(p, time, motion) {
-    const amount = smooth(.32, .53, p) * (1 - smooth(.69, .82, p));
-    const drift = motion ? Math.sin(time * .12) * 18 : 0;
-    const w = state.width, h = state.height;
-    glow(w * .28 + drift, h * .48, Math.min(w, h) * .48, blue, amount * .18);
-    glow(w * .66 - drift, h * .36, Math.min(w, h) * .4, teal, amount * .17);
-    glow(w * .52, h * .72, Math.min(w, h) * .36, gold, amount * .09);
+  function stageNucleiAtoms(p,time) {
+    const nuclei=ease(.245,.31,p)*(1-ease(.355,.405,p));
+    const atoms=ease(.345,.405,p)*(1-ease(.48,.53,p));
+    const cx=S.w*.5,cy=S.h*.49;
+    if(nuclei>0){
+      for(let i=0;i<12;i++){
+        const a=i*Math.PI*2/12+time*.025;
+        const x=cx+Math.cos(a)*Math.min(S.w,S.h)*.2;
+        const y=cy+Math.sin(a)*Math.min(S.w,S.h)*.14;
+        glow(x,y,13,C.gold,nuclei*.22);
+        ctx.beginPath();ctx.arc(x,y,2.1,0,Math.PI*2);
+        ctx.fillStyle=`rgba(245,218,173,${nuclei*.8})`;ctx.fill();
+      }
+    }
+    if(atoms>0){
+      const positions=[
+        [S.w*.32,S.h*.43],[S.w*.5,S.h*.58],[S.w*.68,S.h*.39],
+        [S.w*.43,S.h*.28],[S.w*.61,S.h*.7]
+      ];
+      positions.forEach(([x,y],i)=>{
+        const r=17+(i%2)*4;
+        glow(x,y,r*3,C.cyan,atoms*.16);
+        ctx.beginPath();ctx.ellipse(x,y,r,r*.62,time*.03+i,0,Math.PI*2);
+        ctx.strokeStyle=`rgba(156,193,204,${atoms*.27})`;ctx.lineWidth=1;ctx.stroke();
+        glow(x,y,5,C.gold,atoms*.3);
+        /* Soft electron probability cloud, not a classical planetary orbit. */
+        for(let j=0;j<9;j++){
+          const a=j*2.399+i;
+          const rr=r*(.3+.65*((j*7%9)/9));
+          const ex=x+Math.cos(a)*rr,ey=y+Math.sin(a)*rr*.62;
+          ctx.beginPath();ctx.arc(ex,ey,1.1,0,Math.PI*2);
+          ctx.fillStyle=`rgba(194,221,224,${atoms*.38})`;ctx.fill();
+        }
+      });
+      glow(S.w*.5,S.h*.48,Math.min(S.w,S.h)*.5,C.blue,atoms*.055);
+    }
+  }
 
-    ctx.save();
-    ctx.globalAlpha = amount * .23;
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 5; i++) {
-      const x = w * (.16 + i * .16) + drift * (i % 2 ? 1 : -1);
-      ctx.beginPath();
-      ctx.moveTo(x - 80, h * (.32 + .04 * i));
-      ctx.bezierCurveTo(x - 20, h * .18, x + 50, h * .8, x + 120, h * .55);
-      ctx.strokeStyle = i % 2 ? 'rgba(132,164,187,.45)' : 'rgba(218,178,128,.36)';
-      ctx.stroke();
+  function stageDarkAges(p,time) {
+    const amount=ease(.45,.52,p)*(1-ease(.62,.69,p));
+    if(!amount)return;
+    const cx=S.w*.5,cy=S.h*.5;
+    const drift=Math.sin(time*.08)*18;
+    glow(cx-S.w*.2+drift,cy,Math.min(S.w,S.h)*.42,C.blue,amount*.12);
+    glow(cx+S.w*.19-drift,cy-S.h*.12,Math.min(S.w,S.h)*.38,C.violet,amount*.1);
+    /* Gravity gathers diffuse hydrogen-helium gas into filaments and knots. */
+    ctx.save();ctx.globalAlpha=amount*.3;ctx.lineWidth=1;
+    for(let i=0;i<7;i++){
+      const x=S.w*(.12+i*.12)+drift*(i%2?1:-1);
+      ctx.beginPath();ctx.moveTo(x-S.w*.08,S.h*(.22+i*.035));
+      ctx.bezierCurveTo(x-S.w*.02,S.h*.12,x+S.w*.02,S.h*.86,x+S.w*.1,S.h*.63);
+      ctx.strokeStyle=i%2?'rgba(130,166,193,.5)':'rgba(201,174,143,.4)';ctx.stroke();
     }
     ctx.restore();
+    for(let i=0;i<18;i++){
+      const x=S.w*(.12+((i*29)%73)/100),y=S.h*(.2+((i*47)%65)/100);
+      glow(x,y,12,C.blue,amount*.1);
+    }
   }
 
-  function drawStarsBirth(p, time, motion) {
-    const amount = smooth(.52, .7, p);
-    const fade = 1 - smooth(.82, .91, p);
-    const strength = amount * fade;
-    const centers = [
-      [state.width * .28, state.height * .42, .9],
-      [state.width * .7, state.height * .3, .72],
-      [state.width * .56, state.height * .72, .62]
+  function stageFirstStars(p,time) {
+    const amount=ease(.59,.68,p)*(1-ease(.77,.83,p));
+    if(!amount)return;
+    const centers=[
+      [S.w*.27,S.h*.42,.85],[S.w*.69,S.h*.32,.7],
+      [S.w*.56,S.h*.72,.62],[S.w*.42,S.h*.25,.48]
     ];
-    centers.forEach(([x, y, scale], i) => {
-      const pulse = motion ? .82 + .18 * Math.sin(time * .55 + i * 2) : .9;
-      const r = (13 + 15 * amount) * scale;
-      glow(x, y, r * 8, i === 1 ? gold : teal, strength * .16);
-      glow(x, y, r * 2.8, white, strength * .3 * pulse);
-      ctx.beginPath();
-      ctx.arc(x, y, Math.max(1.5, r * .16), 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255,238,207,${strength * .92 * pulse})`;
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(x, y, r * (1.5 + .08 * Math.sin(time + i)), 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(190,204,205,${strength * .15})`;
-      ctx.stroke();
+    centers.forEach(([x,y,k],i)=>{
+      const pulse=.84+.16*Math.sin(time*.6+i*1.8);
+      glow(x,y,105*k,C.gold,amount*.12);
+      glow(x,y,38*k,C.pale,amount*.28*pulse);
+      glow(x,y,12*k,C.pale,amount*.48*pulse);
+      ctx.beginPath();ctx.arc(x,y,2.2*k,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,242,215,${amount*.95})`;ctx.fill();
     });
   }
 
-  function drawStellarDust(p, time, motion) {
-    const amount = smooth(.78, .91, p);
-    if (amount <= 0) return;
-    const cx = state.width * .52, cy = state.height * .47;
-    const r = Math.min(state.width, state.height) * .28;
-    glow(cx, cy, r * 1.8, gold, amount * .12);
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(motion ? time * .018 : .16);
-    ctx.scale(1, .38);
-    const disk = ctx.createRadialGradient(0, 0, 3, 0, 0, r);
-    disk.addColorStop(0, 'rgba(255,221,166,.58)');
-    disk.addColorStop(.12, 'rgba(202,157,112,.23)');
-    disk.addColorStop(.42, 'rgba(105,143,159,.12)');
-    disk.addColorStop(1, 'rgba(90,118,148,0)');
-    ctx.fillStyle = disk;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.fill();
-    for (let i = 0; i < 3; i++) {
-      ctx.beginPath();
-      ctx.ellipse(0, 0, r * (.45 + i * .2), r * (.45 + i * .2), 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(194,174,146,${amount * (.14 - i * .025)})`;
-      ctx.lineWidth = 1;
-      ctx.stroke();
+  function stageSupernova(p,time) {
+    const amount=ease(.75,.81,p)*(1-ease(.875,.93,p));
+    if(!amount)return;
+    const events=[
+      [S.w*.27,S.h*.42,.12],[S.w*.69,S.h*.32,.36],[S.w*.56,S.h*.72,.63]
+    ];
+    events.forEach(([x,y,offset],i)=>{
+      const local=clamp((p-.76-offset*.09)*7);
+      if(local<=0)return;
+      const ring=12+local*95;
+      const fade=(1-local)*amount;
+      glow(x,y,ring*2.8,C.gold,fade*.16);
+      ctx.beginPath();ctx.arc(x,y,ring,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(226,192,151,${fade*.42})`;ctx.lineWidth=1.2;ctx.stroke();
+      glow(x,y,12,C.pale,fade*.7);
+      for(let j=0;j<22;j++){
+        const a=j*Math.PI*2/22+i;
+        const rr=ring*(.5+.5*((j*13)%11)/11);
+        ctx.beginPath();ctx.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr,1,0,Math.PI*2);
+        ctx.fillStyle=`rgba(202,177,158,${fade*.5})`;ctx.fill();
+      }
+    });
+    glow(S.w*.5,S.h*.5,Math.min(S.w,S.h)*.55,C.gold,amount*.045);
+  }
+
+  function stagePlanetaryDisk(p,time,settled=false) {
+    const amount=settled?1:ease(.86,.93,p);
+    if(!amount)return;
+    const cx=S.w*.52,cy=S.h*.49,r=Math.min(S.w,S.h)*.3;
+    const rotation=settled?-.12:time*.035;
+    glow(cx,cy,r*2.1,C.gold,amount*.12);
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(rotation);ctx.scale(1,.34);
+    const disk=ctx.createRadialGradient(0,0,3,0,0,r);
+    disk.addColorStop(0,'rgba(255,230,185,.66)');
+    disk.addColorStop(.1,'rgba(218,176,128,.36)');
+    disk.addColorStop(.34,'rgba(129,157,174,.19)');
+    disk.addColorStop(.72,'rgba(93,123,155,.08)');
+    disk.addColorStop(1,'rgba(90,118,148,0)');
+    ctx.fillStyle=disk;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<5;i++){
+      ctx.beginPath();ctx.ellipse(0,0,r*(.34+i*.13),r*(.34+i*.13),0,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(202,183,157,${amount*(.17-i*.022)})`;ctx.lineWidth=1;ctx.stroke();
+    }
+    /* Dust grains orbit and collide, building progressively larger planetesimals. */
+    for(let i=0;i<S.dust.length;i++){
+      const d=S.dust[i],a=d.angle+(settled?0:time*d.speed*.12);
+      const rr=r*(.18+d.radius*.78);
+      const x=Math.cos(a)*rr,y=Math.sin(a)*rr;
+      ctx.beginPath();ctx.arc(x,y,d.size*(.6+amount*.5),0,Math.PI*2);
+      ctx.fillStyle=i%8===0?`rgba(234,197,151,${amount*.72})`:`rgba(169,190,196,${amount*.34})`;ctx.fill();
     }
     ctx.restore();
-
-    const planetFade = smooth(.92, .99, p);
-    if (planetFade > 0) {
-      const orbit = r * .76;
-      const angle = motion ? time * .12 : .5;
-      const x = cx + Math.cos(angle) * orbit;
-      const y = cy + Math.sin(angle) * orbit * .38;
-      glow(x, y, 18, blue, planetFade * .22);
-      ctx.beginPath();
-      ctx.arc(x, y, 3.2, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(160,185,190,${planetFade * .8})`;
-      ctx.fill();
-      const x2 = cx + Math.cos(angle + 2.6) * orbit * .66;
-      const y2 = cy + Math.sin(angle + 2.6) * orbit * .25;
-      ctx.beginPath();
-      ctx.arc(x2, y2, 2.2, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(219,181,135,${planetFade * .72})`;
-      ctx.fill();
-    }
+    glow(cx,cy,55,C.gold,amount*.45);
+    ctx.beginPath();ctx.arc(cx,cy,7,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,230,187,${amount*.9})`;ctx.fill();
   }
 
-  function frame(now) {
-    if (!state.visible) { state.raf = 0; return; }
-    if (!state.reduced && now - state.last < 34) {
-      state.raf = requestAnimationFrame(frame);
-      return;
-    }
-    const motion = !state.reduced;
-    const elapsed = motion ? (now - state.start) / 1000 : 112;
-    const cycle = 170;
-    const phase = Math.min(1, elapsed / cycle);
-    state.last = now;
-
-    ctx.clearRect(0, 0, state.width, state.height);
-    const backgroundGlow = state.dark ? .11 : .065;
-    glow(state.width * .5, state.height * .48, Math.max(state.width, state.height) * .7, blue, backgroundGlow);
-
-    drawStars(elapsed, motion);
-    if (phase < .25) drawExpansion(phase, elapsed);
-    if (phase >= .12 && phase < .52) drawParticles(phase, elapsed, motion);
-    if (phase >= .3 && phase < .83) drawNebula(phase, elapsed, motion);
-    if (phase >= .52 && phase < .94) drawStarsBirth(phase, elapsed, motion);
-    if (phase >= .78) drawStellarDust(phase, elapsed, motion);
-
-    if (motion) {
-      for (const star of state.stars) {
-        star.phase += .0008;
-      }
-    }
-    if (motion) state.raf = requestAnimationFrame(frame);
-    else state.raf = 0;
+  function stagePlanets(p,time,settled=false) {
+    const amount=settled?1:ease(.94,.995,p);
+    if(!amount)return;
+    const cx=S.w*.52,cy=S.h*.49,r=Math.min(S.w,S.h)*.3;
+    const rotation=settled?-.12:time*.035;
+    const planets=[
+      {a:.3,rad:.19,size:2.1,c:'rgba(166,188,190,ALPHA)'},
+      {a:2.35,rad:.43,size:3.5,c:'rgba(188,157,124,ALPHA)'},
+      {a:4.7,rad:.72,size:4.2,c:'rgba(137,169,184,ALPHA)'}
+    ];
+    planets.forEach((pl,i)=>{
+      const a=pl.a+rotation*(i%2?-.7:1);
+      const x=cx+Math.cos(a)*r*pl.rad;
+      const y=cy+Math.sin(a)*r*pl.rad*.34;
+      glow(x,y,pl.size*6,C.blue,amount*.22);
+      ctx.beginPath();ctx.arc(x,y,pl.size,0,Math.PI*2);
+      ctx.fillStyle=pl.c.replace('ALPHA',String(amount*.86));ctx.fill();
+      ctx.beginPath();ctx.ellipse(cx,cy,r*pl.rad,r*pl.rad*.34,0,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(175,190,194,${amount*.11})`;ctx.lineWidth=.7;ctx.stroke();
+    });
   }
 
-  function start() {
-    if (!state.raf && state.visible && !state.reduced) state.raf = requestAnimationFrame(frame);
-    if (state.reduced) frame(performance.now());
-  }
-  function stop() {
-    if (state.raf) cancelAnimationFrame(state.raf);
-    state.raf = 0;
+  function render(now) {
+    if(!S.visible){S.raf=0;return;}
+    if(!S.reduced&&now-S.last<34){S.raf=requestAnimationFrame(render);return;}
+    const moving=!S.reduced;
+    const elapsed=moving?(now-S.started)/1000:220;
+    const duration=220;
+    const p=clamp(elapsed/duration);
+    S.last=now;
+    ctx.clearRect(0,0,S.w,S.h);
+
+    const bgAlpha=S.dark?.105:.06;
+    glow(S.w*.5,S.h*.5,Math.max(S.w,S.h)*.72,C.blue,bgAlpha);
+    drawStars(elapsed,moving);
+
+    stageExpansion(p,elapsed);
+    stagePlasma(p,elapsed);
+    stageNucleiAtoms(p,elapsed);
+    stageDarkAges(p,elapsed);
+    stageFirstStars(p,elapsed);
+    stageSupernova(p,elapsed);
+    stagePlanetaryDisk(p,elapsed,p>=1);
+    stagePlanets(p,elapsed,p>=1);
+
+    if(moving) S.raf=requestAnimationFrame(render);
+    else S.raf=0;
   }
 
-  theme();
-  resize();
-  start();
-  addEventListener('resize', resize, { passive: true });
-  document.addEventListener('visibilitychange', () => {
-    state.visible = !document.hidden;
-    state.visible ? start() : stop();
+  function start(){
+    if(!S.raf&&S.visible&&!S.reduced)S.raf=requestAnimationFrame(render);
+    else if(S.reduced)render(performance.now());
+  }
+  function stop(){if(S.raf)cancelAnimationFrame(S.raf);S.raf=0;}
+
+  function updateTheme(){S.dark=document.documentElement.dataset.theme==='dark';}
+  updateTheme();resize();start();
+  addEventListener('resize',resize,{passive:true});
+  document.addEventListener('visibilitychange',()=>{
+    S.visible=!document.hidden;
+    if(S.visible)start();else stop();
   });
-  reduced.addEventListener ? reduced.addEventListener('change', () => {
-    state.reduced = reduced.matches;
-    state.start = performance.now();
-    state.reduced ? (stop(), start()) : start();
-  }) : reduced.addListener(() => {
-    state.reduced = reduced.matches;
-    state.start = performance.now();
-    state.reduced ? (stop(), start()) : start();
-  });
-  new MutationObserver(theme).observe(document.documentElement, {
-    attributes: true, attributeFilter: ['data-theme']
-  });
+  const themeObserver=new MutationObserver(updateTheme);
+  themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  const motionChanged=()=>{
+    S.reduced=reducedMotion.matches;
+    if(S.reduced){stop();start();}
+    else{S.started=performance.now();start();}
+  };
+  if(reducedMotion.addEventListener)reducedMotion.addEventListener('change',motionChanged);
+  else reducedMotion.addListener(motionChanged);
 })();
