@@ -807,6 +807,37 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 @media(prefers-reduced-motion:reduce){.navlinks.open{animation:none}.navlinks button,.theme-toggle,.admin-link,.menu{transition:none}}
 
 </style>
+
+<style>
+/* Mobile constellation: give the animated statement its own space above the hero. */
+@media(max-width:760px){
+  #home .constellation-layer{
+    position:relative;
+    inset:auto;
+    min-height:0;
+    height:auto;
+    overflow:visible;
+    padding:1px 0 0;
+  }
+  #home .constellation-manifesto{
+    position:relative;
+    top:auto;
+    left:auto;
+    right:auto;
+    margin:48px 22px 8px;
+    max-width:calc(100% - 44px);
+    gap:5px;
+  }
+  #home .manifesto-words{
+    min-height:2.7rem;
+    font-size:clamp(2rem,8.5vw,2.8rem);
+  }
+  #home>.hero{
+    padding-top:12px;
+    gap:22px;
+  }
+}
+</style>
 </head>
 <body data-view="home">
 <header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="contact">Contact</button><button data-view-link="guestbook">Guestbook</button><a class="admin-mobile-link" href="admin.html">Admin Studio ↗</a></nav><div class="top-actions"><a class="admin-link" href="admin.html">Admin Studio ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle dark or light mode">☾</button></div></div></header>
