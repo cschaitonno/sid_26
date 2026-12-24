@@ -583,6 +583,45 @@ footer{margin-top:20px;padding:30px 0 22px;background:linear-gradient(180deg,tra
 @media(max-width:760px){.guestbook-layout{grid-template-columns:1fr}.guestbook-wall-head{align-items:center}}
 @media(prefers-reduced-motion:reduce){.guestbook-entry{animation:none}}
 
+
+/* Comfortable reading tools */
+.reader-tools{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:22px 0 28px;padding:13px 15px;border:1px solid var(--line);border-radius:9px 15px 9px 15px;background:color-mix(in srgb,var(--soft) 42%,var(--paper))}
+.reader-tools-reading{display:flex;flex-direction:column;gap:3px}
+.reader-tools-label{font-size:.61rem;font-weight:850;letter-spacing:.16em;color:var(--accent)}
+.reader-tools-hint{font-family:Georgia,serif;font-size:.88rem;color:var(--muted);font-style:italic}
+.reader-tools-actions{display:flex;align-items:center;gap:9px}
+.reader-type-controls{display:flex;align-items:center;gap:4px;padding:3px;border:1px solid var(--line);border-radius:7px;background:var(--paper)}
+.reader-type-controls button,.reader-focus-toggle{min-height:34px;border:0;border-radius:5px;background:transparent;color:var(--ink);font:inherit;font-size:.78rem;font-weight:750;cursor:pointer}
+.reader-type-controls button{min-width:35px}
+.reader-type-controls button:hover{background:var(--soft)}
+.reader-focus-toggle{padding:7px 11px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));color:var(--accent-dark)}
+.reader-focus-toggle:hover,.reader-focus-toggle[aria-pressed="true"]{background:var(--accent);color:#fff}
+.article-body{font-size:var(--reader-font-size,1.08rem);line-height:2;letter-spacing:.002em;max-width:66ch;margin-inline:auto}
+.article-body p{margin:0 0 1.45em}
+.article-body p:first-child::first-letter{font-family:Georgia,serif;font-size:1.22em}
+.article-reader h2{max-width:20ch;margin-inline:auto}
+.article-reader .article-meta{max-width:66ch;margin-inline:auto}
+.article-reader .article-cover{max-width:900px;margin:0 auto 30px}
+.article-reader .article-rule{max-width:66ch;margin:27px auto}
+.article-reading-progress{top:72px}
+body.focus-reading header,body.focus-reading .site-footer{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility .25s ease}
+body.focus-reading .article-reader{max-width:900px;margin:0 auto;border-color:transparent;background:transparent;box-shadow:none;padding-top:clamp(28px,7vw,76px)}
+body.focus-reading .page#thoughts{max-width:980px}
+body.focus-reading .article-reading-progress{position:fixed;top:0;left:0;right:0;margin:0;border-radius:0;height:3px}
+body.focus-reading .reader-tools{background:transparent;border-color:var(--line)}
+body.focus-reading .article-body{font-size:var(--reader-font-size,1.1rem);line-height:2.05}
+body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
+@media(max-width:600px){
+ .reader-tools{align-items:flex-start;flex-direction:column;gap:10px;margin:17px 0 22px;padding:12px}
+ .reader-tools-reading{display:none}
+ .reader-tools-actions{width:100%;justify-content:space-between}
+ .reader-focus-toggle{flex:1}
+ .article-body{font-size:var(--reader-font-size,1rem);line-height:1.9}
+ body.focus-reading .article-reader{padding:22px 4px 40px}
+ body.focus-reading .article-reader h2{font-size:clamp(2rem,9vw,3rem)}
+}
+@media(prefers-reduced-motion:reduce){body.focus-reading header,body.focus-reading .site-footer{transition:none}}
+
 </style>
 <style>
 /* Journal engagement */
@@ -687,6 +726,16 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 <article id="article-reader" class="article-reader" hidden>
 <button class="back-button" id="back-to-thoughts" type="button"><span aria-hidden="true">←</span> All thoughts</button>
 <div class="article-meta"><span id="reader-category" class="category-pill">Reflection</span><time id="reader-date"></time><span id="reader-time"></span></div>
+<div class="reader-tools" aria-label="Reading controls">
+  <div class="reader-tools-reading"><span class="reader-tools-label">READING MODE</span><span class="reader-tools-hint">Make yourself comfortable.</span></div>
+  <div class="reader-tools-actions">
+    <div class="reader-type-controls" role="group" aria-label="Article text size">
+      <button type="button" id="reader-font-smaller" aria-label="Decrease text size" title="Decrease text size">A−</button>
+      <button type="button" id="reader-font-larger" aria-label="Increase text size" title="Increase text size">A+</button>
+    </div>
+    <button type="button" id="reader-focus-toggle" class="reader-focus-toggle" aria-pressed="false"><span aria-hidden="true">◐</span> Focus mode</button>
+  </div>
+</div>
 <img id="reader-image" class="article-cover" alt="" hidden><h2 id="reader-title"></h2><div class="article-rule"></div><div id="reader-body" class="article-body"></div>
 <section class="post-engagement" aria-label="Post engagement">
 <div class="engagement-summary"><button type="button" id="reader-like" class="like-button" aria-pressed="false"><span class="like-heart" aria-hidden="true">♡</span><span id="like-count">0</span> likes</button><span class="view-count"><span aria-hidden="true">◉</span> <strong id="view-count">0</strong> views</span><span class="comment-count"><strong id="comment-count">0</strong> comments</span></div>
@@ -865,6 +914,40 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
       },430);
     },170);
   };
+})();
+</script>
+
+
+<script>
+(()=> {
+  const reader=document.getElementById('article-reader');
+  const body=document.getElementById('reader-body');
+  const focusButton=document.getElementById('reader-focus-toggle');
+  if(!reader||!body||!focusButton)return;
+  let fontSize=1.08;
+  const applyFontSize=()=>body.style.setProperty('--reader-font-size',fontSize.toFixed(2)+'rem');
+  document.getElementById('reader-font-smaller')?.addEventListener('click',()=>{
+    fontSize=Math.max(.9,Math.round((fontSize-.05)*100)/100);applyFontSize();
+  });
+  document.getElementById('reader-font-larger')?.addEventListener('click',()=>{
+    fontSize=Math.min(1.4,Math.round((fontSize+.05)*100)/100);applyFontSize();
+  });
+  const setFocus=active=>{
+    document.body.classList.toggle('focus-reading',active);
+    focusButton.setAttribute('aria-pressed',String(active));
+    focusButton.innerHTML=active?'<span aria-hidden="true">↙</span> Exit focus':'<span aria-hidden="true">◐</span> Focus mode';
+    if(active)window.scrollTo({top:0,behavior:'smooth'});
+  };
+  focusButton.addEventListener('click',()=>setFocus(!document.body.classList.contains('focus-reading')));
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&document.body.classList.contains('focus-reading'))setFocus(false);
+  });
+  document.getElementById('back-to-thoughts')?.addEventListener('click',()=>setFocus(false));
+  const observer=new MutationObserver(()=>{
+    if(reader.hidden)setFocus(false);
+    else applyFontSize();
+  });
+  observer.observe(reader,{attributes:true,attributeFilter:['hidden']});
 })();
 </script>
 
