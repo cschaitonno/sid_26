@@ -711,13 +711,18 @@ body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
 
 
 /* Continuous generative artwork across the entire website */
-#global-constellation-art{position:fixed;inset:0;left:0;top:0;width:100vw;height:100vh;display:block;z-index:19;pointer-events:none;opacity:.82;mix-blend-mode:screen;}
+/* Keep the artwork above the page background but below every readable section. */
+#global-constellation-art{position:fixed;inset:0;left:0;top:0;width:100vw;height:100vh;display:block;z-index:0;pointer-events:none;opacity:.88;mix-blend-mode:normal;}
+body{position:relative}
+header{z-index:20}
+main,.site-footer{position:relative;z-index:1}
+#idea-universe{z-index:1000}
 body{position:relative}
 header{z-index:20}
 main,.site-footer{position:relative;z-index:1}
 #idea-universe{z-index:100}
-@media(max-width:760px){#global-constellation-art{opacity:.72}}
-@media(prefers-reduced-motion:reduce){#global-constellation-art{opacity:.34}}
+@media(max-width:760px){#global-constellation-art{opacity:.9}}
+@media(prefers-reduced-motion:reduce){#global-constellation-art{opacity:.78}}
 
 </style>
 <style>
