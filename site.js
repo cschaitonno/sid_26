@@ -310,26 +310,43 @@ if (ready) {
         film.className = 'narcissus-film';
         film.setAttribute('aria-label','Cinematic scene: Narcissus approaches the water');
         film.innerHTML = `
-          <div class="narcissus-stage" role="img" aria-label="A young man in an ancient Greek tunic approaches a reflective pool in a misty forest at dawn">
-            <svg class="narcissus-scene-art" viewBox="0 0 900 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <div class="narcissus-stage" role="img" aria-label="A cinematic dawn in an ancient Greek forest. Narcissus walks through the trees, reaches a still pool and slowly kneels to look into the water.">
+            <svg class="narcissus-scene-art" viewBox="0 0 1100 620" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <defs>
-                <linearGradient id="nf-sky" x2="0" y2="1"><stop stop-color="#d6bd8b"/><stop offset=".48" stop-color="#66745a"/><stop offset="1" stop-color="#17271f"/></linearGradient>
-                <linearGradient id="nf-water" x2="0" y2="1"><stop stop-color="#84907a"/><stop offset=".5" stop-color="#31483c"/><stop offset="1" stop-color="#101c18"/></linearGradient>
-                <linearGradient id="nf-cloth" x2="1" y2="1"><stop stop-color="#f0e6d1"/><stop offset="1" stop-color="#a99a7c"/></linearGradient>
-                <radialGradient id="nf-glow"><stop stop-color="#f5dba9" stop-opacity=".8"/><stop offset="1" stop-color="#f5dba9" stop-opacity="0"/></radialGradient>
-                <filter id="nf-blur"><feGaussianBlur stdDeviation="18"/></filter>
+                <linearGradient id="nf-sky" x2="0" y2="1"><stop stop-color="#c8b48e"/><stop offset=".45" stop-color="#6d7860"/><stop offset="1" stop-color="#17271e"/></linearGradient>
+                <linearGradient id="nf-water" x2="0" y2="1"><stop stop-color="#a4a184"/><stop offset=".32" stop-color="#526858"/><stop offset="1" stop-color="#101c18"/></linearGradient>
+                <linearGradient id="nf-cloth" x2="1" y2="1"><stop stop-color="#f2e8d3"/><stop offset=".48" stop-color="#d8c9ac"/><stop offset="1" stop-color="#8e8068"/></linearGradient>
+                <radialGradient id="nf-sun"><stop stop-color="#f7dfb0" stop-opacity=".92"/><stop offset=".35" stop-color="#e7c995" stop-opacity=".36"/><stop offset="1" stop-color="#e7c995" stop-opacity="0"/></radialGradient>
+                <linearGradient id="nf-ray" x2="1" y2="1"><stop stop-color="#f4d9a4" stop-opacity="0"/><stop offset=".5" stop-color="#f4d9a4" stop-opacity=".2"/><stop offset="1" stop-color="#f4d9a4" stop-opacity="0"/></linearGradient>
+                <filter id="nf-soft"><feGaussianBlur stdDeviation="19"/></filter>
+                <filter id="nf-haze"><feGaussianBlur stdDeviation="7"/></filter>
               </defs>
-              <rect width="900" height="520" fill="url(#nf-sky)"/>
-              <ellipse cx="465" cy="155" rx="240" ry="155" fill="url(#nf-glow)" filter="url(#nf-blur)"/>
-              <g opacity=".42" fill="#e7d6b2"><path d="M0 130Q210 45 390 150T900 100V245H0Z"/><path d="M0 220Q260 130 470 230T900 190V310H0Z" opacity=".5"/></g>
-              <g fill="#14241c"><path d="M0 0H110L70 260 145 520H0Z"/><path d="M900 0H790L830 270 760 520H900Z"/><path d="M105 0h28l-12 190 35 85-18 9-42-95z"/><path d="M760 0h26l-4 170-42 95-18-8 37-95z"/></g>
-              <g class="narcissus-leaves" fill="#263d2e" opacity=".95"><path d="M0 70Q95 8 210 70Q115 65 0 145Z"/><path d="M900 65Q800 5 690 70Q800 62 900 145Z"/><path d="M0 170Q95 110 180 160Q90 165 0 225Z"/><path d="M900 170Q805 110 720 160Q810 165 900 225Z"/></g>
-              <path d="M0 315Q160 260 310 310T610 295T900 310V520H0Z" fill="#293c2d"/>
-              <path d="M0 380Q180 345 330 380T650 365T900 385V520H0Z" fill="url(#nf-water)"/>
-              <g class="narcissus-water" fill="none" stroke="#c5b994" opacity=".45"><path d="M90 405q110-15 220 0t220 0t220 0"/><path d="M180 438q100-10 200 0t200 0"/><path d="M330 468q80-7 160 0t160 0"/></g>
-              <g fill="#17251c"><path d="M0 350q100-55 190 0l-25 25H0Z"/><path d="M700 350q100-55 200 0v25H720Z"/></g>
+              <rect width="1100" height="620" fill="url(#nf-sky)"/>
+              <ellipse cx="560" cy="170" rx="330" ry="235" fill="url(#nf-sun)" filter="url(#nf-soft)"/>
+              <g class="narcissus-rays" opacity=".24"><path d="M520 0L700 0 880 410 770 410Z" fill="url(#nf-ray)"/><path d="M610 0L680 0 760 390 710 390Z" fill="url(#nf-ray)"/><path d="M400 0L470 0 400 350 350 350Z" fill="url(#nf-ray)"/></g>
+              <g class="narcissus-mist" fill="#e8ddc5" filter="url(#nf-haze)" opacity=".22"><path d="M0 250Q230 190 420 255T800 240T1100 220v80H0Z"/><path d="M0 320Q260 260 500 315T900 300T1100 290v65H0Z" opacity=".65"/></g>
+              <g fill="#17271d">
+                <path d="M0 0h150l-35 230 56 390H0Z"/><path d="M1100 0H950l40 230-60 390h170Z"/>
+                <path d="M150 0h35l-20 205 50 130-23 12-61-133z"/><path d="M930 0h34l-4 210-50 120-24-12 45-120z"/>
+                <path d="M265 0h22l-4 160 34 100-19 9-44-103z" opacity=".72"/><path d="M820 0h22l-7 160-34 100 19 9 44-103z" opacity=".72"/>
+              </g>
+              <g fill="#263e2d" opacity=".97">
+                <path d="M0 55Q105 -10 255 70Q125 58 0 150Z"/><path d="M1100 55Q995 -10 845 70Q975 58 1100 150Z"/>
+                <path d="M0 160Q120 90 245 155Q110 150 0 230Z"/><path d="M1100 160Q980 90 855 155Q990 150 1100 230Z"/>
+                <path d="M180 0Q275 15 350 100Q260 62 205 100Z"/><path d="M920 0Q825 15 750 100Q840 62 895 100Z"/>
+              </g>
+              <g fill="#3b5439" opacity=".8"><path d="M80 285q90-115 190-45-100-8-150 105Z"/><path d="M1020 280q-90-115-190-45 100-8 150 105Z"/><path d="M275 280q70-95 145-50-75 2-105 85Z"/><path d="M825 280q-70-95-145-50 75 2 105 85Z"/></g>
+              <path d="M0 390Q180 325 350 370T710 360T1100 380V620H0Z" fill="#263d2c"/>
+              <path d="M0 440Q190 400 360 435T730 425T1100 440V620H0Z" fill="url(#nf-water)"/>
+              <g fill="#17271d"><path d="M0 418q90-58 195-10l-30 35H0Z"/><path d="M900 418q100-60 200-8v35H925Z"/></g>
+              <g class="narcissus-water" fill="none" stroke="#d5c8a4" stroke-width="2" opacity=".48"><path d="M80 468q130-16 260 0t260 0t260 0t160 0"/><path d="M180 505q100-11 200 0t200 0t200 0"/><path d="M340 548q90-8 180 0t180 0"/><path d="M120 584q110-6 220 0t220 0"/></g>
+              <g fill="#91a078" opacity=".65"><path d="M40 432q-10-42 7-65 18 36 8 65Z"/><path d="M65 433q8-34 32-42-7 30-32 42Z"/><path d="M1030 430q-10-42 7-65 18 36 8 65Z"/><path d="M1000 433q8-34 32-42-7 30-32 42Z"/></g>
+              <g class="narcissus-reflection" transform="translate(0 890) scale(1 -0.58)">
+                <path d="M457 230q-18 12-23 50l-9 89q24 25 95 7l-12-94q-5-38-26-52Z" fill="#d8cbb2"/>
+                <ellipse cx="480" cy="188" rx="27" ry="35" fill="#b87f59"/>
+              </g>
               <g class="narcissus-figure">
-                <ellipse cx="480" cy="468" rx="60" ry="9" fill="#101b16" opacity=".35"/>
+                <ellipse cx="480" cy="468" rx="72" ry="12" fill="#0a140f" opacity=".42"/>
                 <path d="M457 230q-18 12-23 50l-9 89q24 25 95 7l-12-94q-5-38-26-52Z" fill="url(#nf-cloth)"/>
                 <path d="M450 245q-35 35-42 86l-25 60q10 16 23 8l46-66 19-68Z" fill="#d6c9ae"/>
                 <path d="M480 238q28 20 38 66l24 71q-4 17-18 12l-45-66-18-60Z" fill="#b9aa8e"/>
@@ -341,19 +358,24 @@ if (ready) {
                 <path d="M455 220q16 18 37 2l12-12q-2 26-24 35-20-5-25-25Z" fill="#c58e69"/>
                 <path d="M457 205q8-5 15 0m12 0q8-5 15 0" fill="none" stroke="#49372d" stroke-width="2"/>
                 <path d="M484 210l-4 8 6 2" fill="none" stroke="#875c48" stroke-width="2"/>
+                <path d="M450 247q30 13 58 0" stroke="#9a866b" stroke-width="3" fill="none" opacity=".7"/>
               </g>
-              <path d="M448 470q35 8 70 0" stroke="#d8c9a8" stroke-width="2" opacity=".45" fill="none"/>
             </svg>
-            <span class="narcissus-scene-caption">01 / The encounter · Ancient Greece</span>
+            <span class="narcissus-scene-caption"><b>01</b> The encounter · Arcadia, at dawn</span>
           </div>
           <aside class="narcissus-reading"><span class="narcissus-reading-label">The original passage · 01</span><p>We know the story of Narcissus. Narcissus was a youth of extraordinary beauty, one whose very presence could enrapture both men and gods alike. Yet he spurned them all. One rejection followed another, and the laments of those he scorned reached the goddess of vengeance, Nemesis. Her punishment arrived silently.</p><span class="narcissus-reading-rule"></span></aside>
-        `;
+        `
         const titleNode = document.getElementById('reader-title');
         titleNode?.parentNode?.insertBefore(film, titleNode.nextSibling);
       }
       const readerImage = document.getElementById('reader-image');
       if (readerImage) { readerImage.hidden = !post.image_url; if (post.image_url) readerImage.src = post.image_url; else readerImage.removeAttribute('src'); }
-      renderArticleBody(document.getElementById('reader-body'), post.body);
+      const articleBody = document.getElementById('reader-body');
+      const filmPost = post.title === 'The Perfect Reflection: Narcissus in the Age of AI';
+      const bodyForReader = filmPost
+        ? String(post.body || '').replace(/^\\s*We know the story of Narcissus\\.[\\s\\S]*?Her punishment arrived silently\\.\\s*/i, '')
+        : post.body;
+      renderArticleBody(articleBody, bodyForReader);
       byId('comment-name').value = '';
       byId('comment-body').value = '';
       byId('comment-status').textContent = '';
