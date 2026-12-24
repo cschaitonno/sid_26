@@ -131,23 +131,30 @@ if (ready) {
     if(guestbookStatus)guestbookStatus.textContent='Thank you. Your note is awaiting approval before it appears publicly.';
   });
   try {
-    await loadGuestbook();
-    const {data:profile,error:profileError}=await supabase.from('site_profile').select('content').eq('id',1).single();
-    if (!profileError && profile?.content) {
-      document.querySelectorAll('[data-edit]').forEach(el=>{
-        const value=profile.content[el.dataset.edit];
-        if(typeof value==='string') el.textContent=value;
-      });
-    }
-    for (const [key,id,platform] of [
-      ['socialFacebook','social-facebook','facebook'],
-      ['socialInstagram','social-instagram','instagram'],
-      ['socialWhatsapp','social-whatsapp','whatsapp']
-    ]) {
-      const raw = profile?.content?.[key] || '';
-      applySocialLink(document.getElementById(id), platform, raw);
-      applySocialLink(document.getElementById('footer-' + platform), platform, raw, true);
-    }
+    // These secondary sections must never block the journal from loading.
+    void loadGuestbook().catch(error => console.warn('Guestbook unavailable:', error));
+    void (async () => {
+      try {
+        const {data:profile,error:profileError}=await supabase.from('site_profile').select('content').eq('id',1).single();
+        if (!profileError && profile?.content) {
+          document.querySelectorAll('[data-edit]').forEach(el=>{
+            const value=profile.content[el.dataset.edit];
+            if(typeof value==='string') el.textContent=value;
+          });
+        }
+        for (const [key,id,platform] of [
+          ['socialFacebook','social-facebook','facebook'],
+          ['socialInstagram','social-instagram','instagram'],
+          ['socialWhatsapp','social-whatsapp','whatsapp']
+        ]) {
+          const raw = profile?.content?.[key] || '';
+          applySocialLink(document.getElementById(id), platform, raw);
+          applySocialLink(document.getElementById('footer-' + platform), platform, raw, true);
+        }
+      } catch (error) {
+        console.warn('Profile details are temporarily unavailable:', error);
+      }
+    })();
     const homeHost = document.getElementById('live-posts');
     const allHost = document.getElementById('all-posts');
     const searchInput = document.getElementById('thought-search');
@@ -332,10 +339,25 @@ if (ready) {
     if (categorySelect) categorySelect.addEventListener('change', renderJournal);
     document.getElementById('back-to-thoughts')?.addEventListener('click', closeArticle);
 
-    const {data:posts,error:postsError}=await supabase.from('site_posts')
-      .select('id,title,body,category,created_at,image_url')
-      .eq('published',true).order('created_at',{ascending:false});
-    if (!postsError) {
+    const showJournalError = () => {
+      const message = document.createElement('div');
+      message.className = 'journal-empty';
+      message.setAttribute('role', 'status');
+      message.textContent = 'The journal could not connect just now. Please check your connection and reload this page.';
+      if (allHost) allHost.replaceChildren(message);
+      if (homeHost) homeHost.replaceChildren(message.cloneNode(true));
+    };
+    if (allHost) {
+      const loading = document.createElement('div');
+      loading.className = 'journal-empty';
+      loading.textContent = 'Loading the journal…';
+      allHost.replaceChildren(loading);
+    }
+    try {
+      const {data:posts,error:postsError}=await supabase.from('site_posts')
+        .select('id,title,body,category,created_at,image_url')
+        .eq('published',true).order('created_at',{ascending:false});
+      if (postsError) throw postsError;
       journalPosts = posts || [];
       window.dispatchEvent(new CustomEvent('sid:journal-ready',{detail:{posts:journalPosts}}));
       renderJournal();
@@ -349,8 +371,21 @@ if (ready) {
           empty.append(heading, body); homeHost.append(empty);
         }
       }
+    } catch (error) {
+      console.error('Could not load journal posts:', error);
+      showJournalError();
     }
-  } catch(error) { console.error('Could not load shared website content:',error); }
+  } catch(error) {
+    console.error('Could not initialize shared website content:',error);
+    const host = document.getElementById('all-posts');
+    if (host) {
+      const message = document.createElement('div');
+      message.className = 'journal-empty';
+      message.setAttribute('role', 'status');
+      message.textContent = 'The journal is temporarily unavailable. Please reload the page in a moment.';
+      host.replaceChildren(message);
+    }
+  }
 }
 
 import './motion.js';
