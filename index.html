@@ -848,7 +848,7 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 .star-panel-kicker{display:block;margin:0 34px 10px 0;color:var(--accent);font-size:.58rem;font-weight:800;letter-spacing:.16em}
 .constellation-discovery strong{display:block;margin:0 24px 7px 0;font-family:Georgia,serif;font-size:1.35rem;font-weight:500;line-height:1.2}
 .constellation-discovery p{margin:0 0 15px;color:var(--muted);font-size:.83rem;line-height:1.6}
-.star-panel-action{padding:9px 13px;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--text);font:700 .72rem inherit;cursor:pointer}
+.star-panel-action{padding:9px 13px;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--text);font-family:inherit;font-size:.72rem;font-weight:700;cursor:pointer}
 .star-panel-action:focus-visible,.star-close:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #constellation-canvas{touch-action:pan-y}
 @media(max-width:760px){
@@ -879,15 +879,16 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
     <button type="button" data-constellation-view="guestbook"><i></i> Guestbook</button>
   </nav>
 
+
+</div>
+
   <div class="constellation-discovery" id="constellation-discovery" role="dialog" aria-live="polite" aria-label="Constellation discovery" hidden>
     <button class="star-close" type="button" data-star-close aria-label="Close discovery">×</button>
     <span class="star-panel-kicker">A POINT OF CURIOSITY</span>
     <strong data-star-title></strong>
     <p data-star-description></p>
     <button class="star-panel-action" type="button" data-star-action></button>
-  </div>
-</div>
-<div class="hero"><div><div class="eyebrow"><span class="live-pulse"></span> Independent mind · Digital space</div><h1>Think beyond<br><span>the obvious.</span></h1><p class="intro" data-edit="intro">I'm learning to think clearly, build useful skills, and turn curiosity into work that matters. This is my corner of the internet: a record of questions, experiments, ideas, and progress.</p><p class="motto" data-edit="motto">“Hope for the best. Prepare for the worst.”</p><div class="actions"><button class="btn primary" data-view-link="about">A little about me</button><button class="btn secondary" data-view-link="projects">Explore my work</button></div></div><aside class="hero-art" aria-label="A visual note about learning and building"><span class="art-kicker">A MIND IN MOTION</span><div class="art-words"><span>THINK.</span><span>QUESTION.</span><span>BUILD.</span></div><span class="orbit-core" aria-hidden="true">S</span><span class="art-foot"><i class="art-dot"></i> Curiosity is the beginning</span></aside></div>
+  </div><div class="hero"><div><div class="eyebrow"><span class="live-pulse"></span> Independent mind · Digital space</div><h1>Think beyond<br><span>the obvious.</span></h1><p class="intro" data-edit="intro">I'm learning to think clearly, build useful skills, and turn curiosity into work that matters. This is my corner of the internet: a record of questions, experiments, ideas, and progress.</p><p class="motto" data-edit="motto">“Hope for the best. Prepare for the worst.”</p><div class="actions"><button class="btn primary" data-view-link="about">A little about me</button><button class="btn secondary" data-view-link="projects">Explore my work</button></div></div><aside class="hero-art" aria-label="A visual note about learning and building"><span class="art-kicker">A MIND IN MOTION</span><div class="art-words"><span>THINK.</span><span>QUESTION.</span><span>BUILD.</span></div><span class="orbit-core" aria-hidden="true">S</span><span class="art-foot"><i class="art-dot"></i> Curiosity is the beginning</span></aside></div>
 <section class="home-block journal-home"><div class="editorial-heading"><div><div class="eyebrow">01 / FIELD NOTES</div><h2>Thoughts in progress.</h2><p>Some thoughts deserve more than a passing scroll.</p></div><button class="quiet-link" data-view-link="thoughts">Explore the journal <span aria-hidden="true">↗</span></button></div><div id="live-posts" class="post-grid"><article class="journalbox"><span class="eyebrow">A living notebook</span><h3>Notes from the process</h3><p>Published reflections and project updates will appear here.</p></article></div></section>
 <section class="home-block explore-home"><div class="editorial-heading"><div><div class="eyebrow">02 / EXPLORE</div><h2>Explore the thinking.</h2><p>Four doors into the ideas, work and person behind this website.</p></div></div><div class="home-links">
 <button class="choice" data-view-link="about"><span class="choice-number">01</span><span class="choice-copy"><strong>About me</strong><small>Background, values and direction</small></span><span class="choice-arrow">↗</span></button>
