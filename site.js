@@ -38,7 +38,7 @@ function socialUrl(platform, raw) {
   return '';
 }
 
-function applySocialLink(link, platform, raw, footer = false) {
+function applySocialLink(link, platform, raw) {
   if (!link) return;
   const url = socialUrl(platform, raw);
   const label = link.querySelector('small');
@@ -55,9 +55,8 @@ function applySocialLink(link, platform, raw, footer = false) {
           ? new URL(url).pathname.replace(/\/$/, '') || 'Open profile'
           : '@' + String(raw).trim().replace(/^@/, ''));
     }
-    if (footer) link.textContent = platform[0].toUpperCase() + platform.slice(1) + ' ↗';
   } else {
-    link.href = '#contact';
+    link.href = '#';
     link.removeAttribute('target');
     link.removeAttribute('rel');
     link.setAttribute('aria-disabled', 'true');
@@ -68,8 +67,6 @@ function applySocialLink(link, platform, raw, footer = false) {
         : 'Facebook link not configured';
     link.title = message;
     if (label) label.textContent = message;
-    if (footer) link.textContent = platform[0].toUpperCase() + platform.slice(1) +
-      (platform === 'whatsapp' ? ' · phone number needed' : ' · not configured');
   }
 }
 
@@ -138,14 +135,14 @@ if (ready) {
         if(typeof value==='string') el.textContent=value;
       });
     }
-    for (const [key,id,platform] of [
-      ['socialFacebook','social-facebook','facebook'],
-      ['socialInstagram','social-instagram','instagram'],
-      ['socialWhatsapp','social-whatsapp','whatsapp']
+    for (const [key,platform] of [
+      ['socialFacebook','facebook'],
+      ['socialInstagram','instagram'],
+      ['socialWhatsapp','whatsapp']
     ]) {
-      const raw = profile?.content?.[key] || '';
-      applySocialLink(document.getElementById(id), platform, raw);
-      applySocialLink(document.getElementById('footer-' + platform), platform, raw, true);
+      const fallback = platform === 'facebook' ? 'https://www.facebook.com/sid.sh06' : '';
+      const raw = profile?.content?.[key] || fallback;
+      applySocialLink(document.getElementById('footer-' + platform), platform, raw);
     }
     const homeHost = document.getElementById('live-posts');
     const allHost = document.getElementById('all-posts');
