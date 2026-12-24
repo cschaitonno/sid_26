@@ -1,9 +1,22 @@
 let createClient = null;
+async function importWithTimeout(url, timeoutMs = 9000) {
+  let timeoutId;
+  try {
+    return await Promise.race([
+      import(url),
+      new Promise((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error('Connection library timed out')), timeoutMs);
+      })
+    ]);
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 try {
-  ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
+  ({ createClient } = await importWithTimeout('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
 } catch (primaryImportError) {
   try {
-    ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2'));
+    ({ createClient } = await importWithTimeout('https://esm.sh/@supabase/supabase-js@2'));
   } catch (fallbackImportError) {
     console.error('Could not load the journal connection library:', primaryImportError, fallbackImportError);
     for (const id of ['all-posts', 'live-posts']) {
@@ -11,7 +24,7 @@ try {
       if (!host) continue;
       const message = document.createElement('div');
       message.className = 'journal-empty';
-      message.textContent = 'The journal is temporarily unavailable. Please reload the page in a moment.';
+      message.textContent = 'The journal connection is taking too long. Please reload when your connection is stable.';
       host.replaceChildren(message);
     }
   }
@@ -448,6 +461,15 @@ if (ready && createClient) {
       message.textContent = 'The journal is temporarily unavailable. Please reload the page in a moment.';
       host.replaceChildren(message);
     }
+  }
+} else if (!ready) {
+  for (const id of ['all-posts', 'live-posts']) {
+    const host = document.getElementById(id);
+    if (!host) continue;
+    const message = document.createElement('div');
+    message.className = 'journal-empty';
+    message.textContent = 'The journal is not configured yet. Please check the site connection settings.';
+    host.replaceChildren(message);
   }
 }
 
