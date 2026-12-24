@@ -428,3 +428,4 @@ if (ready) {
 }
 
 import './motion.js';
+import './living-background.js';
