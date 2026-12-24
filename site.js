@@ -236,7 +236,7 @@ if (ready) {
     function makePostCard(post) {
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'thought-card';
+      card.className = 'thought-card is-visible';
       card.setAttribute('data-post-id', String(post.id));
       card.setAttribute('aria-label', 'Read ' + post.title);
       const top = document.createElement('div'); top.className = 'thought-card-top';
@@ -550,4 +550,4 @@ if (ready) {
   } catch(error) { console.error('Could not load shared website content:',error); }
 }
 
-import './motion.js';
+import './motion.js?v=20261224-journal-visibility-fix';
