@@ -527,7 +527,7 @@ footer{margin-top:20px;padding:30px 0 22px;background:linear-gradient(180deg,tra
 
 /* Editorial footer */
 .site-footer{position:relative;overflow:hidden;margin-top:clamp(70px,10vw,130px);padding:clamp(42px,7vw,82px) 0 24px;border-top:1px solid var(--line);background:var(--paper)}
-.footer-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.75fr);gap:clamp(35px,8vw,110px);align-items:start}
+.footer-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(28px,5vw,70px);align-items:start}
 .footer-identity{max-width:560px}
 .site-footer .footer-brand{display:inline-block;color:var(--ink);font-size:clamp(1.45rem,3vw,2rem);font-weight:900;letter-spacing:.13em;text-decoration:none}
 .site-footer .footer-brand span{color:var(--accent)}
@@ -762,7 +762,7 @@ body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
 /* Compact social profile cards in the footer */
 .site-footer .footer-connect{gap:15px}
 .site-footer .footer-socials{display:flex;justify-content:flex-start;align-items:stretch;flex-wrap:wrap;gap:9px;padding:0}
-.site-footer .footer-socials .footer-social-card{display:flex;align-items:center;gap:9px;min-width:142px;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:.76rem;box-shadow:0 5px 16px color-mix(in srgb,var(--ink) 4%,transparent);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.site-footer .footer-socials .footer-social-card{display:flex;flex:1 1 112px;align-items:center;gap:8px;min-width:0;padding:9px 9px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:.76rem;box-shadow:0 5px 16px color-mix(in srgb,var(--ink) 4%,transparent);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
 .site-footer .footer-socials .footer-social-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 10px 22px color-mix(in srgb,var(--accent) 10%,transparent)}
 .footer-social-mark{display:grid;place-items:center;width:29px;height:29px;flex:none;border-radius:9px;background:color-mix(in srgb,#1877f2 12%,var(--paper));color:#1877f2;font-size:1.08rem;font-weight:850}
 .footer-social-mark.instagram-mark{background:color-mix(in srgb,#d94683 12%,var(--paper));color:#d94683;font-size:1.35rem}
@@ -1326,7 +1326,7 @@ body.universe-open{overflow:hidden}
 })();
 </script>
 
-<script src="supabase-config.js"></script><script src="living-background.js?v=20261224-atmosphere-fix"></script><script type="module" src="site.js?v=20261224-animated-reading-cards"></script>
+<script src="supabase-config.js"></script><script src="living-background.js?v=20261224-atmosphere-fix"></script><script type="module" src="site.js?v=20261224-footer-social-cards"></script>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
 const themeButton=document.getElementById('theme-toggle');
