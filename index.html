@@ -714,10 +714,10 @@ body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
 /* Keep the artwork above the root background but below readable page content. */
 html{background:var(--bg)}
 body{background:transparent!important}
-#global-constellation-art{position:fixed;inset:0;left:0;top:0;width:100vw;height:100vh;display:block;z-index:0;pointer-events:none;opacity:.88;mix-blend-mode:normal;background:transparent;}
+#global-constellation-art{position:fixed;inset:0;left:0;top:0;width:100vw;height:100vh;display:block;z-index:2;pointer-events:none;opacity:1;mix-blend-mode:normal;background:transparent;}
 body{position:relative}
-header{z-index:20}
-main,.site-footer{position:relative;z-index:1}
+header{z-index:4}
+main,.site-footer{position:relative;z-index:3}
 #idea-universe{z-index:1000}
 body{position:relative}
 header{z-index:20}
@@ -1625,10 +1625,10 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,mobile=matchMedia('(max-width:760px)').matches;
  let w=0,h=0,dpr=1,raf=0,lastScroll=window.scrollY,scrollRuns=[],activeScrollRun=null,scrollDirection=0,handPaths=[],activeHand=null,nodes=[];const SCROLL_FADE=4600,HAND_FADE=3200,NODE_FADE=3000;
  let pointer={x:-1000,y:-1000,active:false};
- const ambientParticles=Array.from({length:mobile?30:52},()=>({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.00011,vy:(Math.random()-.5)*.00012,size:.7+Math.random()*1.5,phase:Math.random()*6.28}));
+ const ambientParticles=[];
  let lastFrame=0;
- const atoms=mobile?[{x:.17,y:.22,rx:66,ry:27,angle:.38},{x:.82,y:.53,rx:58,ry:24,angle:-.55},{x:.2,y:.82,rx:52,ry:22,angle:.72}]:[{x:.14,y:.27,rx:82,ry:34,angle:.38},{x:.84,y:.67,rx:76,ry:31,angle:-.55},{x:.55,y:.17,rx:55,ry:23,angle:.72}];
- const photons=Array.from({length:mobile?4:7},(_,i)=>({x:Math.random(),y:Math.random(),speed:.00009+Math.random()*.00009,phase:Math.random()*6.28,size:1.2+Math.random()*1.2}));
+ const atoms=[{x:.5,y:.43,rx:mobile?112:142,ry:mobile?48:60,angle:.38}];
+ const photons=[];
  function drawScience(now){
   const dt=Math.min(40,now-(lastFrame||now));lastFrame=now;
   const t=now*.001;
