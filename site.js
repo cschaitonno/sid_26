@@ -282,15 +282,73 @@ if (ready) {
       allHost.append(...filtered.map(makePostCard));
     }
 
+    let paragraphRevealObserver = null;
+
     function renderArticleBody(host, rawBody) {
       const source = String(rawBody || '').replace(/\r\n?/g, '\n').trim();
       host.replaceChildren();
+      paragraphRevealObserver?.disconnect();
+      paragraphRevealObserver = null;
       if (!source) return;
+
+      if (!document.getElementById('progressive-reading-styles')) {
+        const style = document.createElement('style');
+        style.id = 'progressive-reading-styles';
+        style.textContent = `
+          .article-body .article-paragraph {
+            opacity: 0;
+            transform: translateY(13px);
+            filter: blur(1.2px);
+            transition:
+              opacity 680ms ease,
+              transform 680ms cubic-bezier(.2,.7,.2,1),
+              filter 680ms ease;
+            will-change: opacity, transform, filter;
+          }
+          .article-body .article-paragraph.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+            will-change: auto;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .article-body .article-paragraph {
+              opacity: 1;
+              transform: none;
+              filter: none;
+              transition: none;
+              will-change: auto;
+            }
+          }
+        `;
+        document.head.append(style);
+      }
+
       const paragraphs = source.split(/\n[ \t]*\n+/).map(part => part.trim()).filter(Boolean);
+      const supportsReveal = 'IntersectionObserver' in window &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (supportsReveal) {
+        paragraphRevealObserver = new IntersectionObserver(entries => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('is-visible');
+            paragraphRevealObserver?.unobserve(entry.target);
+          }
+        }, {
+          root: null,
+          rootMargin: '0px 0px -14% 0px',
+          threshold: 0.08
+        });
+      }
+
       for (const paragraph of paragraphs) {
         const element = document.createElement('p');
+        element.className = 'article-paragraph';
         element.textContent = paragraph;
         host.append(element);
+        if (paragraphRevealObserver) paragraphRevealObserver.observe(element);
+        else element.classList.add('is-visible');
       }
     }
 
