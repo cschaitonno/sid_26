@@ -850,7 +850,7 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 .universe-map{position:relative;min-height:450px;height:100%;overflow:hidden;background-image:radial-gradient(circle at 12% 18%,#c9d8c51c 1px,transparent 1.5px),radial-gradient(circle at 73% 65%,#c9d8c51c 1px,transparent 1.5px),radial-gradient(circle at 38% 82%,#c9d8c51a 1px,transparent 1.5px);background-size:117px 123px,151px 137px,193px 177px}
 .universe-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .universe-lines line{stroke:color-mix(in srgb,var(--accent) 38%,transparent);stroke-width:1.1;stroke-dasharray:3 7;opacity:.62}
-.universe-node{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;max-width:185px;padding:7px 10px 7px 7px;border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--bg) 84%,transparent);color:var(--ink);font:600 .7rem inherit;text-align:left;cursor:pointer;transform:translate(-50%,-50%);backdrop-filter:blur(8px);transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+.universe-node{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;max-width:185px;padding:7px 10px 7px 7px;border:1px solid color-mix(in srgb,var(--accent) 32%,var(--line));border-radius:999px;background:color-mix(in srgb,var(--bg) 84%,transparent);color:var(--ink);font-family:inherit;font-size:.7rem;font-weight:600;text-align:left;cursor:pointer;transform:translate(-50%,-50%);backdrop-filter:blur(8px);transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
 .universe-node:hover,.universe-node:focus-visible{z-index:4;transform:translate(-50%,-50%) scale(1.06);border-color:var(--accent);box-shadow:0 0 24px color-mix(in srgb,var(--accent) 20%,transparent);outline:none}
 .universe-node[hidden]{display:none}
 .universe-node-dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#9ac9ae;box-shadow:0 0 12px #9ac9ae}
@@ -1017,7 +1017,7 @@ body.universe-open{overflow:hidden}
   <section class="idea-universe" id="idea-universe" role="dialog" aria-modal="true" aria-labelledby="universe-title" hidden>
     <div class="universe-shell">
       <header class="universe-head">
-        <div><span class="universe-kicker">SIDDHARTH · A MAP OF CURIOSITY</span><h2 id="universe-title">An universe of ideas.</h2><p>Explore the thoughts, questions and projects connected to this space.</p></div>
+        <div><span class="universe-kicker">SIDDHARTH · A MAP OF CURIOSITY</span><h2 id="universe-title">A universe of ideas.</h2><p>Explore the thoughts, questions and projects connected to this space.</p></div>
         <button type="button" class="universe-close" data-close-universe aria-label="Close universe">×</button>
       </header>
       <div class="universe-toolbar">
@@ -1109,31 +1109,48 @@ body.universe-open{overflow:hidden}
    const cat=slug(post.category);if(!byCategory.has(cat))byCategory.set(cat,[]);
    byCategory.get(cat).push({post,index:i});
   });
-  let globalIndex=0;
+  const anchors=[
+   {id:'thinking',label:'Thinking',sub:'Ideas & journal',x:18,y:22,view:'thoughts',tone:'mint'},
+   {id:'learning',label:'Learning',sub:'About & growth',x:80,y:22,view:'about',tone:'gold'},
+   {id:'building',label:'Building',sub:'Projects & experiments',x:80,y:78,view:'projects',tone:'mint'},
+   {id:'exploring',label:'Exploring',sub:'Visitor conversations',x:18,y:78,view:'guestbook',tone:'gold'}
+  ];
+  const addLine=(x1,y1,x2,y2,opacity='')=>{
+   const line=document.createElementNS(ns,'line');
+   line.setAttribute('x1',x1*10);line.setAttribute('y1',y1*5.6);
+   line.setAttribute('x2',x2*10);line.setAttribute('y2',y2*5.6);
+   if(opacity)line.style.opacity=opacity;
+   lines.append(line);
+  };
+  // The four permanent territories keep the map meaningful even with one article.
+  for(let i=0;i<anchors.length;i++){
+   const current=anchors[i],next=anchors[(i+1)%anchors.length];
+   addLine(current.x,current.y,next.x,next.y,'.42');
+  }
+  const addNode=(label,x,y,tone,kind,activate,sub='')=>{
+   const button=document.createElement('button');button.type='button';button.className='universe-node';
+   button.dataset.tone=tone;button.dataset.kind=kind;button.style.left=x+'%';button.style.top=y+'%';
+   button.innerHTML='<span class="universe-node-dot"></span><span class="universe-node-label">'+esc(label)+'</span>';
+   button.setAttribute('aria-label',sub?label+' — '+sub:label);
+   button.addEventListener('click',activate);map.append(button);
+  };
+  anchors.forEach(anchor=>addNode(anchor.label,anchor.x,anchor.y,anchor.tone,'anchor',()=>{close();window.showView?.(anchor.view)},anchor.sub));
+  const clusterFor=cat=>{
+   if(/project|build|experiment|creation/i.test(cat))return anchors[2];
+   if(/learn|skill|study|education/i.test(cat))return anchors[1];
+   if(/philosophy|thought|idea|reflection|journal|writing/i.test(cat))return anchors[0];
+   return anchors[3];
+  };
   for(const [cat,items] of byCategory){
-   const catIndex=cats.indexOf(cat);
-   const groupPositions=items.map((item,j)=>{
-    const base=positions[(globalIndex+j)%positions.length];
-    const angle=(j/Math.max(items.length,1))*Math.PI*2;
-    const spread=Math.min(8,items.length*1.7);
-    return [Math.max(7,Math.min(93,base[0]+Math.cos(angle)*spread)),Math.max(8,Math.min(91,base[1]+Math.sin(angle)*spread))];
-   });
-   for(let j=1;j<groupPositions.length;j++){
-    const a=groupPositions[j-1],b=groupPositions[j],line=document.createElementNS(ns,'line');
-    line.setAttribute('x1',a[0]*10);line.setAttribute('y1',a[1]*5.6);
-    line.setAttribute('x2',b[0]*10);line.setAttribute('y2',b[1]*5.6);
-    lines.append(line);
-   }
+   const anchor=clusterFor(cat);
    items.forEach(({post},j)=>{
-    const [x,y]=groupPositions[j],button=document.createElement('button');
-    button.type='button';button.className='universe-node';button.dataset.tone=colors(cat);
-    button.style.left=x+'%';button.style.top=y+'%';
-    button.innerHTML='<span class="universe-node-dot"></span><span class="universe-node-label">'+esc(post.title)+'</span>';
-    button.setAttribute('aria-label','Open article: '+post.title);
-    button.addEventListener('click',()=>openPost(post.id));
-    map.append(button);
+    const angle=(j/Math.max(items.length,1))*Math.PI*2-.65;
+    const radius=items.length===1?15:Math.min(23,12+items.length*.8);
+    const x=Math.max(8,Math.min(92,anchor.x+Math.cos(angle)*radius));
+    const y=Math.max(9,Math.min(91,anchor.y+Math.sin(angle)*radius*0.72));
+    addLine(anchor.x,anchor.y,x,y,'.7');
+    addNode(post.title,x,y,colors(cat),'article',()=>openPost(post.id),cat);
    });
-   globalIndex+=items.length+2;
   }
   recent.replaceChildren();
   visible.slice(0,8).forEach(post=>{
