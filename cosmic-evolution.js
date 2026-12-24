@@ -257,7 +257,8 @@
         star.phase += .0008;
       }
     }
-    state.raf = requestAnimationFrame(frame);
+    if (motion) state.raf = requestAnimationFrame(frame);
+    else state.raf = 0;
   }
 
   function start() {
