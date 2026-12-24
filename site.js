@@ -356,3 +356,4 @@ if (ready) {
 }
 
 import './motion.js';
+import './discovery.js';
