@@ -700,6 +700,44 @@ body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
  .nav{gap:8px}
  .menu{padding:7px 10px}
 }
+
+/* A quiet animated statement in the open space above the hero */
+.constellation-manifesto{
+  position:absolute;top:clamp(112px,19vh,188px);left:clamp(18px,7vw,96px);
+  display:flex;flex-direction:column;align-items:flex-start;gap:5px;
+  max-width:calc(100% - 36px);pointer-events:none;z-index:1;
+}
+.manifesto-lead{
+  color:var(--muted);font-size:clamp(.58rem,.85vw,.76rem);font-weight:800;
+  letter-spacing:.2em;text-transform:uppercase;opacity:.82;
+}
+.manifesto-words{
+  position:relative;display:block;min-height:clamp(2.3rem,5vw,4.1rem);
+  color:var(--ink);font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(2rem,5.1vw,4rem);font-weight:700;font-style:italic;
+  letter-spacing:-.055em;line-height:1.12;
+}
+.manifesto-words span{
+  position:absolute;left:0;top:0;white-space:nowrap;
+  opacity:0;transform:translateY(16px);filter:blur(5px);
+  animation:manifestoWord 6.6s cubic-bezier(.2,.7,.2,1) infinite;
+}
+.manifesto-words span:nth-child(2){animation-delay:2.2s}
+.manifesto-words span:nth-child(3){animation-delay:4.4s}
+@keyframes manifestoWord{
+  0%,4%{opacity:0;transform:translateY(16px);filter:blur(5px)}
+  12%,27%{opacity:1;transform:translateY(0);filter:blur(0)}
+  34%,100%{opacity:0;transform:translateY(-13px);filter:blur(4px)}
+}
+@media(max-width:760px){
+  .constellation-manifesto{top:clamp(105px,17vh,165px);left:22px;right:22px}
+  .manifesto-words{font-size:clamp(2rem,9vw,3rem);min-height:2.9rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .manifesto-words span{animation:none;opacity:0;transform:none;filter:none}
+  .manifesto-words span:first-child{opacity:1}
+}
+
 </style>
 <style>
 /* Journal engagement */
@@ -777,6 +815,12 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 <div class="constellation-layer" aria-label="Interactive constellation representing sections of this website">
   <canvas id="constellation-canvas" aria-hidden="true"></canvas>
   <div class="constellation-caption" aria-hidden="true"><span class="constellation-caption-dot"></span> A MAP OF CURIOSITY</div>
+  <div class="constellation-manifesto" aria-label="A mind that is thinking, building, growing">
+    <span class="manifesto-lead">A mind that is</span>
+    <span class="manifesto-words" aria-hidden="true">
+      <span>Thinking.</span><span>Building.</span><span>Growing.</span>
+    </span>
+  </div>
   <nav class="constellation-links" aria-label="Explore the constellation">
     <button type="button" data-constellation-view="about"><i></i> About</button>
     <button type="button" data-constellation-view="thoughts"><i></i> Ideas</button>
