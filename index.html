@@ -676,6 +676,30 @@ body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
 @media(max-width:420px){.narcissus-stage{min-height:330px}}
 @media(prefers-reduced-motion:reduce){.narcissus-stage:before,.narcissus-scene-art,.narcissus-figure,.narcissus-leaves,.narcissus-water,.narcissus-mist,.narcissus-rays{animation:none!important}.narcissus-figure{transform:translate(-3px,12px) rotate(-7deg)}}
 
+
+/* Mobile header and hero collision fixes */
+.admin-mobile-link{display:none}
+@media(max-width:760px){
+ .nav{display:flex;flex-wrap:nowrap;gap:10px;min-width:0}
+ .brand{flex:1 1 auto;min-width:0;white-space:nowrap;font-size:.78rem;letter-spacing:.12em}
+ .menu{flex:0 0 auto}
+ .top-actions{flex:0 0 auto;gap:0}
+ .top-actions>.admin-link{display:none}
+ .theme-toggle{width:36px;height:36px}
+ .navlinks{max-height:calc(100dvh - 90px);overflow-y:auto}
+ .navlinks .admin-mobile-link{display:block;text-align:left;padding:10px 12px;margin-top:5px;border-top:1px solid var(--line);color:var(--accent-dark);font-size:.88rem;font-weight:750;text-decoration:none}
+ #home{overflow:hidden}
+ #home .constellation-caption{top:12px;right:0;max-width:100%;font-size:.48rem;letter-spacing:.13em}
+ #home .constellation-links{display:none}
+ #home>.hero{padding-top:36px;min-height:0;gap:22px}
+ #home>.hero>div:first-child{padding-top:0}
+ #home .hero .eyebrow{max-width:100%;white-space:normal;line-height:1.5}
+}
+@media(max-width:390px){
+ .brand{font-size:.7rem;letter-spacing:.1em}
+ .nav{gap:8px}
+ .menu{padding:7px 10px}
+}
 </style>
 <style>
 /* Journal engagement */
@@ -747,7 +771,7 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 </style>
 </head>
 <body data-view="home">
-<header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="contact">Contact</button><button data-view-link="guestbook">Guestbook</button></nav><div class="top-actions"><a class="admin-link" href="admin.html">Admin Studio ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle dark or light mode">☾</button></div></div></header>
+<header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="contact">Contact</button><button data-view-link="guestbook">Guestbook</button><a class="admin-mobile-link" href="admin.html">Admin Studio ↗</a></nav><div class="top-actions"><a class="admin-link" href="admin.html">Admin Studio ↗</a><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle dark or light mode">☾</button></div></div></header>
 <main class="wrap">
 <section class="home active" id="home">
 <div class="constellation-layer" aria-label="Interactive constellation representing sections of this website">
