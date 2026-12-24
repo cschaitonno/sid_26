@@ -283,126 +283,143 @@ if (ready) {
     }
 
     let paragraphRevealObserver = null;
-    let paragraphSwapTimer = 0;
 
     function renderArticleBody(host, rawBody) {
       const source = String(rawBody || '').replace(/\r\n?/g, '\n').trim();
       host.replaceChildren();
       paragraphRevealObserver?.disconnect();
       paragraphRevealObserver = null;
-      window.clearTimeout(paragraphSwapTimer);
       if (!source) return;
 
       if (!document.getElementById('progressive-reading-styles')) {
         const style = document.createElement('style');
         style.id = 'progressive-reading-styles';
         style.textContent = `
-          .article-body { white-space: normal; }
-          .article-reading-experience { position: relative; margin: 8px 0 42px; }
-          .article-reading-stage { position: sticky; top: clamp(78px, 12vh, 118px); z-index: 2; display: grid; place-items: center; min-height: min(66vh, 620px); padding: 14px 0; pointer-events: none; }
-          .article-reading-card { position: relative; isolation: isolate; overflow: hidden; width: 100%; min-height: 250px; max-height: min(66vh, 620px); padding: clamp(23px, 4.5vw, 38px) clamp(21px, 4.5vw, 38px); border: 1px solid rgba(145,166,205,.28); border-radius: 21px; background: radial-gradient(ellipse at 8% 0%, rgba(125,151,210,.13), transparent 56%), linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.025)); box-shadow: 0 22px 58px rgba(0,0,0,.17), inset 0 1px 0 rgba(255,255,255,.075); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); pointer-events: auto; }
-          .article-reading-card::after { content: ""; position: absolute; z-index: -1; width: 190px; height: 190px; top: -125px; right: -75px; border-radius: 50%; background: radial-gradient(circle, rgba(143,169,226,.17), transparent 70%); pointer-events: none; }
-          .article-reading-kicker { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; color: var(--muted, #9aa6bd); font: 600 .65rem/1.2 system-ui,sans-serif; letter-spacing: .19em; text-transform: uppercase; }
-          .article-reading-copy { overflow-y: auto; max-height: calc(min(66vh, 620px) - 115px); scrollbar-width: thin; scrollbar-color: rgba(145,166,205,.35) transparent; }
-          .article-reading-copy p { margin: 0; color: var(--ink); font-size: inherit; line-height: inherit; white-space: pre-wrap; overflow-wrap: anywhere; opacity: 1; transform: translateY(0); filter: blur(0); transition: opacity 380ms ease, transform 480ms cubic-bezier(.2,.7,.2,1), filter 380ms ease; }
-          .article-reading-copy p.is-changing { opacity: 0; transform: translateY(12px); filter: blur(3px); }
-          .article-reading-steps { position: relative; margin-top: -10px; }
-          .article-reading-step { min-height: 66vh; pointer-events: none; }
-          .article-reading-step:last-child { min-height: 42vh; }
-          @media (max-width: 600px) {
-            .article-reading-experience { margin: 0 0 28px; }
-            .article-reading-stage { top: 76px; min-height: min(62vh, 540px); padding: 10px 0; }
-            .article-reading-card { min-height: 235px; max-height: min(62vh, 540px); padding: 22px 19px 24px; border-radius: 17px; }
-            .article-reading-kicker { margin-bottom: 15px; font-size: .6rem; }
-            .article-reading-copy { max-height: calc(min(62vh, 540px) - 100px); }
-            .article-reading-step { min-height: 68vh; }
-            .article-reading-step:last-child { min-height: 35vh; }
+          .article-body {
+            counter-reset: reading-card;
+            white-space: normal;
           }
-          @media (prefers-reduced-motion: reduce) { .article-reading-copy p { transition: none; } }
+          .article-body .article-paragraph-card {
+            counter-increment: reading-card;
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            margin: 0 0 clamp(22px, 4.5vw, 34px);
+            padding: clamp(23px, 4.5vw, 38px) clamp(21px, 4.5vw, 38px);
+            border: 1px solid rgba(145, 166, 205, .22);
+            border-radius: 21px;
+            background:
+              radial-gradient(ellipse at 8% 0%, rgba(125, 151, 210, .105), transparent 56%),
+              linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+            box-shadow:
+              0 18px 48px rgba(0,0,0,.13),
+              inset 0 1px 0 rgba(255,255,255,.055);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            opacity: 0;
+            transform: translate3d(0, 34px, 0) scale(.982);
+            filter: blur(3px);
+            transition:
+              opacity 820ms ease,
+              transform 900ms cubic-bezier(.18,.72,.22,1),
+              filter 820ms ease,
+              border-color 820ms ease,
+              box-shadow 820ms ease;
+            will-change: opacity, transform, filter;
+          }
+          .article-body .article-paragraph-card::before {
+            content: "THOUGHT  /  " counter(reading-card, decimal-leading-zero);
+            display: block;
+            margin: 0 0 17px;
+            color: var(--muted, #9aa6bd);
+            font: 600 .65rem/1.2 system-ui, sans-serif;
+            letter-spacing: .19em;
+            opacity: .78;
+          }
+          .article-body .article-paragraph-card::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            width: 190px;
+            height: 190px;
+            top: -125px;
+            right: -75px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(143,169,226,.15), transparent 70%);
+            pointer-events: none;
+          }
+          .article-body .article-paragraph-card p {
+            margin: 0;
+            color: inherit;
+            line-height: inherit;
+            white-space: pre-wrap;
+          }
+          .article-body .article-paragraph-card:first-child p::first-letter {
+            font-family: Georgia, serif;
+            font-size: 1.22em;
+          }
+          .article-body .article-paragraph-card.is-visible {
+            opacity: 1;
+            transform: translate3d(0,0,0) scale(1);
+            filter: blur(0);
+            border-color: rgba(145, 166, 205, .32);
+            box-shadow:
+              0 22px 58px rgba(0,0,0,.17),
+              inset 0 1px 0 rgba(255,255,255,.075);
+            will-change: auto;
+          }
+          @media (max-width: 600px) {
+            .article-body .article-paragraph-card {
+              border-radius: 17px;
+              padding: 22px 19px 24px;
+              margin-bottom: 21px;
+            }
+            .article-body .article-paragraph-card::before {
+              margin-bottom: 13px;
+              font-size: .6rem;
+            }
+          }
+          @media (prefers-reduced-motion: reduce) {
+            .article-body .article-paragraph-card {
+              opacity: 1;
+              transform: none;
+              filter: none;
+              transition: none;
+              will-change: auto;
+            }
+          }
         `;
         document.head.append(style);
       }
 
       const paragraphs = source.split(/\n[ \t]*\n+/).map(part => part.trim()).filter(Boolean);
-      const experience = document.createElement('div');
-      experience.className = 'article-reading-experience';
-      const stage = document.createElement('div');
-      stage.className = 'article-reading-stage';
-      const card = document.createElement('section');
-      card.className = 'article-reading-card';
-      card.setAttribute('aria-label', 'Current article paragraph');
-      const kicker = document.createElement('div');
-      kicker.className = 'article-reading-kicker';
-      const label = document.createElement('span');
-      label.textContent = 'THOUGHT / 01';
-      const count = document.createElement('span');
-      count.textContent = '01 / ' + String(paragraphs.length).padStart(2, '0');
-      kicker.append(label, count);
-      const copy = document.createElement('div');
-      copy.className = 'article-reading-copy';
-      const paragraph = document.createElement('p');
-      paragraph.textContent = paragraphs[0];
-      paragraph.setAttribute('aria-live', 'polite');
-      copy.append(paragraph);
-      card.append(kicker, copy);
-      stage.append(card);
+      const supportsReveal = 'IntersectionObserver' in window &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-      const steps = document.createElement('div');
-      steps.className = 'article-reading-steps';
-      const sentinels = paragraphs.map((text, index) => {
-        const step = document.createElement('div');
-        step.className = 'article-reading-step';
-        step.setAttribute('aria-hidden', 'true');
-        step.dataset.paragraphIndex = String(index);
-        steps.append(step);
-        return step;
-      });
-      experience.append(stage, steps);
-      host.append(experience);
-
-      let activeIndex = 0;
-      let swapSequence = 0;
-      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const showParagraph = index => {
-        const next = Math.max(0, Math.min(paragraphs.length - 1, index));
-        if (next === activeIndex && paragraph.textContent === paragraphs[next]) return;
-        activeIndex = next;
-        count.textContent = String(next + 1).padStart(2, '0') + ' / ' + String(paragraphs.length).padStart(2, '0');
-        label.textContent = 'THOUGHT / ' + String(next + 1).padStart(2, '0');
-        const ticket = ++swapSequence;
-        window.clearTimeout(paragraphSwapTimer);
-        if (reducedMotion) { paragraph.textContent = paragraphs[next]; return; }
-        paragraph.classList.add('is-changing');
-        paragraphSwapTimer = window.setTimeout(() => {
-          if (ticket !== swapSequence) return;
-          paragraph.textContent = paragraphs[next];
-          requestAnimationFrame(() => { if (ticket === swapSequence) paragraph.classList.remove('is-changing'); });
-        }, 230);
-      };
-
-      if ('IntersectionObserver' in window && !reducedMotion) {
+      if (supportsReveal) {
         paragraphRevealObserver = new IntersectionObserver(entries => {
-          const visible = entries.filter(entry => entry.isIntersecting)
-            .sort((a, b) => Math.abs(a.boundingClientRect.top) - Math.abs(b.boundingClientRect.top));
-          if (visible.length) showParagraph(Number(visible[0].target.dataset.paragraphIndex));
-        }, { root: null, rootMargin: '-43% 0px -43% 0px', threshold: 0 });
-        sentinels.forEach(step => paragraphRevealObserver.observe(step));
-      } else {
-        const updateFromScroll = () => {
-          const marker = window.innerHeight * .5;
-          let nearest = 0, distance = Infinity;
-          sentinels.forEach((step, index) => {
-            const d = Math.abs(step.getBoundingClientRect().top - marker);
-            if (d < distance) { distance = d; nearest = index; }
-          });
-          showParagraph(nearest);
-        };
-        window.addEventListener('scroll', updateFromScroll, { passive: true });
-        window.addEventListener('resize', updateFromScroll);
-        paragraphRevealObserver = { disconnect: () => {
-          window.removeEventListener('scroll', updateFromScroll);
-          window.removeEventListener('resize', updateFromScroll);
-        }};
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('is-visible');
+            paragraphRevealObserver?.unobserve(entry.target);
+          }
+        }, {
+          root: null,
+          rootMargin: '0px 0px -14% 0px',
+          threshold: 0.08
+        });
+      }
+
+      for (const paragraph of paragraphs) {
+        const card = document.createElement('section');
+        card.className = 'article-paragraph-card';
+        const element = document.createElement('p');
+        element.className = 'article-paragraph';
+        element.textContent = paragraph;
+        card.append(element);
+        host.append(card);
+        if (paragraphRevealObserver) paragraphRevealObserver.observe(card);
+        else card.classList.add('is-visible');
       }
     }
 
