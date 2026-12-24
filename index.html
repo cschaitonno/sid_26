@@ -871,6 +871,17 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 .universe-note{display:flex;gap:9px;align-items:flex-start;margin-top:25px;padding-top:15px;border-top:1px solid var(--line)}
 .universe-note-dot{flex:0 0 7px;width:7px;height:7px;margin-top:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
 .universe-note p{margin:0;color:var(--muted);font-size:.72rem;line-height:1.6}
+.universe-topic-detail{margin-top:13px;color:var(--ink);font-family:Georgia,serif;font-size:1.12rem;line-height:1.35}
+.universe-topic-detail small{display:block;margin-top:7px;color:var(--muted);font-family:inherit;font-size:.75rem;line-height:1.6}
+.universe-clear-topic{margin-top:10px;padding:6px 0;border:0;background:transparent;color:var(--accent);font:600 .68rem inherit;cursor:pointer}
+.universe-node[data-kind="concept"]{border-color:color-mix(in srgb,#d8b77b 55%,var(--line));background:color-mix(in srgb,var(--bg) 91%,#d8b77b)}
+.universe-node[data-kind="concept"] .universe-node-dot{background:#d8b77b;box-shadow:0 0 13px #d8b77b}
+.universe-node[data-kind="concept"].is-selected{border-color:#e8c98d;background:color-mix(in srgb,#d8b77b 18%,var(--bg));box-shadow:0 0 25px #d8b77b44}
+.universe-node[data-kind="article"]{border-color:color-mix(in srgb,var(--accent) 62%,var(--line));background:color-mix(in srgb,var(--accent) 12%,var(--bg))}
+.universe-node[data-kind="article"] .universe-node-dot{background:var(--accent);box-shadow:0 0 13px var(--accent)}
+.universe-lines line.universe-article-link{stroke:color-mix(in srgb,var(--accent) 78%,transparent);stroke-width:1.6;stroke-dasharray:2 5;opacity:.82}
+.universe-lines line.universe-concept-link{stroke:#d8b77b;stroke-width:1.25;stroke-dasharray:3 6;opacity:.7}
+
 .universe-foot{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:20px 0 4px;color:var(--muted);font-size:.6rem;font-weight:800;letter-spacing:.15em}
 .universe-foot button{border:0;background:transparent;color:var(--accent);font-family:inherit;font-size:.7rem;font-weight:700;cursor:pointer}
 body.universe-open{overflow:hidden}
@@ -886,6 +897,8 @@ body.universe-open{overflow:hidden}
  .universe-map{min-height:410px;height:410px}
  .universe-node{max-width:145px;padding:6px 8px 6px 6px;font-size:.62rem}
  .universe-aside{padding:15px}
+ .universe-topic-detail{font-size:1rem}
+ .universe-node[data-kind="concept"]{max-width:132px}
  .universe-recent{grid-template-columns:1fr 1fr;gap:5px 12px}
  .universe-recent button{padding:8px 0}
  .universe-recent button strong{font-size:.8rem}
@@ -1033,9 +1046,11 @@ body.universe-open{overflow:hidden}
           <div class="universe-legend"><span><i class="legend-mint"></i> Reflections</span><span><i class="legend-gold"></i> Projects & explorations</span><span class="universe-gesture">Drag-free · Tap to explore</span></div>
         </div>
         <aside class="universe-aside">
-          <span class="universe-aside-kicker">RECENTLY ADDED</span>
+          <span class="universe-aside-kicker" id="universe-aside-kicker">CONNECTED IDEAS</span>
+          <div class="universe-topic-detail" id="universe-topic-detail">Select a topic star to discover which published ideas explore it.</div>
+          <button type="button" class="universe-clear-topic" id="universe-clear-topic" hidden>Clear topic selection ×</button>
           <div id="universe-recent" class="universe-recent"><p class="universe-empty">The stars are waiting for published ideas.</p></div>
-          <div class="universe-note"><span class="universe-note-dot"></span><p>Every published thought adds another point to this growing map.</p></div>
+          <div class="universe-note"><span class="universe-note-dot"></span><p id="universe-note-copy">Connections are built from the subjects and language of your actual writing.</p></div>
         </aside>
       </div>
       <footer class="universe-foot"><span>THINK · CONNECT · DISCOVER</span><button type="button" data-close-universe>Return to the constellation ↗</button></footer>
@@ -1063,7 +1078,7 @@ body.universe-open{overflow:hidden}
 </footer>
 <script src="living-background.js" defer></script>
 <script>
-/* Interactive idea universe — populated only from real published journal entries. */
+/* Subject-aware idea universe: concepts are extracted from the actual published writing. */
 (()=>{
  const modal=document.getElementById('idea-universe');
  const map=document.getElementById('universe-map');
@@ -1071,17 +1086,44 @@ body.universe-open{overflow:hidden}
  const recent=document.getElementById('universe-recent');
  const filters=document.getElementById('universe-filters');
  const count=document.getElementById('universe-count');
+ const detail=document.getElementById('universe-topic-detail');
+ const kicker=document.getElementById('universe-aside-kicker');
+ const note=document.getElementById('universe-note-copy');
+ const clearTopic=document.getElementById('universe-clear-topic');
  if(!modal||!map||!lines||!recent||!filters)return;
- let posts=[],activeFilter='all',lastFocus=null;
+ let posts=[],activeFilter='all',selectedConcept=null,lastFocus=null;
  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const slug=s=>String(s||'Other').trim()||'Other';
  const categories=()=>[...new Set(posts.map(p=>slug(p.category)))];
  const colors=cat=>/project|build|experiment/i.test(cat)?'gold':'mint';
- const positions=[
-  [15,23],[37,15],[63,19],[84,29],[75,53],[57,70],[34,75],[14,57],
-  [28,42],[49,37],[69,84],[88,72],[45,88],[8,83],[91,13],[52,9],
-  [23,91],[79,9],[10,39],[94,48]
+ const conceptLibrary=[
+  {id:'child-autonomy',label:'Child autonomy',description:'How much room a young person has to understand options and shape their own future.',terms:['child','children','childhood','boy','young','maturity','raised','upbringing']},
+  {id:'family-expectations',label:'Family expectations',description:'The influence of parental hopes, family pressure and the need for acceptance.',terms:['family','families','mother','parents','parent','household','expectation','wanted','humiliation','acceptance']},
+  {id:'religious-influence',label:'Religious influence',description:'How religious teachings, communities and authorities shape beliefs and life choices.',terms:['religion','religious','iskcon','gurukul','brahmachari','celibacy','devotee','belief']},
+  {id:'freedom-of-choice',label:'Freedom of choice',description:'The difference between choosing a path freely and feeling that no alternative is allowed.',terms:['choice','choose','choosing','decide','decision','freedom','alternative','alternatives','future','option']},
+  {id:'independent-identity',label:'Independent identity',description:'Becoming a person with values and convictions that can differ from those inherited in childhood.',terms:['independent','independence','identity','become','development','opinions','values','person']},
+  {id:'institutional-accountability',label:'Institutional accountability',description:'Safeguards, oversight and responsibility when organisations exercise influence over children.',terms:['institution','institutions','allegations','abuse','accountability','oversight','protection','organisation','organisations','controversies']},
+  {id:'critical-thinking',label:'Critical thinking',description:'Questioning inherited ideas, examining evidence and deciding what one genuinely believes.',terms:['question','questioning','questions','examine','examining','critically','beliefs','reason','accept','accepted','understand']}
  ];
+ const stopWords=new Set('about above after again against all also am an and any are as at be because been before being between both but by can cannot could did do does doing down during each even every few for from further had has have having he her here hers herself him himself his how i if in into is it its itself just may me might more most my myself neither no nor not of off on once only or other our ours ourselves out over own same she should so some such than that the their theirs them themselves then there these they this those through to too under until up very was we were what when where which while who whom why will with would you your yours yourself yourselves'.split(' '));
+ const tokenSet=post=>new Set((String(post.title||'')+' '+String(post.body||'')).toLowerCase().match(/[a-z]{4,}/g)?.filter(w=>!stopWords.has(w))||[]);
+ const extractConcepts=post=>{
+  const source=(String(post.title||'')+' '+String(post.body||'')).toLowerCase();
+  return conceptLibrary.map(concept=>{
+   const matched=concept.terms.filter(term=>new RegExp('(^|[^a-z])'+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z]|$)','i').test(source));
+   return {...concept,matched,score:matched.length};
+  }).filter(concept=>concept.score>=2);
+ };
+ const overlap=(a,b)=>{
+  const A=tokenSet(a),B=tokenSet(b);if(!A.size||!B.size)return 0;
+  let shared=0;for(const word of A)if(B.has(word))shared++;
+  return shared/(A.size+B.size-shared);
+ };
+ const relatedScore=(a,b)=>{
+  const shared=a.concepts.filter(c=>b.concepts.some(d=>d.id===c.id)).length;
+  return shared*3+overlap(a,b)*4;
+ };
+ posts=posts.map(post=>({...post,concepts:extractConcepts(post)}));
  function open(){
   lastFocus=document.activeElement;modal.hidden=false;document.body.classList.add('universe-open');
   render();modal.querySelector('[data-close-universe]')?.focus();
@@ -1094,92 +1136,110 @@ body.universe-open{overflow:hidden}
   const cats=categories();
   filters.replaceChildren();
   [['all','All ideas'],...cats.map(c=>[c,c])].forEach(([key,label])=>{
-   const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.universeFilter=key;
-   b.classList.toggle('is-active',activeFilter===key);
-   b.addEventListener('click',()=>{activeFilter=key;render()});
-   filters.append(b);
+   const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.universeFilter=key;
+   button.classList.toggle('is-active',activeFilter===key);
+   button.addEventListener('click',()=>{activeFilter=key;selectedConcept=null;render()});
+   filters.append(button);
   });
-  const visible=posts.filter(p=>activeFilter==='all'||slug(p.category)===activeFilter);
-  count.textContent=posts.length+' published '+(posts.length===1?'idea':'ideas');
-  map.querySelectorAll('.universe-node').forEach(n=>n.remove());
-  lines.replaceChildren();
+  const categoryPosts=posts.filter(post=>activeFilter==='all'||slug(post.category)===activeFilter);
+  const visible=selectedConcept?categoryPosts.filter(post=>post.concepts.some(c=>c.id===selectedConcept)):categoryPosts;
+  const conceptCounts=conceptLibrary.map(concept=>({...concept,connected:categoryPosts.filter(post=>post.concepts.some(c=>c.id===concept.id))})).filter(concept=>concept.connected.length);
+  count.textContent=selectedConcept?visible.length+' connected '+(visible.length===1?'idea':'ideas'):posts.length+' published '+(posts.length===1?'idea':'ideas');
+  map.querySelectorAll('.universe-node').forEach(node=>node.remove());lines.replaceChildren();
   const ns='http://www.w3.org/2000/svg';
-  const byCategory=new Map();
-  visible.forEach((post,i)=>{
-   const cat=slug(post.category);if(!byCategory.has(cat))byCategory.set(cat,[]);
-   byCategory.get(cat).push({post,index:i});
-  });
   const anchors=[
-   {id:'thinking',label:'Thinking',sub:'Ideas & journal',x:18,y:22,view:'thoughts',tone:'mint'},
-   {id:'learning',label:'Learning',sub:'About & growth',x:80,y:22,view:'about',tone:'gold'},
-   {id:'building',label:'Building',sub:'Projects & experiments',x:80,y:78,view:'projects',tone:'mint'},
-   {id:'exploring',label:'Exploring',sub:'Visitor conversations',x:18,y:78,view:'guestbook',tone:'gold'}
+   {id:'thinking',label:'Thinking',sub:'Ideas & journal',x:12,y:12,view:'thoughts',tone:'mint'},
+   {id:'learning',label:'Learning',sub:'About & growth',x:88,y:12,view:'about',tone:'gold'},
+   {id:'building',label:'Building',sub:'Projects & experiments',x:88,y:88,view:'projects',tone:'mint'},
+   {id:'exploring',label:'Exploring',sub:'Visitor conversations',x:12,y:88,view:'guestbook',tone:'gold'}
   ];
-  const addLine=(x1,y1,x2,y2,opacity='')=>{
+  const addLine=(x1,y1,x2,y2,kind)=>{
    const line=document.createElementNS(ns,'line');
    line.setAttribute('x1',x1*10);line.setAttribute('y1',y1*5.6);
    line.setAttribute('x2',x2*10);line.setAttribute('y2',y2*5.6);
-   if(opacity)line.style.opacity=opacity;
-   lines.append(line);
+   line.setAttribute('class',kind);lines.append(line);
   };
-  // The four permanent territories keep the map meaningful even with one article.
-  for(let i=0;i<anchors.length;i++){
-   const current=anchors[i],next=anchors[(i+1)%anchors.length];
-   addLine(current.x,current.y,next.x,next.y,'.42');
-  }
-  const addNode=(label,x,y,tone,kind,activate,sub='')=>{
+  const addNode=(label,x,y,tone,kind,activate,sub='',selected=false)=>{
    const button=document.createElement('button');button.type='button';button.className='universe-node';
    button.dataset.tone=tone;button.dataset.kind=kind;button.style.left=x+'%';button.style.top=y+'%';
+   if(selected)button.classList.add('is-selected');
    button.innerHTML='<span class="universe-node-dot"></span><span class="universe-node-label">'+esc(label)+'</span>';
    button.setAttribute('aria-label',sub?label+' — '+sub:label);
-   button.addEventListener('click',activate);map.append(button);
+   button.addEventListener('click',activate);map.append(button);return button;
   };
   anchors.forEach(anchor=>addNode(anchor.label,anchor.x,anchor.y,anchor.tone,'anchor',()=>{close();window.showView?.(anchor.view)},anchor.sub));
-  const clusterFor=cat=>{
-   if(/project|build|experiment|creation/i.test(cat))return anchors[2];
-   if(/learn|skill|study|education/i.test(cat))return anchors[1];
-   if(/philosophy|thought|idea|reflection|journal|writing/i.test(cat))return anchors[0];
-   return anchors[3];
-  };
-  for(const [cat,items] of byCategory){
-   const anchor=clusterFor(cat);
-   items.forEach(({post},j)=>{
-    const angle=(j/Math.max(items.length,1))*Math.PI*2-.65;
-    const radius=items.length===1?15:Math.min(23,12+items.length*.8);
-    const x=Math.max(8,Math.min(92,anchor.x+Math.cos(angle)*radius));
-    const y=Math.max(9,Math.min(91,anchor.y+Math.sin(angle)*radius*0.72));
-    addLine(anchor.x,anchor.y,x,y,'.7');
-    addNode(post.title,x,y,colors(cat),'article',()=>openPost(post.id),cat);
+  const mobile=window.matchMedia('(max-width:760px)').matches;
+  const conceptPositions=mobile?[[50,18],[76,30],[76,50],[76,70],[50,82],[24,70],[24,30]]:[[50,18],[76,29],[84,50],[76,71],[50,82],[24,71],[16,50]];
+  const conceptMap=new Map();
+  conceptCounts.forEach((concept,index)=>{
+   const [x,y]=conceptPositions[index%conceptPositions.length];conceptMap.set(concept.id,{...concept,x,y});
+  });
+  const graphHeight=Math.max(450,300+visible.length*58);
+  map.style.height=graphHeight+'px';map.style.minHeight=graphHeight+'px';
+  const articlePositions=visible.map((post,index)=>{
+   const spacing=58/graphHeight*100;
+   return {x:50,y:50+(index-(visible.length-1)/2)*spacing};
+  });
+  // Concept-to-article links are grounded in matching language from each article.
+  visible.forEach((post,index)=>{
+   const point=articlePositions[index];
+   post.concepts.forEach(concept=>{
+    const topic=conceptMap.get(concept.id);if(topic)addLine(topic.x,topic.y,point.x,point.y,'universe-concept-link');
    });
+  });
+  // Articles also connect directly when they share several extracted concepts or meaningful vocabulary.
+  for(let i=0;i<visible.length;i++)for(let j=i+1;j<visible.length;j++){
+   const shared=visible[i].concepts.filter(c=>visible[j].concepts.some(d=>d.id===c.id)).length;
+   if(shared>=2||overlap(visible[i],visible[j])>=.12){
+    addLine(articlePositions[i].x,articlePositions[i].y,articlePositions[j].x,articlePositions[j].y,'universe-article-link');
+   }
   }
+  conceptCounts.forEach(concept=>{
+   const point=conceptMap.get(concept.id);if(!point)return;
+   addNode(concept.label,point.x,point.y,'gold','concept',()=>{
+    selectedConcept=selectedConcept===concept.id?null:concept.id;render();
+   },concept.description,selectedConcept===concept.id);
+  });
+  visible.forEach((post,index)=>{
+   const point=articlePositions[index];
+   addNode(post.title,point.x,point.y,colors(slug(post.category)),'article',()=>openPost(post.id),slug(post.category));
+  });
+  const selected=conceptLibrary.find(c=>c.id===selectedConcept);
+  if(detail)detail.innerHTML=selected?'<strong>'+esc(selected.label)+'</strong><small>'+esc(selected.description)+'</small>':'Explore a subject to see which published ideas share it.';
+  if(kicker)kicker.textContent=selected?'SUBJECT CONNECTIONS':'EXPLORE A CONCEPT';
+  if(clearTopic)clearTopic.hidden=!selected;
+  if(note)note.textContent=selected?'These articles are connected because their actual text discusses this subject.':'Concepts are identified from the subjects and language of your published writing.';
   recent.replaceChildren();
-  visible.slice(0,8).forEach(post=>{
+  const list=selected?visible:categoryPosts;
+  list.slice(0,8).forEach(post=>{
    const button=document.createElement('button');button.type='button';
-   button.innerHTML='<strong>'+esc(post.title)+'</strong><small>'+esc(slug(post.category))+'</small>';
+   button.innerHTML='<strong>'+esc(post.title)+'</strong><small>'+esc(selected?slug(post.category):slug(post.category)+' · '+post.concepts.length+' shared subjects')+'</small>';
    button.addEventListener('click',()=>openPost(post.id));recent.append(button);
   });
-  if(!visible.length){
+  if(!list.length){
    const empty=document.createElement('p');empty.className='universe-empty';
-   empty.textContent=posts.length?'No ideas in this category yet.':'Published ideas will appear here when the journal loads.';
+   empty.textContent=posts.length?'No published ideas match this subject yet.':'Published ideas will appear here when the journal loads.';
    recent.append(empty);
   }
  }
  function openPost(id){
-  close();
-  if(typeof window.openJournalArticle==='function')window.openJournalArticle(id);
+  close();if(typeof window.openJournalArticle==='function')window.openJournalArticle(id);
   else window.dispatchEvent(new CustomEvent('sid:open-journal-article',{detail:{id}}));
  }
- function setPosts(next){posts=Array.isArray(next)?next:[];render()}
- document.querySelectorAll('[data-open-universe]').forEach(b=>b.addEventListener('click',open));
- modal.querySelectorAll('[data-close-universe]').forEach(b=>b.addEventListener('click',close));
- modal.addEventListener('click',e=>{if(e.target===modal)close()});
- document.addEventListener('keydown',e=>{if(!modal.hidden&&e.key==='Escape')close()});
- window.addEventListener('sid:journal-ready',e=>setPosts(e.detail?.posts||[]));
- window.addEventListener('sid:open-journal-article',e=>{
-  const tryOpen=()=>{if(typeof window.openJournalArticle==='function')window.openJournalArticle(e.detail?.id);else setTimeout(tryOpen,120)};
+ function setPosts(next){
+  posts=(Array.isArray(next)?next:[]).map(post=>({...post,concepts:extractConcepts(post)}));
+  selectedConcept=null;render();
+ }
+ document.querySelectorAll('[data-open-universe]').forEach(button=>button.addEventListener('click',open));
+ modal.querySelectorAll('[data-close-universe]').forEach(button=>button.addEventListener('click',close));
+ modal.addEventListener('click',event=>{if(event.target===modal)close()});
+ clearTopic?.addEventListener('click',()=>{selectedConcept=null;render()});
+ document.addEventListener('keydown',event=>{if(!modal.hidden&&event.key==='Escape')close()});
+ window.addEventListener('sid:journal-ready',event=>setPosts(event.detail?.posts||[]));
+ window.addEventListener('sid:open-journal-article',event=>{
+  const tryOpen=()=>{if(typeof window.openJournalArticle==='function')window.openJournalArticle(event.detail?.id);else setTimeout(tryOpen,120)};
   tryOpen();
  });
- window.addEventListener('sid:journal-ready',()=>{if(!modal.hidden)render()});
  setPosts(window.SID_JOURNAL_POSTS||[]);
 })();
 </script>
