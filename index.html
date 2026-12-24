@@ -711,8 +711,10 @@ body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
 
 
 /* Continuous generative artwork across the entire website */
-/* Keep the artwork above the page background but below every readable section. */
-#global-constellation-art{position:fixed;inset:0;left:0;top:0;width:100vw;height:100vh;display:block;z-index:0;pointer-events:none;opacity:.88;mix-blend-mode:normal;}
+/* Keep the artwork above the root background but below readable page content. */
+html{background:var(--bg)}
+body{background:transparent!important}
+#global-constellation-art{position:fixed;inset:0;left:0;top:0;width:100vw;height:100vh;display:block;z-index:0;pointer-events:none;opacity:.88;mix-blend-mode:normal;background:transparent;}
 body{position:relative}
 header{z-index:20}
 main,.site-footer{position:relative;z-index:1}
