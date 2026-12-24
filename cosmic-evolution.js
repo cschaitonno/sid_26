@@ -237,8 +237,8 @@
     }
     const motion = !state.reduced;
     const elapsed = motion ? (now - state.start) / 1000 : 112;
-    const cycle = 156;
-    const phase = (elapsed % cycle) / cycle;
+    const cycle = 170;
+    const phase = Math.min(1, elapsed / cycle);
     state.last = now;
 
     ctx.clearRect(0, 0, state.width, state.height);
