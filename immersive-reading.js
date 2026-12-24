@@ -154,7 +154,8 @@ export function renderImmersiveArticle(host, rawBody, post = {}) {
     steps.forEach(step => observer.observe(step));
     activate(0);
   } else {
-    paragraphs.forEach((paragraph, index) => {
+    experience.remove();
+    paragraphs.forEach(paragraph => {
       const p = document.createElement('p');
       p.textContent = paragraph;
       p.style.margin = '0 0 1.6em';
