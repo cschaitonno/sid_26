@@ -626,15 +626,14 @@ body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
 /* Interactive constellation: a quiet map of the ideas behind this site */
 #home{position:relative;isolation:isolate;overflow:hidden}
 .constellation-layer{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:.92}
-#constellation-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:auto;cursor:crosshair}
+#constellation-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .constellation-caption{position:absolute;top:22px;right:2px;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.58rem;font-weight:800;letter-spacing:.17em;opacity:.75}
 .constellation-caption-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
 .constellation-links{position:absolute;right:2px;top:54px;display:flex;flex-direction:column;align-items:flex-end;gap:9px;pointer-events:auto}
-.constellation-links button{display:inline-flex;align-items:center;gap:8px;padding:4px 0;border:0;background:transparent;color:var(--muted);font:700 .67rem/1.2 inherit;letter-spacing:.04em;cursor:pointer;opacity:.72;transition:color .2s ease,opacity .2s ease,transform .2s ease}
+.constellation-links button{display:inline-flex;align-items:center;gap:8px;padding:4px 0;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:.67rem;line-height:1.2;font-weight:700;letter-spacing:.04em;cursor:pointer;opacity:.72;transition:color .2s ease,opacity .2s ease,transform .2s ease}
 .constellation-links button:hover,.constellation-links button:focus-visible{color:var(--accent);opacity:1;transform:translateX(-4px)}
 .constellation-links button i{width:5px;height:5px;border:1px solid var(--accent);border-radius:50%;box-shadow:0 0 8px color-mix(in srgb,var(--accent) 45%,transparent)}
-#home>.hero,#home>.home-block,#home>.closing-note{position:relative;z-index:1;pointer-events:none}
-#home>.hero button,#home>.hero a,#home>.home-block button,#home>.home-block a,#home>.closing-note a{pointer-events:auto}
+#home>.hero,#home>.home-block,#home>.closing-note{position:relative;z-index:1}
 #home>.hero .hero-art{background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(3px)}
 #home>.hero>div{position:relative}
 #home>.hero h1{text-shadow:0 2px 20px color-mix(in srgb,var(--bg) 65%,transparent)}
@@ -1042,9 +1041,10 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
   if(!reduced)raf=requestAnimationFrame(draw);
  }
  function setPointer(e){const rect=canvas.getBoundingClientRect();pointer.x=e.clientX-rect.left;pointer.y=e.clientY-rect.top;pointer.active=true;if(reduced)draw(performance.now())}
- canvas.addEventListener('pointermove',setPointer,{passive:true});
- canvas.addEventListener('pointerleave',()=>{pointer.active=false;if(reduced)draw(performance.now())});
- canvas.addEventListener('click',e=>{
+ home.addEventListener('pointermove',setPointer,{passive:true});
+ home.addEventListener('pointerleave',()=>{pointer.active=false;if(reduced)draw(performance.now())});
+ home.addEventListener('click',e=>{
+  if(e.target.closest('a,button,input,textarea,select'))return;
   const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
   const hit=points.find(p=>Math.hypot(x-p.x*width,y-p.y*height)<23);
   if(hit&&typeof window.showView==='function')window.showView(hit.view);
