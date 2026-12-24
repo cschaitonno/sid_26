@@ -100,6 +100,7 @@ function initDiscoveryCollection() {
   if (!grid || !count || !bar) return;
 
   const found = loadProgress();
+  const expanded = new Set();
 
   function save() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...found])); } catch {}
@@ -108,8 +109,8 @@ function initDiscoveryCollection() {
   function updateProgress() {
     count.textContent = found.size + ' of ' + discoveries.length + ' discovered';
     bar.style.width = (found.size / discoveries.length * 100) + '%';
-    bar.setAttribute('aria-valuenow', String(found.size));
-    bar.setAttribute('aria-valuemax', String(discoveries.length));
+    bar.parentElement.setAttribute('aria-valuenow', String(found.size));
+    bar.parentElement.setAttribute('aria-valuemax', String(discoveries.length));
   }
 
   function render() {
@@ -118,7 +119,7 @@ function initDiscoveryCollection() {
       const isFound = found.has(item.id);
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = 'discovery-card' + (isFound ? ' is-found' : '');
+      card.className = 'discovery-card' + (isFound ? ' is-found' : '') + (expanded.has(item.id) ? ' is-expanded' : '');
       card.dataset.discovery = item.id;
       card.setAttribute('aria-expanded', String(isFound));
       card.innerHTML = '<span class="discovery-card-top"><span class="discovery-index">0' + (index + 1) + '</span><span class="discovery-state">' + (isFound ? 'DISCOVERED' : 'HIDDEN') + '</span></span>';
@@ -141,15 +142,16 @@ function initDiscoveryCollection() {
       card.addEventListener('click', () => {
         if (!found.has(item.id)) {
           found.add(item.id);
+          expanded.add(item.id);
           save();
           render();
           updateProgress();
-          const opened = grid.querySelector('[data-discovery="' + item.id + '"]');
-          opened?.focus();
+          grid.querySelector('[data-discovery="' + item.id + '"]')?.focus();
         } else {
-          card.classList.toggle('is-expanded');
-          const detail = card.querySelector('.discovery-reveal');
-          detail?.classList.toggle('is-expanded');
+          if (expanded.has(item.id)) expanded.delete(item.id);
+          else expanded.add(item.id);
+          render();
+          grid.querySelector('[data-discovery="' + item.id + '"]')?.focus();
         }
       });
       grid.append(card);
@@ -159,6 +161,7 @@ function initDiscoveryCollection() {
 
   reset?.addEventListener('click', () => {
     found.clear();
+    expanded.clear();
     save();
     render();
   });
