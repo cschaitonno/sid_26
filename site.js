@@ -286,7 +286,7 @@ if (ready) {
     let paragraphSwapTimer = 0;
 
     function renderArticleBody(host, rawBody) {
-      const source = String(rawBody || '').replace(/\\r\\n?/g, '\\n').trim();
+      const source = String(rawBody || '').replace(/\r\n?/g, '\n').trim();
       host.replaceChildren();
       paragraphRevealObserver?.disconnect();
       paragraphRevealObserver = null;
@@ -323,7 +323,7 @@ if (ready) {
         document.head.append(style);
       }
 
-      const paragraphs = source.split(/\\n[ \\t]*\\n+/).map(part => part.trim()).filter(Boolean);
+      const paragraphs = source.split(/\n[ \t]*\n+/).map(part => part.trim()).filter(Boolean);
       const experience = document.createElement('div');
       experience.className = 'article-reading-experience';
       const stage = document.createElement('div');
