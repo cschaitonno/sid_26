@@ -726,6 +726,9 @@ main,.site-footer{position:relative;z-index:1}
 @media(max-width:760px){#global-constellation-art{opacity:.9}}
 @media(prefers-reduced-motion:reduce){#global-constellation-art{opacity:.78}}
 
+
+/* Remove the decorative atom/orbit graphic; keep the cosmic background animation. */
+.home .hero-art:before,.home .hero-art:after,.home .orbit-core{display:none!important;animation:none!important}
 </style>
 <style>
 /* Journal engagement */
@@ -1700,6 +1703,6 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
 })();
 </script>
 
-<script src="cosmic-evolution.js?v=20261224-cosmic-v3"></script>
+<script src="cosmic-evolution.js?v=20261224-cosmic-v4"></script>
 
 </body></html>
