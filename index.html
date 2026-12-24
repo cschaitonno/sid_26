@@ -645,7 +645,41 @@ body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
 }
 @media(prefers-reduced-motion:reduce){.constellation-links button{transition:none}}
 
-</style>
+
+/* Discovery collection: a quiet, reversible addition to the existing journal */
+.discovery-page{max-width:1080px}
+.discovery-page>h1{font-size:clamp(3.1rem,7vw,5.4rem);line-height:.98;letter-spacing:-.075em;margin:18px 0 20px}
+.discovery-page>h1 em{font-style:italic;color:var(--accent)}
+.discovery-page>.page-lead{max-width:690px;line-height:1.85}
+.discovery-progress-panel{display:grid;grid-template-columns:1fr auto;gap:13px 20px;align-items:center;margin:34px 0 22px;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:0 12px 32px #17251e09}
+.discovery-progress-copy{display:flex;flex-direction:column;gap:3px}
+.discovery-progress-copy span{font-size:.66rem;letter-spacing:.17em;font-weight:800;color:var(--accent)}
+.discovery-progress-copy strong{font-size:1.05rem}
+.discovery-progress-track{grid-column:1/-1;height:7px;border-radius:99px;background:var(--soft);overflow:hidden}
+.discovery-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .45s ease}
+.discovery-reset{border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:transparent;color:var(--muted);font-size:.75rem;cursor:pointer}
+.discovery-reset:hover{border-color:var(--accent);color:var(--accent-dark)}
+.discovery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.discovery-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:250px;padding:22px;text-align:left;color:var(--ink);background:linear-gradient(150deg,var(--paper),color-mix(in srgb,var(--soft) 32%,var(--paper)));border:1px solid var(--line);border-radius:16px;cursor:pointer;overflow:hidden;transition:transform .22s,border-color .22s,box-shadow .22s}
+.discovery-card:before{content:"";position:absolute;width:160px;height:160px;right:-76px;top:-80px;border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);border-radius:50%;box-shadow:0 0 0 17px color-mix(in srgb,var(--accent) 4%,transparent),0 0 0 36px color-mix(in srgb,var(--accent) 3%,transparent);pointer-events:none}
+.discovery-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:0 18px 38px #17251e12}
+.discovery-card:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);outline-offset:3px}
+.discovery-card-top{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:24px}
+.discovery-index{font:italic 1.2rem Georgia,serif;color:var(--gold)}
+.discovery-state{font-size:.61rem;font-weight:850;letter-spacing:.15em;color:var(--muted)}
+.discovery-card.is-found .discovery-state{color:var(--accent)}
+.discovery-field{font-size:.67rem;text-transform:uppercase;letter-spacing:.13em;font-weight:800;color:var(--accent)}
+.discovery-title{font:600 1.42rem/1.22 Georgia,serif;letter-spacing:-.025em;margin:10px 0}
+.discovery-teaser{font-size:.83rem;color:var(--muted);line-height:1.65}
+.discovery-reveal{display:none;margin-top:15px;padding-top:14px;border-top:1px solid var(--line);font-size:.87rem;line-height:1.8;color:var(--ink)}
+.discovery-card.is-expanded .discovery-reveal{display:block;animation:softRise .3s both}
+.discovery-author{margin-top:auto;padding-top:20px;font-size:.72rem;font-weight:750;color:var(--accent-dark)}
+.discovery-footnote{margin:22px 0 0;color:var(--muted);font-size:.78rem;line-height:1.7}
+:root[data-theme="dark"] .discovery-card{background:linear-gradient(150deg,#1b2922,#17231d);box-shadow:0 12px 35px #0002}
+:root[data-theme="dark"] .discovery-progress-panel{background:#17231d;box-shadow:0 12px 35px #0002}
+@media(max-width:650px){.discovery-grid{grid-template-columns:1fr}.discovery-card{min-height:225px}.discovery-progress-panel{padding:17px}.discovery-page{padding-top:48px}}
+@media(prefers-reduced-motion:reduce){.discovery-card,.discovery-progress-track span{transition:none!important}}
+\n</style>
 <style>
 /* Journal engagement */
 .article-cover{display:block;width:auto;max-width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:var(--soft);border:1px solid var(--line);border-radius:10px;margin:0 auto 26px}
@@ -716,7 +750,7 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 </style>
 </head>
 <body data-view="home">
-<header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="contact">Contact</button><button data-view-link="guestbook">Guestbook</button></nav><div class="top-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle dark or light mode">☾</button></div></div></header>
+<header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="contact">Contact</button><button data-view-link="guestbook">Guestbook</button><button data-view-link="discoveries">Discover</button></nav><div class="top-actions"><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" title="Toggle dark or light mode">☾</button></div></div></header>
 <main class="wrap">
 <section class="home active" id="home">
 <div class="constellation-layer" aria-label="Interactive constellation representing sections of this website">
@@ -735,7 +769,7 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 <button class="choice" data-view-link="about"><span class="choice-number">01</span><span class="choice-copy"><strong>About me</strong><small>Background, values and direction</small></span><span class="choice-arrow">↗</span></button>
 <button class="choice" data-view-link="thoughts"><span class="choice-number">02</span><span class="choice-copy"><strong>Thoughts</strong><small>Writing, ideas and reflections</small></span><span class="choice-arrow">↗</span></button>
 <button class="choice" data-view-link="projects"><span class="choice-number">03</span><span class="choice-copy"><strong>Projects</strong><small>Things I'm learning and building</small></span><span class="choice-arrow">↗</span></button>
-<button class="choice" data-view-link="contact"><span class="choice-number">04</span><span class="choice-copy"><strong>Contact</strong><small>Find me on social platforms</small></span><span class="choice-arrow">↗</span></button>
+<button class="choice" data-view-link="contact"><span class="choice-number">04</span><span class="choice-copy"><strong>Contact</strong><small>Find me on social platforms</small></span><span class="choice-arrow">↗</span></button>\n<button class="choice discovery-choice" data-view-link="discoveries"><span class="choice-number">05</span><span class="choice-copy"><strong>Discovery collection</strong><small>Uncover ideas, thinkers and questions</small></span><span class="choice-arrow">✳</span></button>
 </div></section>
 <section class="closing-note"><span class="closing-mark" aria-hidden="true">“</span><p>Stay curious. Think independently. Build something useful.</p><div><span class="closing-line"></span><span>THE WORK IS NEVER FINISHED</span></div></section>
 </section>
@@ -748,7 +782,7 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
 <div class="principles about-principles"><div class="principle"><span class="principle-number">01</span><strong>Question confidently.</strong><span>No idea should be protected from honest examination.</span></div><div class="principle"><span class="principle-number">02</span><strong>Follow the evidence.</strong><span>Beliefs should remain open to correction.</span></div><div class="principle"><span class="principle-number">03</span><strong>Choose independence.</strong><span>Build the ability to think and act responsibly.</span></div><div class="principle"><span class="principle-number">04</span><strong>Create real value.</strong><span>Knowledge matters more when it becomes useful.</span></div></div>
 <div class="about-closing"><span class="about-closing-line"></span><p>Not a finished story. A record of becoming.</p><span class="about-closing-line"></span></div>
 </section>
-<section class="page" id="thoughts">
+<section class="page discovery-page" id="discoveries">\n  <div class="eyebrow">A small map of ideas · 06</div>\n  <h1>Discover what<br><em>moves the mind.</em></h1>\n  <p class="page-lead">A collection of thinkers, questions and perspectives. Nothing here asks you to agree. Explore, question, and keep what survives your examination.</p>\n  <div class="discovery-progress-panel"><div class="discovery-progress-copy"><span>YOUR EXPLORATION</span><strong id="discovery-count">0 discovered</strong></div><div class="discovery-progress-track" role="progressbar" aria-label="Discovery progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="discovery-progress-fill"></span></div><button id="discovery-reset" type="button" class="discovery-reset">Reset progress</button></div>\n  <div id="discovery-grid" class="discovery-grid" aria-label="Discoverable philosophical ideas"></div>\n  <p class="discovery-footnote">These are short introductions and interpretations, not quotations. Read the original works before treating any summary as the final word.</p>\n</section>\n<section class="page" id="thoughts">
 <div class="eyebrow">02 · The journal</div><h1>Thoughts &amp; ideas.</h1>
 <p class="page-lead">A growing collection of reflections, things I'm learning, and questions worth thinking about. Take your time.</p>
 <div id="thoughts-list-view">
@@ -842,7 +876,7 @@ let savedTheme='light';try{savedTheme=localStorage.getItem('sid-theme')||'light'
 themeButton.addEventListener('click',()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 document.querySelectorAll('.page').forEach(page=>{const back=document.createElement('button');back.className='back-button';back.type='button';back.innerHTML='<span aria-hidden="true">←</span> Back';back.addEventListener('click',()=>showView('home'));page.prepend(back);});
 const menu=document.getElementById('menu'),nav=document.getElementById('navlinks');
-function showView(view){const valid=['home','about','thoughts','projects','contact','guestbook'];if(!valid.includes(view))view='home';document.body.dataset.view=view;document.querySelectorAll('.home,.page').forEach(el=>el.classList.toggle('active',el.id===view));document.querySelectorAll('[data-view-link]').forEach(el=>{if(el.tagName==='BUTTON'&&el.closest('nav')){if(el.dataset.viewLink===view)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')}});nav.classList.remove('open');menu.setAttribute('aria-expanded','false');history.replaceState(null,'','#'+view);window.scrollTo({top:0,behavior:'smooth'});}
+function showView(view){const valid=['home','about','thoughts','projects','contact','guestbook','discoveries'];if(!valid.includes(view))view='home';document.body.dataset.view=view;document.querySelectorAll('.home,.page').forEach(el=>el.classList.toggle('active',el.id===view));document.querySelectorAll('[data-view-link]').forEach(el=>{if(el.tagName==='BUTTON'&&el.closest('nav')){if(el.dataset.viewLink===view)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')}});nav.classList.remove('open');menu.setAttribute('aria-expanded','false');history.replaceState(null,'','#'+view);window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('[data-view-link]').forEach(el=>el.addEventListener('click',()=>showView(el.dataset.viewLink)));
 menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
 const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initial);
