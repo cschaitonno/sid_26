@@ -498,19 +498,53 @@ if (ready) {
     const {data:posts,error:postsError}=await supabase.from('site_posts')
       .select('id,title,body,category,created_at,image_url')
       .eq('published',true).order('created_at',{ascending:false});
-    if (!postsError) {
-      journalPosts = posts || [];
-      window.dispatchEvent(new CustomEvent('sid:journal-ready',{detail:{posts:journalPosts}}));
-      renderJournal();
+
+    // Always replace the loading placeholders with a clear result. Previously a
+    // failed request was silently ignored, leaving visitors with a permanently
+    // empty journal and no indication of what had failed.
+    const showJournalMessage = (message, isError = false) => {
+      const makeMessage = () => {
+        const box = document.createElement('div');
+        box.className = isError ? 'journal-empty journal-load-error' : 'journal-empty';
+        box.textContent = message;
+        return box;
+      };
+      if (allHost) allHost.replaceChildren(makeMessage());
       if (homeHost) {
-        homeHost.replaceChildren();
-        if (journalPosts.length) homeHost.append(...journalPosts.slice(0,3).map(makePostCard));
-        else {
-          const empty = document.createElement('article'); empty.className = 'journalbox';
-          const heading = document.createElement('h3'); heading.textContent = 'A living notebook';
-          const body = document.createElement('p'); body.textContent = 'Published reflections and project updates will appear here.';
-          empty.append(heading, body); homeHost.append(empty);
+        const box = document.createElement('article');
+        box.className = 'journalbox';
+        const heading = document.createElement('h3');
+        heading.textContent = isError ? 'The journal is taking a break' : 'A living notebook';
+        const body = document.createElement('p');
+        body.textContent = message;
+        box.append(heading, body);
+        homeHost.replaceChildren(box);
+      }
+      if (countLabel) countLabel.textContent = isError ? 'Journal unavailable' : '0 notes';
+    };
+
+    if (postsError) {
+      console.error('Could not load published journal posts:', postsError);
+      journalPosts = [];
+      showJournalMessage('The journal could not load right now. Please refresh in a moment.', true);
+    } else {
+      journalPosts = Array.isArray(posts) ? posts : [];
+      try {
+        renderJournal();
+        if (homeHost) {
+          homeHost.replaceChildren();
+          if (journalPosts.length) homeHost.append(...journalPosts.slice(0,3).map(makePostCard));
+          else {
+            const empty = document.createElement('article'); empty.className = 'journalbox';
+            const heading = document.createElement('h3'); heading.textContent = 'A living notebook';
+            const body = document.createElement('p'); body.textContent = 'Published reflections and project updates will appear here.';
+            empty.append(heading, body); homeHost.append(empty);
+          }
         }
+        window.dispatchEvent(new CustomEvent('sid:journal-ready',{detail:{posts:journalPosts}}));
+      } catch (renderError) {
+        console.error('Could not render published journal posts:', renderError);
+        showJournalMessage('The post data arrived, but the journal could not display it. Please refresh the page.', true);
       }
     }
   } catch(error) { console.error('Could not load shared website content:',error); }
