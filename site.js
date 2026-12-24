@@ -318,6 +318,8 @@ if (ready) {
       reader.hidden = false;
       showView('thoughts');
     }
+    // Expose the same journal reader to constellation discoveries.
+    window.openJournalArticle = openArticle;
 
     function closeArticle() {
       if (!reader || !listView) return;
@@ -342,6 +344,7 @@ if (ready) {
       .eq('published',true).order('created_at',{ascending:false});
     if (!postsError) {
       journalPosts = posts || [];
+      window.dispatchEvent(new CustomEvent('sid:journal-ready',{detail:{posts:journalPosts}}));
       renderJournal();
       if (homeHost) {
         homeHost.replaceChildren();
