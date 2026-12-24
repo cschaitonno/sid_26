@@ -79,7 +79,7 @@ if (ready) {
   async function loadGuestbook() {
     if (!guestbookEntries) return;
     const {data,error} = await supabase.from('site_guestbook')
-      .select('display_name,message,created_at')
+      .select('id,display_name,message,created_at')
       .eq('status','approved').order('created_at',{ascending:false}).limit(40);
     guestbookEntries.replaceChildren();
     if (error) {
@@ -93,6 +93,24 @@ if (ready) {
       empty.textContent='The guestbook is waiting for its first approved note.';
       guestbookEntries.append(empty); return;
     }
+    const ids=data.map(item=>item.id);
+    const {data:replies,error:replyError}=await supabase.from('site_guestbook_replies')
+      .select('guestbook_id,author_name,message,created_at')
+      .in('guestbook_id',ids).eq('is_published',true);
+    if(replyError)console.error('Could not load guestbook replies:',replyError);
+    const replyByEntry=new Map((replies||[]).map(reply=>[reply.guestbook_id,reply]));
+    if(!document.getElementById('guestbook-reply-styles')){
+      const style=document.createElement('style');style.id='guestbook-reply-styles';
+      style.textContent=`
+        .guestbook-reply{margin:17px 0 0 clamp(12px,3vw,30px);padding:17px 19px;border-left:2px solid var(--gold,#b99b66);border-radius:0 13px 13px 0;background:linear-gradient(120deg,rgba(185,155,103,.11),rgba(185,155,103,.035));}
+        .guestbook-reply-label{display:block;margin-bottom:7px;color:var(--gold,#b99b66);font-size:.64rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+        .guestbook-reply-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+        .guestbook-reply-head strong{font-size:.86rem}
+        .guestbook-reply-head time{font-size:.68rem;color:var(--muted)}
+        .guestbook-reply p{margin:8px 0 0;white-space:pre-wrap;line-height:1.75;font-size:.9rem}
+      `;
+      document.head.append(style);
+    }
     for (const item of data) {
       const article=document.createElement('article'); article.className='guestbook-entry';
       const head=document.createElement('div'); head.className='guestbook-entry-head';
@@ -100,7 +118,19 @@ if (ready) {
       const date=document.createElement('time'); date.dateTime=item.created_at;
       date.textContent=new Date(item.created_at).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
       const message=document.createElement('p'); message.textContent=item.message;
-      head.append(author,date); article.append(head,message); guestbookEntries.append(article);
+      head.append(author,date); article.append(head,message);
+      const reply=replyByEntry.get(item.id);
+      if(reply){
+        const card=document.createElement('div');card.className='guestbook-reply';
+        const label=document.createElement('span');label.className='guestbook-reply-label';label.textContent='A reply';
+        const replyHead=document.createElement('div');replyHead.className='guestbook-reply-head';
+        const replyAuthor=document.createElement('strong');replyAuthor.textContent=reply.author_name||'Siddharth';
+        const replyDate=document.createElement('time');replyDate.dateTime=reply.created_at;
+        replyDate.textContent=new Date(reply.created_at).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
+        const replyText=document.createElement('p');replyText.textContent=reply.message;
+        replyHead.append(replyAuthor,replyDate);card.append(label,replyHead,replyText);article.append(card);
+      }
+      guestbookEntries.append(article);
     }
   }
   guestbookForm?.addEventListener('submit',async event=>{
