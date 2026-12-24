@@ -446,20 +446,22 @@ if (ready) {
       byId('comment-status').textContent = '';
       activePostId = String(post.id);
 
+      // Switch to the journal view synchronously before exposing the reader.
+      // The global showView wrapper adds a delayed cinematic transition. Calling
+      // it here can leave the reader hidden behind the transition on mobile.
+      document.body.dataset.view = 'thoughts';
+      document.querySelectorAll('.home,.page').forEach(el => {
+        el.classList.toggle('active', el.id === 'thoughts');
+        el.classList.remove('view-leaving', 'view-entering');
+      });
+      history.replaceState(null, '', '#thoughts');
       listView.hidden = true;
       reader.hidden = false;
-
-      // Use the explicit window reference: this also works when the reader is
-      // opened from a featured card on the home page and the view must change.
-      if (typeof window.showView === 'function') {
-        window.showView('thoughts');
-      } else {
-        document.body.dataset.view = 'thoughts';
-        document.querySelectorAll('.home,.page').forEach(el => {
-          el.classList.toggle('active', el.id === 'thoughts');
-        });
-      }
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(() => {
+        reader.hidden = false;
+        listView.hidden = true;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      });
 
       // Engagement features must never prevent the article itself from opening.
       (async () => {
