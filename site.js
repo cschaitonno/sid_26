@@ -206,8 +206,8 @@ if (ready) {
       byId('view-count').textContent = views.count ?? 0;
       byId('comment-count').textContent = comments.count ?? 0;
       byId('reader-like').setAttribute('aria-pressed',String(Boolean(mine.data)));
-      byId('reader-like').disabled = Boolean(mine.data);
-      byId('reader-like').title = mine.data ? 'You have already liked this article in this browser.' : 'Like this article';
+      byId('reader-like').disabled = true;
+      byId('reader-like').title = 'Reactions are temporarily paused until visitor identity can be verified securely.';
       await loadComments(post.id);
     }
     async function loadComments(postId) {
@@ -228,18 +228,7 @@ if (ready) {
         head.append(author,date); article.append(head,body); host.append(article);
       }
     }
-    byId('reader-like')?.addEventListener('click',async()=>{
-      if(!activePostId) return;
-      const button=byId('reader-like'); button.disabled=true;
-      const result=await supabase.from('site_post_reactions').insert({post_id:activePostId,visitor_key:visitorKey,reaction:'like'});
-      if(result.error){
-        button.disabled=false;
-        console.error('Could not save reaction:',result.error);
-        return;
-      }
-      const post=journalPosts.find(p=>String(p.id)===activePostId);
-      if(post) await refreshEngagement(post);
-    });
+    // Public reactions are read-only until the app uses a server-verifiable visitor identity.
     byId('comment-form')?.addEventListener('submit',async event=>{
       event.preventDefault();
       if(!activePostId) return;
