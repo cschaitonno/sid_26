@@ -1018,6 +1018,55 @@ body.universe-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.hero-orbit-glow,.hero-orbit-core,.hero-orbit-ring{animation:none!important}}
 </style>
 
+
+<style id="ambient-editorial-refinement">
+/* Quiet ambient atmosphere and a consistent editorial type-and-spacing rhythm. */
+body{position:relative;isolation:isolate;font-kerning:normal;text-rendering:optimizeLegibility}
+body:before{content:"";position:fixed;inset:-18%;z-index:-1;pointer-events:none;background:
+ radial-gradient(ellipse at 16% 22%,color-mix(in srgb,var(--accent) 10%,transparent) 0%,transparent 34%),
+ radial-gradient(ellipse at 82% 28%,color-mix(in srgb,var(--gold) 7%,transparent) 0%,transparent 29%),
+ radial-gradient(ellipse at 62% 84%,color-mix(in srgb,var(--accent) 7%,transparent) 0%,transparent 36%);
+ background-size:150% 150%;background-position:0% 0%;opacity:.78;animation:ambientDrift 38s ease-in-out infinite alternate}
+@keyframes ambientDrift{0%{background-position:0% 0%;transform:scale(1)}50%{background-position:55% 35%;transform:scale(1.035)}100%{background-position:100% 75%;transform:scale(1.015)}}
+:root[data-theme="dark"] body:before{opacity:.62;background:
+ radial-gradient(ellipse at 16% 22%,#91bca51c 0%,transparent 35%),
+ radial-gradient(ellipse at 82% 28%,#d0aa7012 0%,transparent 30%),
+ radial-gradient(ellipse at 62% 84%,#91bca512 0%,transparent 37%)}
+:root[data-theme="light"] body:before{opacity:.68}
+:where(h1,h2,h3,.editorial-heading h2,.hero h1,.page h1){text-wrap:balance}
+:where(p,.page-lead,.intro,.article-body){text-wrap:pretty}
+body{line-height:1.72;letter-spacing:-.012em}
+.wrap{width:min(1160px,calc(100% - clamp(32px,7vw,104px)))}
+.home{padding-bottom:clamp(62px,8vw,100px)}
+.hero{gap:clamp(38px,7vw,112px)}
+.hero h1{line-height:1.015;letter-spacing:-.072em}
+.intro,.page-lead{max-width:62ch;line-height:1.88}
+.home-block{padding-top:clamp(36px,5vw,62px);padding-bottom:clamp(54px,7vw,84px)}
+.editorial-heading{margin-bottom:clamp(24px,3.5vw,38px);gap:30px}
+.editorial-heading h2{line-height:1.06;letter-spacing:-.06em}
+.page{padding-top:clamp(54px,7vw,82px);padding-bottom:clamp(72px,9vw,112px)}
+.page h1{line-height:1.04;letter-spacing:-.065em}
+.page-lead{margin-top:0;margin-bottom:clamp(28px,4vw,44px)}
+.project-grid,.thought-grid,.principles{gap:clamp(14px,2vw,20px)}
+.project,.thought-card,.content-card,.principle{padding:clamp(21px,3vw,30px)}
+.project h2,.thought-card h2{line-height:1.22;letter-spacing:-.035em}
+.article-reader{padding:clamp(28px,6vw,68px)}
+.article-reader h2{line-height:1.08;letter-spacing:-.06em}
+.article-body{font-size:1.04rem;line-height:2;max-width:66ch}
+.site-footer{padding-top:clamp(50px,7vw,86px)}
+@media(max-width:760px){
+ body:before{inset:-10%;animation-duration:48s}
+ .wrap{width:calc(100% - 36px)}
+ .home{padding-bottom:48px}
+ .home-block{padding-top:30px;padding-bottom:46px}
+ .editorial-heading{align-items:flex-start;flex-direction:column;gap:13px;margin-bottom:22px}
+ .page{padding-top:45px;padding-bottom:64px}
+ .page-lead{line-height:1.78;margin-bottom:28px}
+ .article-body{line-height:1.88}
+}
+@media(prefers-reduced-motion:reduce){body:before{animation:none!important;transform:none!important}}
+</style>
+
 </head>
 <body data-view="home">
 <header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="guestbook">Guestbook</button><a class="admin-mobile-link" href="admin.html">Admin Studio ↗</a></nav><div class="top-actions"><a class="admin-link" href="admin.html">Admin Studio ↗</a><button class="site-notification" id="site-notification" type="button" aria-label="Latest website updates"><span class="notification-dot" aria-hidden="true"></span><span class="notification-label">Latest updates</span><span class="notification-arrow" aria-hidden="true">↗</span></button></div></div></header>
