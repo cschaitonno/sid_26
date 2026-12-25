@@ -322,3 +322,39 @@
   if(reducedMotion.addEventListener)reducedMotion.addEventListener('change',motionChanged);
   else reducedMotion.addListener(motionChanged);
 })();
+
+/* Hero planetary orbits: decorative only, preserving all existing content and layout. */
+(() => {
+  const hero = document.querySelector('.hero-art');
+  if (!hero || hero.querySelector('.sid-hero-orbits')) return;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .hero-art{position:relative;isolation:isolate}
+    .hero-art>.sid-hero-orbits{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+    .hero-art>.sid-hero-orbits~*{position:relative;z-index:1}
+    .sid-hero-orbit{position:absolute;display:block;aspect-ratio:1;border:1px solid rgba(145,188,165,.25);border-radius:50%;will-change:transform}
+    .sid-hero-orbit.orbit-one{width:clamp(230px,36vw,390px);right:-8%;top:50%;transform:translateY(-50%)}
+    .sid-hero-orbit.orbit-two{width:clamp(180px,28vw,300px);right:3%;top:50%;border-style:dashed;border-color:rgba(208,170,112,.43);animation:sidOrbitSpin 34s linear infinite}
+    .sid-hero-orbit.orbit-three{width:clamp(125px,19vw,205px);right:16%;top:50%;border-color:rgba(145,188,165,.15);animation:sidOrbitSpin 48s linear infinite reverse}
+    .sid-hero-planet{position:absolute;left:50%;top:-4px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#a9d7bd;box-shadow:0 0 8px 2px rgba(145,210,177,.62),0 0 22px 5px rgba(145,210,177,.22)}
+    .orbit-two .sid-hero-planet{width:6px;height:6px;top:50%;left:100%;margin:-3px 0 0 -3px;background:#d5b47d;box-shadow:0 0 8px 2px rgba(213,180,125,.7),0 0 19px 4px rgba(213,180,125,.2)}
+    .orbit-three .sid-hero-planet{width:5px;height:5px;top:0;left:50%;margin:-2.5px 0 0 -2.5px;background:#d5e6d9;box-shadow:0 0 9px 2px rgba(213,230,217,.55)}
+    @keyframes sidOrbitSpin{to{transform:rotate(360deg)}}
+    @media(max-width:760px){
+      .sid-hero-orbit.orbit-one{width:260px;right:-17%}
+      .sid-hero-orbit.orbit-two{width:205px;right:-2%}
+      .sid-hero-orbit.orbit-three{width:145px;right:13%}
+    }
+    @media(prefers-reduced-motion:reduce){
+      .sid-hero-orbit.orbit-two,.sid-hero-orbit.orbit-three{animation:none}
+    }
+  `;
+  document.head.append(style);
+
+  const system = document.createElement('div');
+  system.className = 'sid-hero-orbits';
+  system.setAttribute('aria-hidden','true');
+  system.innerHTML = '<span class="sid-hero-orbit orbit-one"><i class="sid-hero-planet"></i></span><span class="sid-hero-orbit orbit-two"><i class="sid-hero-planet"></i></span><span class="sid-hero-orbit orbit-three"><i class="sid-hero-planet"></i></span>';
+  hero.prepend(system);
+})();
