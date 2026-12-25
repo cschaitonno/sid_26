@@ -206,6 +206,8 @@ if (ready) {
       byId('view-count').textContent = views.count ?? 0;
       byId('comment-count').textContent = comments.count ?? 0;
       byId('reader-like').setAttribute('aria-pressed',String(Boolean(mine.data)));
+      byId('reader-like').disabled = Boolean(mine.data);
+      byId('reader-like').title = mine.data ? 'You have already liked this article in this browser.' : 'Like this article';
       await loadComments(post.id);
     }
     async function loadComments(postId) {
@@ -229,12 +231,12 @@ if (ready) {
     byId('reader-like')?.addEventListener('click',async()=>{
       if(!activePostId) return;
       const button=byId('reader-like'); button.disabled=true;
-      const {data:existing}=await supabase.from('site_post_reactions').select('post_id').eq('post_id',activePostId).eq('visitor_key',visitorKey).maybeSingle();
-      const result=existing
-        ? await supabase.from('site_post_reactions').delete().eq('post_id',activePostId).eq('visitor_key',visitorKey)
-        : await supabase.from('site_post_reactions').insert({post_id:activePostId,visitor_key:visitorKey,reaction:'like'});
-      button.disabled=false;
-      if(result.error){console.error(result.error);return;}
+      const result=await supabase.from('site_post_reactions').insert({post_id:activePostId,visitor_key:visitorKey,reaction:'like'});
+      if(result.error){
+        button.disabled=false;
+        console.error('Could not save reaction:',result.error);
+        return;
+      }
       const post=journalPosts.find(p=>String(p.id)===activePostId);
       if(post) await refreshEngagement(post);
     });
@@ -497,13 +499,10 @@ if (ready) {
         window.scrollTo({ top: 0, behavior: 'auto' });
       });
 
-      // Engagement features must never prevent the article itself from opening.
+      // Engagement data is read-only for views. Public view tracking was disabled
+      // because caller-supplied visitor IDs can be forged to inflate the counter.
       (async () => {
         try {
-          await supabase.rpc('record_site_post_view', {
-            p_post_id: post.id,
-            p_visitor_key: visitorKey
-          });
           await refreshEngagement(post);
         } catch (error) {
           console.error('Could not refresh article engagement:', error);
