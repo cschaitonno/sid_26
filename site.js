@@ -147,11 +147,13 @@ if (ready) {
     const button=guestbookForm.querySelector('button[type="submit"]');
     guestbookForm.dataset.busy='true'; if(button)button.disabled=true;
     if(guestbookStatus)guestbookStatus.textContent='Sending your note…';
-    const {error}=await supabase.from('site_guestbook').insert({display_name:name,message});
+    const {data,error}=await supabase.functions.invoke('public-submissions',{
+      body:{type:'guestbook',display_name:name,message,website:trap}
+    });
     guestbookForm.dataset.busy='false'; if(button)button.disabled=false;
-    if(error) {
-      if(guestbookStatus)guestbookStatus.textContent='Your note could not be sent just now. Please try again.';
-      console.error('Guestbook submission failed:',error); return;
+    if(error || !data?.ok) {
+      if(guestbookStatus)guestbookStatus.textContent=data?.error || 'Your note could not be sent just now. Please try again.';
+      console.error('Guestbook submission failed:',error || data); return;
     }
     guestbookForm.reset();
     if(guestbookStatus)guestbookStatus.textContent='Thank you. Your note is awaiting approval before it appears publicly.';
@@ -235,12 +237,15 @@ if (ready) {
       const button=byId('comment-form').querySelector('button');
       const name=byId('comment-name').value.trim() || 'Guest';
       const body=byId('comment-body').value.trim();
+      const website=byId('comment-website')?.value.trim() || '';
       if(!body) return;
       button.disabled=true; byId('comment-status').textContent='Posting…';
-      const {error}=await supabase.from('site_post_comments').insert({post_id:activePostId,display_name:name,body});
+      const {data,error}=await supabase.functions.invoke('public-submissions',{
+        body:{type:'comment',post_id:activePostId,display_name:name,message:body,website}
+      });
       button.disabled=false;
-      if(error){byId('comment-status').textContent='Could not post. Please try again.';console.error(error);return;}
-      byId('comment-body').value=''; byId('comment-status').textContent='Comment posted.';
+      if(error || !data?.ok){byId('comment-status').textContent=data?.error || 'Could not post. Please try again.';console.error('Comment submission failed:',error || data);return;}
+      byId('comment-form').reset(); byId('comment-status').textContent='Comment posted.';
       const post=journalPosts.find(p=>String(p.id)===activePostId);
       if(post) await refreshEngagement(post);
     });
