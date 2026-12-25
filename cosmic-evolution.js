@@ -334,7 +334,7 @@
     .hero-art>.sid-hero-orbits{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;border-radius:inherit}
     .hero-art>.sid-hero-orbits~*{position:relative;z-index:1}
     .sid-hero-orbit{position:absolute;display:block;aspect-ratio:1;border:1px solid rgba(145,188,165,.25);border-radius:50%;will-change:transform}
-    .sid-hero-orbit.orbit-one{width:clamp(230px,36vw,390px);right:-8%;top:50%;transform:translateY(-50%)}
+    .sid-hero-orbit.orbit-one{width:clamp(230px,36vw,390px);right:-8%;top:50%;transform:translateY(-50%);animation:sidOrbitSpin 58s linear infinite}
     .sid-hero-orbit.orbit-two{width:clamp(180px,28vw,300px);right:3%;top:50%;border-style:dashed;border-color:rgba(208,170,112,.43);animation:sidOrbitSpin 34s linear infinite}
     .sid-hero-orbit.orbit-three{width:clamp(125px,19vw,205px);right:16%;top:50%;border-color:rgba(145,188,165,.15);animation:sidOrbitSpin 48s linear infinite reverse}
     .sid-hero-planet{position:absolute;left:50%;top:-4px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#a9d7bd;box-shadow:0 0 8px 2px rgba(145,210,177,.62),0 0 22px 5px rgba(145,210,177,.22)}
