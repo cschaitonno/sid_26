@@ -446,6 +446,46 @@ if (ready) {
       }
     }
 
+    let currentArticle = null;
+    let preferredArticleLanguage = 'en';
+    try {
+      const savedLanguage = localStorage.getItem('sid-article-language-v1');
+      if (savedLanguage === 'en' || savedLanguage === 'bn') preferredArticleLanguage = savedLanguage;
+    } catch {}
+
+    function applyArticleLanguage(post, language) {
+      if (!post) return;
+      const hasBangla = Boolean(String(post.title_bn || '').trim() && String(post.body_bn || '').trim());
+      const useBangla = language === 'bn' && hasBangla;
+      const title = byId('reader-title');
+      const body = byId('reader-body');
+      title.textContent = useBangla ? post.title_bn : post.title;
+      title.lang = useBangla ? 'bn' : 'en';
+      body.lang = useBangla ? 'bn' : 'en';
+      renderArticleBody(body, useBangla ? post.body_bn : post.body);
+      byId('reader-time').textContent = readingMinutes(useBangla ? post.body_bn : post.body) + ' min read';
+      const note = byId('reader-language-note');
+      if (note) {
+        note.hidden = !(language === 'bn' && !hasBangla);
+        note.textContent = 'বাংলা অনুবাদ এখনও যোগ করা হয়নি। আপাতত ইংরেজি সংস্করণ দেখানো হচ্ছে।';
+      }
+      const englishButton = byId('reader-language-en');
+      const banglaButton = byId('reader-language-bn');
+      englishButton?.classList.toggle('is-active', language === 'en');
+      banglaButton?.classList.toggle('is-active', language === 'bn');
+      englishButton?.setAttribute('aria-pressed', String(language === 'en'));
+      banglaButton?.setAttribute('aria-pressed', String(language === 'bn'));
+    }
+
+    function setArticleLanguage(language) {
+      if (language !== 'en' && language !== 'bn') return;
+      preferredArticleLanguage = language;
+      try { localStorage.setItem('sid-article-language-v1', language); } catch {}
+      applyArticleLanguage(currentArticle, language);
+    }
+    byId('reader-language-en')?.addEventListener('click', () => setArticleLanguage('en'));
+    byId('reader-language-bn')?.addEventListener('click', () => setArticleLanguage('bn'));
+
     function openArticle(postId) {
       const post = journalPosts.find(item => String(item.id) === String(postId));
       if (!post || !reader || !listView) {
@@ -457,7 +497,8 @@ if (ready) {
       byId('reader-category').textContent = post.category || 'Reflection';
       byId('reader-date').textContent = formatDate(post.created_at);
       byId('reader-time').textContent = readingMinutes(post.body) + ' min read';
-      byId('reader-title').textContent = post.title;
+      currentArticle = post;
+      applyArticleLanguage(post, preferredArticleLanguage);
 
       const readerImage = byId('reader-image');
       if (readerImage) {
@@ -466,7 +507,7 @@ if (ready) {
         else readerImage.removeAttribute('src');
       }
 
-      renderArticleBody(byId('reader-body'), post.body);
+      // The language-aware body renderer above preserves the progressive reading effect.
       // The motion layer initially observes this reader while it is hidden.
       // Reveal it synchronously here instead of waiting for an observer callback
       // that may not fire reliably after a hidden-to-visible transition on mobile.
@@ -525,7 +566,7 @@ if (ready) {
     document.getElementById('back-to-thoughts')?.addEventListener('click', closeArticle);
 
     const {data:posts,error:postsError}=await supabase.from('site_posts')
-      .select('id,title,body,category,created_at,image_url')
+      .select('id,title,body,title_bn,body_bn,category,created_at,image_url')
       .eq('published',true).order('created_at',{ascending:false});
 
     // Always replace the loading placeholders with a clear result. Previously a
