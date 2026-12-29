@@ -74,12 +74,12 @@ function renderPosts() {
     const el = document.createElement('article'); el.className = 'post';
     const h = document.createElement('h3'); h.textContent = post.title;
     const pill = document.createElement('span'); pill.className = 'pill';
-    pill.textContent = (post.category || 'Reflection') + ' · ' + (post.published ? 'Published' : 'Draft');
+    pill.textContent = (post.category || 'Reflection') + ' · ' + (post.published ? 'Published' : 'Draft') + (post.title_bn && post.body_bn ? ' · বাংলা ready' : ' · English only');
     const body = document.createElement('p'); body.textContent = post.body;
     const edit = document.createElement('button'); edit.className = 'btn alt'; edit.type = 'button'; edit.textContent = 'Edit';
     edit.onclick = () => {
       $('postId').value = post.id; $('postTitle').value = post.title;
-      $('postBody').value = post.body; $('postImage').value = post.image_url || ''; $('postCategory').value = post.category || 'Reflection'; $('postPublished').checked = post.published;
+      $('postBody').value = post.body; $('postTitleBn').value = post.title_bn || ''; $('postBodyBn').value = post.body_bn || ''; $('postImage').value = post.image_url || ''; $('postCategory').value = post.category || 'Reflection'; $('postPublished').checked = post.published;
       $('cancelPost').classList.remove('hidden');
     };
     const del = document.createElement('button'); del.className = 'btn delete'; del.type = 'button'; del.textContent = 'Delete';
@@ -333,7 +333,7 @@ $('profileForm').addEventListener('submit',async e=>{
 $('journalForm').addEventListener('submit',async e=>{
   e.preventDefault(); if(!supabase) return;
   const id=$('postId').value;
-  const payload={title:$('postTitle').value.trim(),body:$('postBody').value.trim(),category:$('postCategory').value,published:$('postPublished').checked,image_url:$('postImage').value.trim() || null};
+  const payload={title:$('postTitle').value.trim(),body:$('postBody').value.trim(),title_bn:$('postTitleBn').value.trim() || null,body_bn:$('postBodyBn').value.trim() || null,category:$('postCategory').value,published:$('postPublished').checked,image_url:$('postImage').value.trim() || null};
   const result=id
     ? await supabase.from('site_posts').update(payload).eq('id',id)
     : await supabase.from('site_posts').insert(payload);
