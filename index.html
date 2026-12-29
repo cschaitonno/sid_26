@@ -592,7 +592,12 @@ footer{margin-top:20px;padding:30px 0 22px;background:linear-gradient(180deg,tra
 .reader-tools-reading{display:flex;flex-direction:column;gap:3px}
 .reader-tools-label{font-size:.61rem;font-weight:850;letter-spacing:.16em;color:var(--accent)}
 .reader-tools-hint{font-family:Georgia,serif;font-size:.88rem;color:var(--muted);font-style:italic}
-.reader-tools-actions{display:flex;align-items:center;gap:9px}
+.reader-tools-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.reader-language-controls{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid var(--line);border-radius:7px;background:var(--paper)}
+.reader-language-controls button{min-height:34px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:var(--muted);font:inherit;font-size:.76rem;font-weight:750;cursor:pointer}
+.reader-language-controls button.is-active{background:var(--accent);color:#fff}
+.reader-language-controls button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.reader-language-note{margin:-9px 0 20px;padding:10px 13px;border-left:2px solid var(--gold);color:var(--muted);font-size:.82rem;line-height:1.65}
 .reader-type-controls{display:flex;align-items:center;gap:4px;padding:3px;border:1px solid var(--line);border-radius:7px;background:var(--paper)}
 .reader-type-controls button,.reader-focus-toggle{min-height:34px;border:0;border-radius:5px;background:transparent;color:var(--ink);font:inherit;font-size:.78rem;font-weight:750;cursor:pointer}
 .reader-type-controls button{min-width:35px}
@@ -1133,6 +1138,10 @@ body{line-height:1.72;letter-spacing:-.012em}
 <div class="reader-tools" aria-label="Reading controls">
   <div class="reader-tools-reading"><span class="reader-tools-label">READING MODE</span><span class="reader-tools-hint">Make yourself comfortable.</span></div>
   <div class="reader-tools-actions">
+    <div class="reader-language-controls" role="group" aria-label="Article language">
+      <button type="button" id="reader-language-en" class="is-active" aria-pressed="true">English</button>
+      <button type="button" id="reader-language-bn" aria-pressed="false">বাংলা</button>
+    </div>
     <div class="reader-type-controls" role="group" aria-label="Article text size">
       <button type="button" id="reader-font-smaller" aria-label="Decrease text size" title="Decrease text size">A−</button>
       <button type="button" id="reader-font-larger" aria-label="Increase text size" title="Increase text size">A+</button>
@@ -1140,6 +1149,7 @@ body{line-height:1.72;letter-spacing:-.012em}
     <button type="button" id="reader-focus-toggle" class="reader-focus-toggle" aria-pressed="false"><span aria-hidden="true">◐</span> Focus mode</button>
   </div>
 </div>
+<p id="reader-language-note" class="reader-language-note" role="status" hidden></p>
 <img id="reader-image" class="article-cover" alt="" hidden><h2 id="reader-title"></h2><div class="article-rule"></div><div id="reader-body" class="article-body"></div>
 <section class="post-engagement" aria-label="Post engagement">
 <div class="engagement-summary"><button type="button" id="reader-like" class="like-button" aria-pressed="false" aria-label="Like count; new reactions are temporarily paused" disabled title="Reactions are temporarily paused for security."><span class="like-heart" aria-hidden="true">♡</span><span id="like-count">0</span> likes</button><span class="view-count" title="Historical count only. Live view tracking is paused for security."><span aria-hidden="true">◉</span> <strong id="view-count">0</strong> recorded views</span><span class="comment-count"><strong id="comment-count">0</strong> comments</span></div>
