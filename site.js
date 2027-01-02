@@ -180,6 +180,7 @@ if (ready) {
     const allHost = document.getElementById('all-posts');
     const searchInput = document.getElementById('thought-search');
     const categorySelect = document.getElementById('thought-category');
+    const featuredHost = document.getElementById('journal-featured');
     const countLabel = document.getElementById('thought-count');
     const listView = document.getElementById('thoughts-list-view');
     const reader = document.getElementById('article-reader');
@@ -294,6 +295,40 @@ if (ready) {
       });
       allHost.replaceChildren();
       if (countLabel) countLabel.textContent = filtered.length + (filtered.length === 1 ? ' note' : ' notes');
+
+      // Keep the category menu in sync with the categories used in published posts.
+      // Editors can introduce a new category without needing a code change.
+      if (categorySelect) {
+        const current = category;
+        const categories = [...new Set(journalPosts.map(post => String(post.category || 'Reflection').trim()).filter(Boolean))]
+          .sort((a,b) => a.localeCompare(b));
+        categorySelect.replaceChildren(new Option('All categories','all'));
+        categories.forEach(name => categorySelect.add(new Option(name,name)));
+        categorySelect.value = categories.includes(current) ? current : 'all';
+      }
+
+      if (featuredHost) {
+        featuredHost.replaceChildren();
+        const featured = filtered[0];
+        if (featured) {
+          const panel = document.createElement('article'); panel.className = 'featured-story';
+          const copy = document.createElement('div'); copy.className = 'featured-story-copy';
+          const kicker = document.createElement('span'); kicker.className = 'featured-kicker'; kicker.textContent = 'LATEST / EDITORIAL PICK';
+          const title = document.createElement('h2'); title.textContent = featured.title;
+          const summary = document.createElement('p'); summary.textContent = excerpt(featured.body);
+          const meta = document.createElement('div'); meta.className = 'featured-story-meta';
+          const category = document.createElement('span'); category.textContent = featured.category || 'Reflection';
+          const date = document.createElement('time'); date.dateTime = featured.created_at; date.textContent = formatDate(featured.created_at);
+          const duration = document.createElement('span'); duration.textContent = readingMinutes(featured.body) + ' min read';
+          meta.append(category,date,duration);
+          const open = document.createElement('button'); open.type = 'button'; open.textContent = 'Read the story ↗';
+          open.addEventListener('click', () => openArticle(featured.id));
+          copy.append(kicker,title,summary,meta,open); panel.append(copy);
+          if (featured.image_url) { const image = document.createElement('img'); image.className = 'featured-story-image'; image.src = featured.image_url; image.alt = ''; image.loading = 'lazy'; panel.append(image); }
+          featuredHost.append(panel);
+        }
+      }
+
       if (!filtered.length) {
         const empty = document.createElement('div'); empty.className = 'journal-empty';
         empty.textContent = journalPosts.length
@@ -302,7 +337,7 @@ if (ready) {
         allHost.append(empty);
         return;
       }
-      allHost.append(...filtered.map(makePostCard));
+      allHost.append(...filtered.slice(1).map(makePostCard));
     }
 
     let paragraphRevealObserver = null;
