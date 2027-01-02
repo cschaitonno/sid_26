@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17251e">
-<meta name="description" content="Siddharth's personal website: ideas, learning, projects and notes.">
+<meta name="description" content="Siddharthshh is an independent digital publication exploring ideas, people, philosophy, technology, learning and the questions that shape how we understand the world.">
 <title>Siddharthshh | Independent Publication</title>
 <script>(()=>{const theme="dark";document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;try{localStorage.setItem("sid-theme-v2",theme)}catch(e){}})();</script>
 <style>
@@ -782,6 +782,21 @@ body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
 .site-footer .footer-socials .footer-social-card[aria-disabled=true]{opacity:.55;cursor:default;pointer-events:none}
 @media(max-width:640px){.site-footer .footer-socials{gap:8px}.site-footer .footer-socials .footer-social-card{min-width:min(100%,145px);flex:1;padding:8px}.footer-social-mark{width:27px;height:27px}}
 
+
+/* Journal front page: featured writing and living categories */
+.journal-featured{margin:28px 0 30px}
+.journal-featured:empty{display:none}
+.featured-story{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);gap:0;overflow:hidden;border:1px solid var(--line);border-radius:6px 20px 6px 20px;background:var(--paper);box-shadow:0 16px 42px #172b2010}
+.featured-story-copy{padding:clamp(24px,5vw,48px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.featured-kicker{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:850}
+.featured-story h2{font:600 clamp(1.8rem,4vw,3rem)/1.12 Georgia,serif;letter-spacing:-.045em;margin:17px 0 12px}
+.featured-story p{margin:0;color:var(--muted);line-height:1.8;max-width:55ch}
+.featured-story-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.75rem;margin-top:20px}
+.featured-story button{margin-top:24px;border:0;background:var(--accent);color:white;border-radius:4px 999px 999px 4px;padding:12px 18px;font:700 .84rem inherit;cursor:pointer}
+.featured-story-image{width:100%;height:100%;min-height:280px;max-height:390px;object-fit:cover;background:var(--soft)}
+:root[data-theme="dark"] .featured-story button{color:#102019}
+@media(max-width:650px){.featured-story{grid-template-columns:1fr}.featured-story-image{grid-row:1;height:190px;min-height:190px}.featured-story-copy{padding:23px}}
+
 </style>
 <style>
 /* Journal engagement */
@@ -1151,6 +1166,7 @@ body{line-height:1.72;letter-spacing:-.012em}
 <div class="eyebrow">02 · The publication / Journal</div><h1>Ideas, examined.</h1>
 <p class="page-lead">Essays, reflections, and field notes on subjects worth examining. This is an evolving archive, written from curiosity rather than certainty.</p>
 <p class="journal-editor-note"><span class="editor-note-mark">✳</span> The journal is a work in progress. New writing will be added as ideas are developed, questioned, and refined.</p>
+<div id="journal-featured" class="journal-featured" aria-live="polite"></div>
 <div id="thoughts-list-view">
 <div class="journal-toolbar"><label class="journal-search"><span aria-hidden="true">⌕</span><input id="thought-search" type="search" placeholder="Search the journal..." aria-label="Search journal posts"></label><label class="journal-filter"><span class="sr-only">Filter by category</span><select id="thought-category" aria-label="Filter by category"><option value="all">All categories</option><option>Reflection</option><option>Learning</option><option>Technology</option><option>Philosophy</option><option>Personal</option></select></label></div>
 <div class="journal-results-line"><span id="thought-count" aria-live="polite">Loading the journal…</span><span>Newest first</span></div>
