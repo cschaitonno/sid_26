@@ -300,8 +300,9 @@ if (ready) {
       // Editors can introduce a new category without needing a code change.
       if (categorySelect) {
         const current = category;
-        const categories = [...new Set(journalPosts.map(post => String(post.category || 'Reflection').trim()).filter(Boolean))]
-          .sort((a,b) => a.localeCompare(b));
+        const editorialFormats = ['Essays','Field Notes','Reading Notes','Open Questions'];
+        const categories = [...new Set([...editorialFormats,...journalPosts.map(post => String(post.category || 'Reflection').trim()).filter(Boolean)])]
+          .sort((a,b) => editorialFormats.includes(a) ? editorialFormats.indexOf(a) - editorialFormats.indexOf(b) : b.localeCompare(a));
         categorySelect.replaceChildren(new Option('All categories','all'));
         categories.forEach(name => categorySelect.add(new Option(name,name)));
         categorySelect.value = categories.includes(current) ? current : 'all';
@@ -598,6 +599,15 @@ if (ready) {
     });
     if (searchInput) searchInput.addEventListener('input', renderJournal);
     if (categorySelect) categorySelect.addEventListener('change', renderJournal);
+    document.querySelectorAll('[data-journal-format]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (categorySelect) {
+          categorySelect.value = button.dataset.journalFormat;
+          renderJournal();
+          document.getElementById('thoughts-list-view')?.scrollIntoView({behavior:'smooth',block:'start'});
+        }
+      });
+    });
     document.getElementById('back-to-thoughts')?.addEventListener('click', closeArticle);
 
     const {data:posts,error:postsError}=await supabase.from('site_posts')
