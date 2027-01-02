@@ -302,7 +302,7 @@ if (ready) {
         const current = category;
         const editorialFormats = ['Essays','Field Notes','Reading Notes','Open Questions'];
         const categories = [...new Set([...editorialFormats,...journalPosts.map(post => String(post.category || 'Reflection').trim()).filter(Boolean)])]
-          .sort((a,b) => editorialFormats.includes(a) ? editorialFormats.indexOf(a) - editorialFormats.indexOf(b) : b.localeCompare(a));
+          .sort((a,b) => { const ai=editorialFormats.indexOf(a), bi=editorialFormats.indexOf(b); return ai>=0 || bi>=0 ? (ai<0?99:ai)-(bi<0?99:bi) : a.localeCompare(b); });
         categorySelect.replaceChildren(new Option('All categories','all'));
         categories.forEach(name => categorySelect.add(new Option(name,name)));
         categorySelect.value = categories.includes(current) ? current : 'all';
