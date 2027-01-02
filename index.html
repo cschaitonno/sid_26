@@ -1072,6 +1072,16 @@ body{line-height:1.72;letter-spacing:-.012em}
 @media(prefers-reduced-motion:reduce){body:before{animation:none!important;transform:none!important}}
 </style>
 
+
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Siddharth | A Map of Curiosity">
+<meta property="og:description" content="A personal digital space for independent thinking, writing, learning and building.">
+<meta property="og:url" content="https://siddharthshh.pages.dev/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Siddharth | A Map of Curiosity">
+<meta name="twitter:description" content="A personal digital space for independent thinking, writing, learning and building.">
+<link rel="canonical" href="https://siddharthshh.pages.dev/">
 </head>
 <body data-view="home">
 <header><div class="wrap nav"><a class="brand" href="#home" data-view-link="home">SIDDHARTH<span>.</span></a><button class="menu" id="menu" aria-expanded="false" aria-controls="navlinks">Menu</button><nav class="navlinks" id="navlinks" aria-label="Main navigation"><button data-view-link="home" aria-current="page">Home</button><button data-view-link="about">About</button><button data-view-link="thoughts">Thoughts</button><button data-view-link="projects">Projects</button><button data-view-link="guestbook">Guestbook</button><a class="admin-mobile-link" href="admin.html">Admin Studio ↗</a></nav><div class="top-actions"><a class="admin-link" href="admin.html">Admin Studio ↗</a><button class="site-notification" id="site-notification" type="button" aria-label="Latest website updates"><span class="notification-dot" aria-hidden="true"></span><span class="notification-label">Latest updates</span><span class="notification-arrow" aria-hidden="true">↗</span></button></div></div></header>
@@ -1802,4 +1812,91 @@ const initial=location.hash.slice(1);if(initial&&initial!=='home')showView(initi
 </script>
 <!-- Cinematic film launcher removed -->
 <script src="cosmic-evolution.js?v=20261224-restored"></script>
+
+<style id="command-palette-styles">
+.skip-to-content{position:fixed;top:10px;left:10px;z-index:1200;padding:10px 15px;background:var(--paper);color:var(--ink);border:2px solid var(--accent);border-radius:8px;transform:translateY(-160%);transition:transform .18s}
+.skip-to-content:focus{transform:translateY(0)}
+#site-command-palette{position:fixed;inset:0;z-index:1100;display:none;align-items:flex-start;justify-content:center;padding: min(17vh,130px) 18px 24px;background:rgba(4,10,7,.66);backdrop-filter:blur(9px)}
+#site-command-palette.is-open{display:flex}
+.command-panel{width:min(560px,100%);overflow:hidden;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:15px;box-shadow:0 28px 90px #0006}
+.command-top{display:flex;align-items:center;gap:12px;padding:17px 19px;border-bottom:1px solid var(--line)}
+.command-top span{color:var(--accent);font-size:1.2rem}
+.command-top input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:1rem}
+.command-list{padding:8px;max-height:min(55vh,430px);overflow:auto}
+.command-option{width:100%;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 13px;border:0;border-radius:9px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.command-option:hover,.command-option:focus-visible{outline:0;background:var(--soft)}
+.command-option small{color:var(--muted);font-size:.72rem}
+.command-bottom{display:flex;justify-content:space-between;gap:10px;padding:10px 17px;border-top:1px solid var(--line);color:var(--muted);font-size:.7rem}
+.command-empty{padding:25px 15px;text-align:center;color:var(--muted);font-size:.88rem}
+.command-trigger{position:fixed;right:18px;bottom:18px;z-index:35;display:flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);box-shadow:0 8px 25px #0002;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+.command-trigger kbd{padding:2px 5px;border:1px solid var(--line);border-radius:4px;color:var(--muted);font:inherit;font-size:.68rem}
+@media(max-width:600px){.command-trigger{right:12px;bottom:12px;padding:10px 12px}.command-trigger span{display:none}#site-command-palette{padding-top:9vh}}
+@media(prefers-reduced-motion:reduce){.skip-to-content{transition:none}}
+</style>
+<a class="skip-to-content" href="#main-content">Skip to content</a>
+<button class="command-trigger" id="command-trigger" type="button" aria-haspopup="dialog" aria-controls="site-command-palette"><span>Quick navigation</span><kbd>Ctrl K</kbd></button>
+<div id="site-command-palette" aria-hidden="true">
+ <section class="command-panel" role="dialog" aria-modal="true" aria-labelledby="command-title">
+  <div class="command-top"><span aria-hidden="true">⌕</span><input id="command-search" type="search" placeholder="Where would you like to go?" autocomplete="off" aria-label="Search pages"></div>
+  <h2 id="command-title" class="sr-only">Quick navigation</h2>
+  <div class="command-list" id="command-list"></div>
+  <div class="command-bottom"><span>Navigate your way around</span><span>ESC to close · ↵ to open</span></div>
+ </section>
+</div>
+<script id="command-palette-script">
+(()=> {
+ const overlay=document.getElementById('site-command-palette');
+ const trigger=document.getElementById('command-trigger');
+ const search=document.getElementById('command-search');
+ const list=document.getElementById('command-list');
+ if(!overlay||!trigger||!search||!list)return;
+ const pages=[
+  {id:'home',name:'Home',hint:'The starting point'},
+  {id:'about',name:'About',hint:'Background, values and direction'},
+  {id:'thoughts',name:'Thoughts',hint:'Writing, ideas and reflections'},
+  {id:'projects',name:'Projects',hint:'Things I am learning and building'},
+  {id:'guestbook',name:'Guestbook',hint:'Leave a note or share an idea'},
+  {id:'contact',name:'Contact',hint:'Find me online'}
+ ];
+ let active=0,previousFocus=null;
+ function render(){
+  const q=search.value.trim().toLowerCase();
+  const matches=pages.filter(p=>(p.name+' '+p.hint).toLowerCase().includes(q));
+  list.replaceChildren();
+  if(!matches.length){const empty=document.createElement('div');empty.className='command-empty';empty.textContent='No matching destination. Try another word.';list.append(empty);return;}
+  matches.forEach((p,i)=>{
+   const b=document.createElement('button');b.type='button';b.className='command-option';b.setAttribute('data-command-view',p.id);
+   const name=document.createElement('strong');name.textContent=p.name;
+   const hint=document.createElement('small');hint.textContent=p.hint;
+   b.append(name,hint);b.addEventListener('click',()=>go(p.id));list.append(b);
+  });
+  active=0;
+ }
+ function open(){
+  previousFocus=document.activeElement;overlay.classList.add('is-open');overlay.setAttribute('aria-hidden','false');search.value='';render();search.focus();
+ }
+ function close(){
+  overlay.classList.remove('is-open');overlay.setAttribute('aria-hidden','true');trigger.focus();
+ }
+ function go(id){
+  close();if(typeof window.showView==='function')window.showView(id);
+  else location.hash=id;
+ }
+ trigger.addEventListener('click',open);
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+ search.addEventListener('input',render);
+ search.addEventListener('keydown',e=>{
+  const options=[...list.querySelectorAll('.command-option')];
+  if(e.key==='Escape'){e.preventDefault();close();}
+  if(e.key==='ArrowDown'&&options.length){e.preventDefault();active=(active+1)%options.length;options[active].focus();}
+  if(e.key==='ArrowUp'&&options.length){e.preventDefault();active=(active-1+options.length)%options.length;options[active].focus();}
+  if(e.key==='Enter'&&options.length){e.preventDefault();options[active]?.click();}
+ });
+ document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open();}
+  if(e.key==='Escape'&&overlay.classList.contains('is-open'))close();
+ });
+})();
+</script>
+
 </body></html>
