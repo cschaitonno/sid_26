@@ -797,6 +797,22 @@ body.focus-reading .article-end{max-width:66ch;margin-inline:auto}
 :root[data-theme="dark"] .featured-story button{color:#102019}
 @media(max-width:650px){.featured-story{grid-template-columns:1fr}.featured-story-image{grid-row:1;height:190px;min-height:190px}.featured-story-copy{padding:23px}}
 
+
+/* Editorial formats */
+.journal-formats{margin:30px 0 34px;padding:clamp(20px,4vw,34px);border:1px solid var(--line);border-radius:6px 20px 6px 20px;background:linear-gradient(145deg,var(--paper),var(--soft))}
+.journal-formats-heading{max-width:650px;margin-bottom:22px}
+.journal-formats-heading h2{font:600 clamp(1.55rem,3vw,2.2rem)/1.15 Georgia,serif;letter-spacing:-.035em;margin:9px 0}
+.journal-formats-heading p{color:var(--muted);line-height:1.7;margin:0}
+.journal-format-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.journal-format{display:flex;flex-direction:column;align-items:flex-start;min-height:190px;padding:17px 15px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);text-align:left;cursor:pointer;transition:transform .2s,border-color .2s}
+.journal-format:hover,.journal-format:focus-visible{transform:translateY(-3px);border-color:var(--accent);outline:none}
+.journal-format-number{font-size:.59rem;letter-spacing:.12em;color:var(--accent-dark);font-weight:850}
+.journal-format strong{font:600 1.25rem Georgia,serif;margin:18px 0 8px}
+.journal-format>span:nth-of-type(2){font-size:.78rem;line-height:1.6;color:var(--muted)}
+.journal-format em{font-style:normal;font-size:.7rem;font-weight:800;color:var(--accent-dark);margin-top:auto;padding-top:15px}
+@media(max-width:760px){.journal-format-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.journal-format{min-height:180px;padding:14px 12px}.journal-format strong{font-size:1.12rem}}
+
 </style>
 <style>
 /* Journal engagement */
@@ -1166,9 +1182,18 @@ body{line-height:1.72;letter-spacing:-.012em}
 <div class="eyebrow">02 · The publication / Journal</div><h1>Ideas, examined.</h1>
 <p class="page-lead">Essays, reflections, and field notes on subjects worth examining. This is an evolving archive, written from curiosity rather than certainty.</p>
 <p class="journal-editor-note"><span class="editor-note-mark">✳</span> The journal is a work in progress. New writing will be added as ideas are developed, questioned, and refined.</p>
+<section class="journal-formats" aria-labelledby="journal-formats-title">
+  <div class="journal-formats-heading"><span class="eyebrow">THE EDITORIAL DESK</span><h2 id="journal-formats-title">Four ways into an idea.</h2><p>Different forms of writing, united by curiosity and a willingness to question.</p></div>
+  <div class="journal-format-grid">
+    <button class="journal-format" type="button" data-journal-format="Essays"><span class="journal-format-number">01 / ARGUMENT</span><strong>Essays</strong><span>Developed arguments on society, philosophy, psychology, technology and human behaviour.</span><em>Explore essays ↗</em></button>
+    <button class="journal-format" type="button" data-journal-format="Field Notes"><span class="journal-format-number">02 / OBSERVATION</span><strong>Field Notes</strong><span>Small observations from ordinary life that reveal something larger.</span><em>Explore field notes ↗</em></button>
+    <button class="journal-format" type="button" data-journal-format="Reading Notes"><span class="journal-format-number">03 / INTERPRETATION</span><strong>Reading Notes</strong><span>Ideas from books and thinkers, examined rather than simply repeated.</span><em>Explore reading notes ↗</em></button>
+    <button class="journal-format" type="button" data-journal-format="Open Questions"><span class="journal-format-number">04 / CONVERSATION</span><strong>Open Questions</strong><span>Questions without easy answers, published to invite thoughtful disagreement.</span><em>Join the inquiry ↗</em></button>
+  </div>
+</section>
 <div id="journal-featured" class="journal-featured" aria-live="polite"></div>
 <div id="thoughts-list-view">
-<div class="journal-toolbar"><label class="journal-search"><span aria-hidden="true">⌕</span><input id="thought-search" type="search" placeholder="Search the journal..." aria-label="Search journal posts"></label><label class="journal-filter"><span class="sr-only">Filter by category</span><select id="thought-category" aria-label="Filter by category"><option value="all">All categories</option><option>Reflection</option><option>Learning</option><option>Technology</option><option>Philosophy</option><option>Personal</option></select></label></div>
+<div class="journal-toolbar"><label class="journal-search"><span aria-hidden="true">⌕</span><input id="thought-search" type="search" placeholder="Search the journal..." aria-label="Search journal posts"></label><label class="journal-filter"><span class="sr-only">Filter by category</span><select id="thought-category" aria-label="Filter by category"><option value="all">All categories</option><option>Essays</option><option>Field Notes</option><option>Reading Notes</option><option>Open Questions</option><option>Reflection</option><option>Learning</option><option>Technology</option><option>Philosophy</option><option>Personal</option></select></label></div>
 <div class="journal-results-line"><span id="thought-count" aria-live="polite">Loading the journal…</span><span>Newest first</span></div>
 <div id="all-posts" class="thought-grid"><div class="journal-empty">Published notes will appear here.</div></div>
 </div>
